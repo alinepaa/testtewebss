@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -111,8 +112,9 @@ export default function MessagesPage() {
 
         const chatId = [user.uid, selectedChat.profileId].sort().join('_');
         const messagesRef = ref(db, `messages/${chatId}`);
-        const newMessageRef = push(messagesRef);
-    
+        const userMessagesSnapshot = await get(messagesRef);
+        const isFirstMessage = !userMessagesSnapshot.exists();
+
         const messageData = {
             text: newMessage,
             senderId: user.uid,
@@ -121,10 +123,29 @@ export default function MessagesPage() {
         };
     
         try {
+            const newMessageRef = push(messagesRef);
             await set(newMessageRef, messageData);
             const messageToSend = newMessage;
             setNewMessage('');
             await updateLastMessage(user.uid, selectedChat.profileId, messageToSend);
+
+             // Trigger auto-reply if it's the first message from the user in this chat
+            if (isFirstMessage) {
+                setTimeout(async () => {
+                    const autoMessageText = `Oi, que bom que me chamou! Também estou ansiosa pelo nosso encontro. 😍 No momento estou um pouco ocupada, mas assim que chegar em casa te mando uma mensagem pra gente combinar tudo, ok? Beijos!`;
+                    
+                    const autoMessageRef = push(messagesRef);
+                    await set(autoMessageRef, {
+                        text: autoMessageText,
+                        senderId: selectedChat.profileId,
+                        receiverId: user.uid,
+                        timestamp: serverTimestamp(),
+                    });
+    
+                    await updateLastMessage(user.uid, selectedChat.profileId, autoMessageText);
+                }, 60000); // 1 minuto de delay
+            }
+
         } catch (error) {
             console.error("Error sending message:", error);
         } finally {

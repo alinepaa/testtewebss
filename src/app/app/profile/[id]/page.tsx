@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, use } from 'react';
@@ -28,12 +29,10 @@ const pricingOptions = [
 
 const suggestedMessages = [
     "Olá! Adorei seu perfil. Ansioso para o nosso encontro.",
-    "Oi! Acabei de agendar. Que tal combinarmos o melhor horário para você?",
-    "E aí! Tudo certo para o nosso encontro? Podemos combinar os detalhes por aqui.",
 ];
 
 export default function ProfileDetailPage({ params }: { params: { id: string } }) {
-  const profileId = parseInt(use(params).id, 10);
+  const profileId = use(params).id ? parseInt(use(params).id, 10) : 0;
   const selectedProfile = mockProfiles.find(p => p.id === profileId);
 
   const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'pricing' | 'messaging'>('details');
@@ -73,10 +72,9 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     try {
         const chatId = [user.uid, selectedProfile.id.toString()].sort().join('_');
         const messagesRef = ref(db, `messages/${chatId}`);
+        const userMessagesSnapshot = await get(messagesRef);
+        const isFirstMessage = !userMessagesSnapshot.exists();
 
-        const snapshot = await get(messagesRef);
-        const userMessagesCount = Object.values(snapshot.val() || {}).filter((msg: any) => msg.senderId === user.uid).length;
-        
         // 1. Create appointment for the current user
         const appointmentRef = ref(db, `appointments/${user.uid}/${selectedProfile.id}`);
         await set(appointmentRef, {
@@ -114,33 +112,22 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             timestamp: serverTimestamp(),
         });
 
-         // 4. Trigger auto-reply if it's the first message
-        if (userMessagesCount === 0) {
+        // 4. Trigger auto-reply if it's the first message
+        if (isFirstMessage) {
             setTimeout(async () => {
-                const autoMessageRef1 = push(messagesRef);
-                await set(autoMessageRef1, {
-                    text: "Oii amor",
+                const autoMessageText = `Oi, que bom que me chamou! Também estou ansiosa pelo nosso encontro. 😍 No momento estou um pouco ocupada, mas assim que chegar em casa te mando uma mensagem pra gente combinar tudo, ok? Beijos!`;
+                
+                const autoMessageRef = push(messagesRef);
+                await set(autoMessageRef, {
+                    text: autoMessageText,
                     senderId: selectedProfile.id.toString(),
                     receiverId: user.uid,
                     timestamp: serverTimestamp(),
                 });
-                 await update(appointmentRef, { lastMessage: "Oii amor" });
-                 await update(otherUserAppointmentRef, { lastMessage: "Oii amor" });
 
-                setTimeout(async () => {
-                    const autoMessageRef2 = push(messagesRef);
-                    const finalMessage = "Estou ansiosa para nosso encontro, que hrs voce vai querer?";
-                    await set(autoMessageRef2, {
-                        text: finalMessage,
-                        senderId: selectedProfile.id.toString(),
-                        receiverId: user.uid,
-                        timestamp: serverTimestamp(),
-                    });
-                     await update(appointmentRef, { lastMessage: finalMessage });
-                    await update(otherUserAppointmentRef, { lastMessage: finalMessage });
-                }, 1500);
-
-            }, 1000);
+                await update(appointmentRef, { lastMessage: autoMessageText });
+                await update(otherUserAppointmentRef, { lastMessage: autoMessageText });
+            }, 60000); // 1 minuto de delay
         }
         
         toast({
@@ -245,7 +232,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </div>
                     <CardContent className="p-6 space-y-4">
                         <div className="space-y-2">
-                            <p className="text-sm text-muted-foreground">Sugestões de mensagem:</p>
+                            <p className="text-sm text-muted-foreground">Sugestão de mensagem:</p>
                              <div className="flex flex-col sm:flex-row gap-2">
                                 {suggestedMessages.map((msg, i) => (
                                     <Button key={i} variant="outline" size="sm" className="text-left justify-start h-auto whitespace-normal" onClick={() => setMessage(msg)}>

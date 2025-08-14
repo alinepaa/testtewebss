@@ -35,11 +35,12 @@ export function LandingPage() {
     <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4 overflow-hidden">
       <div className="absolute inset-0 z-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at center, hsl(var(--primary)) 0%, transparent 40%)' }}></div>
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="absolute top-4 left-4 md:top-8 md:left-8 flex items-center gap-2 animate-fadeIn" style={{animationDelay: '0.2s'}}>
-          <Flame className="h-8 w-8 text-primary" />
-          <h1 className="text-2xl font-bold font-headline">Só Do Job</h1>
-        </header>
+        
         <main className="text-center flex flex-col items-center gap-8 pt-32 sm:pt-40">
+            <header className="flex flex-col items-center gap-2 animate-fadeIn" style={{animationDelay: '0.2s'}}>
+                <Flame className="h-12 w-12 text-primary" />
+                <h1 className="text-4xl font-bold font-headline">Só Do Job</h1>
+            </header>
           <div className="animate-fadeIn" style={{animationDelay: '0.5s'}}>
             <h2 className="text-5xl md:text-7xl font-bold font-headline tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-primary via-accent to-red-400">
               A chama do encontro <br /> começa aqui.

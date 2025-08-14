@@ -6,9 +6,10 @@ import type { Profile } from '@/lib/data';
 import Image from 'next/image';
 import { Card } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
-import { MapPin, ShieldCheck } from 'lucide-react';
+import { MapPin, ShieldCheck, Lock } from 'lucide-react';
 import { use } from 'react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 export default function DiscoverPage() {
   const [profiles] = useState<Profile[]>(mockProfiles);
@@ -57,6 +58,29 @@ export default function DiscoverPage() {
             </div>
           </Card>
         ))}
+         <Card 
+            className="group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 bg-secondary flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-accent/50 hover:border-accent"
+          >
+            <Image
+              src="https://i.imgpost.net/2025/08/14/CSrMT.png"
+              alt="Mulher desfocada"
+              width={300}
+              height={400}
+              className="object-cover w-full h-full absolute inset-0 filter blur-md scale-110"
+              data-ai-hint="woman portrait"
+            />
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+            <div className="relative z-10 flex flex-col items-center justify-center text-white h-full">
+                <div className="bg-accent/20 p-3 rounded-full mb-4 border border-accent">
+                    <Lock className="h-8 w-8 text-accent" />
+                </div>
+                <h3 className="font-bold text-lg">Desbloqueie +100 Perfis</h3>
+                <p className="text-sm text-muted-foreground mb-4">Acesso ilimitado e muito mais.</p>
+                <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold shadow-lg shadow-accent/20">
+                    Por R$ 97,90
+                </Button>
+            </div>
+          </Card>
       </div>
     </main>
   );

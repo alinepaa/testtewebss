@@ -1,3 +1,5 @@
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,9 +8,94 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Camera } from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
+import { db } from "@/lib/firebase";
+import { ref, onValue, update, push, remove } from "firebase/database";
+import { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+
+interface UserProfile {
+    name: string;
+    age: string;
+    email: string;
+    bio: string;
+    interests: string[];
+    photoURL?: string;
+}
 
 export default function ProfilePage() {
-    const userInterests = ['Viagens', 'Fotografia', 'Gatos', 'Netflix', 'Dança', 'Vinho'];
+    const { user } = useAuth();
+    const { toast } = useToast();
+    const [profile, setProfile] = useState<UserProfile>({
+        name: '',
+        age: '',
+        email: '',
+        bio: '',
+        interests: [],
+    });
+    const [newInterest, setNewInterest] = useState('');
+
+    useEffect(() => {
+        if (user) {
+            const userRef = ref(db, 'users/' + user.uid);
+            const unsubscribe = onValue(userRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    setProfile({ ...data, interests: data.interests ? Object.values(data.interests) : [] });
+                }
+            });
+            return () => unsubscribe();
+        }
+    }, [user]);
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { id, value } = e.target;
+        setProfile(prev => ({...prev, [id]: value }));
+    }
+
+    const handleAddInterest = () => {
+        if (newInterest.trim() && user) {
+            const interestsRef = ref(db, 'users/' + user.uid + '/interests');
+            const newInterestRef = push(interestsRef);
+            update(newInterestRef, newInterest.trim());
+            setNewInterest('');
+        }
+    }
+
+    const handleRemoveInterest = (interest: string) => {
+        if(user) {
+            const interestsRef = ref(db, 'users/' + user.uid + '/interests');
+            onValue(interestsRef, (snapshot) => {
+                snapshot.forEach((childSnapshot) => {
+                    if (childSnapshot.val() === interest) {
+                        remove(childSnapshot.ref);
+                    }
+                });
+            }, { onlyOnce: true });
+        }
+    };
+
+
+    const handleSaveChanges = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (user) {
+            const userRef = ref(db, 'users/' + user.uid);
+            try {
+                const { interests, ...profileData } = profile;
+                await update(userRef, profileData);
+                toast({
+                    title: "Sucesso!",
+                    description: "Seu perfil foi atualizado.",
+                });
+            } catch (error: any) {
+                toast({
+                    title: "Erro",
+                    description: "Não foi possível salvar as alterações.",
+                    variant: "destructive",
+                });
+            }
+        }
+    };
   
     return (
     <main className="flex-1 p-4 sm:p-6 lg:p-8">
@@ -23,8 +110,8 @@ export default function ProfilePage() {
                     <CardContent className="flex flex-col items-center gap-4">
                         <div className="relative group">
                             <Avatar className="h-40 w-40">
-                                <AvatarImage src="https://placehold.co/400x400.png" alt="User avatar" data-ai-hint="profile person" />
-                                <AvatarFallback>M</AvatarFallback>
+                                <AvatarImage src={profile.photoURL || "https://placehold.co/400x400.png"} alt="User avatar" data-ai-hint="profile person" />
+                                <AvatarFallback>{profile.name?.[0]}</AvatarFallback>
                             </Avatar>
                             <Button size="icon" className="absolute bottom-2 right-2 rounded-full h-10 w-10 opacity-0 group-hover:opacity-100 transition-opacity bg-primary hover:bg-primary/90">
                                 <Camera className="h-5 w-5"/>
@@ -42,33 +129,36 @@ export default function ProfilePage() {
                         <CardDescription>Conte um pouco sobre você para o mundo.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <form className="space-y-6">
+                        <form className="space-y-6" onSubmit={handleSaveChanges}>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="name">Nome</Label>
-                                    <Input id="name" defaultValue="Meu Nome" />
+                                    <Input id="name" value={profile.name} onChange={handleInputChange} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="age">Idade</Label>
-                                    <Input id="age" type="number" defaultValue="28" />
+                                    <Input id="age" type="number" value={profile.age} onChange={handleInputChange} />
                                 </div>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="email">Email</Label>
-                                <Input id="email" type="email" defaultValue="meu.email@fogo.com" disabled />
+                                <Input id="email" type="email" value={profile.email} disabled />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="bio">Sua bio</Label>
-                                <Textarea id="bio" placeholder="Escreva algo que chame a atenção..." rows={4} defaultValue="Desenvolvedor apaixonado por novas tecnologias e um bom café. Nas horas vagas, gosto de explorar a cidade e descobrir novos restaurantes. Procurando uma conexão genuína e divertida."/>
+                                <Textarea id="bio" placeholder="Escreva algo que chame a atenção..." rows={4} value={profile.bio} onChange={handleInputChange} />
                             </div>
                             <div className="space-y-2">
                                 <Label>Seus Interesses</Label>
                                 <div className="p-3 border rounded-md min-h-[40px] flex flex-wrap gap-2">
-                                    {userInterests.map(interest => (
-                                        <Badge key={interest} variant="secondary">{interest}</Badge>
+                                    {profile.interests.map(interest => (
+                                        <Badge key={interest} variant="secondary" className="cursor-pointer" onClick={() => handleRemoveInterest(interest)}>{interest} <span className="ml-2 text-xs">x</span></Badge>
                                     ))}
                                 </div>
-                                 <Input placeholder="Adicionar novo interesse..."/>
+                                <div className="flex gap-2">
+                                    <Input placeholder="Adicionar novo interesse..." value={newInterest} onChange={(e) => setNewInterest(e.target.value)} />
+                                    <Button type="button" onClick={handleAddInterest}>Adicionar</Button>
+                                 </div>
                             </div>
                             <div className="flex justify-end">
                                 <Button type="submit" className="bg-primary hover:bg-primary/90 font-bold">Salvar Alterações</Button>

@@ -8,7 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { db } from "@/lib/firebase";
-import { ref, onValue, off, push, set, update } from "firebase/database";
+import { ref, onValue, off, push, set, update, get } from "firebase/database";
 import { useEffect, useState, useRef } from "react";
 import Link from 'next/link';
 
@@ -60,7 +60,7 @@ export default function MessagesPage() {
             });
             return () => unsubscribe();
         }
-    }, [user]);
+    }, [user, selectedChat]);
     
     useEffect(() => {
         if (user && selectedChat) {
@@ -98,45 +98,78 @@ export default function MessagesPage() {
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!user || !selectedChat || !newMessage.trim()) return;
-
+    
         const chatId = [user.uid, selectedChat.profileId].sort().join('_');
         const messagesRef = ref(db, `messages/${chatId}`);
         const newMessageRef = push(messagesRef);
-
+    
         const messageData = {
             text: newMessage,
             senderId: user.uid,
             receiverId: selectedChat.profileId,
             timestamp: Date.now(),
         };
-
+    
         try {
             await set(newMessageRef, messageData);
-
-            // Update last message for both users in appointments
-            const currentUserAppointmentRef = ref(db, `appointments/${user.uid}/${selectedChat.id}`);
-            await update(currentUserAppointmentRef, { lastMessage: newMessage });
-            
-            const otherUserAppointmentRef = ref(db, `appointments/${selectedChat.profileId}/${user.uid}`);
-            // This assumes the other user's appointment ID is the current user's UID. This might need adjustment.
-            // For a robust system, we would need to know the other user's appointment structure.
-            // Let's create or update it.
-            const otherUserAppointmentData = {
-                id: user.uid,
-                profileId: user.uid,
-                profileName: "Meu Perfil", // You might want to fetch the current user's name
-                profilePhoto: "https://placehold.co/100x100.png", // and photo
-                lastMessage: newMessage,
-            };
-            await set(otherUserAppointmentRef, otherUserAppointmentData);
-
-
             setNewMessage('');
 
+            // Check if it is the first message from the user to trigger auto-reply
+            const snapshot = await get(messagesRef);
+            const messagesData = snapshot.val();
+            const userMessagesCount = Object.values(messagesData || {}).filter((msg: any) => msg.senderId === user.uid).length;
+
+            if (userMessagesCount === 1) {
+                // Auto-reply logic
+                setTimeout(async () => {
+                    const reply1Ref = push(messagesRef);
+                    const reply1Data = {
+                        text: "Oii amor",
+                        senderId: selectedChat.profileId,
+                        receiverId: user.uid,
+                        timestamp: Date.now() + 1000,
+                    };
+                    await set(reply1Ref, reply1Data);
+                    await updateLastMessage(user.uid, selectedChat, "Oii amor");
+    
+                    setTimeout(async () => {
+                        const reply2Ref = push(messagesRef);
+                        const reply2Data = {
+                            text: "Estou ansiosa para nosso encontro, que hrs voce vai querer?",
+                            senderId: selectedChat.profileId,
+                            receiverId: user.uid,
+                            timestamp: Date.now() + 2000,
+                        };
+                        await set(reply2Ref, reply2Data);
+                        await updateLastMessage(user.uid, selectedChat, "Estou ansiosa para nosso encontro, que hrs voce vai querer?");
+                    }, 1500); // 1.5 second delay for the second message
+                }, 1000); // 1 second delay for the first reply
+            } else {
+                 await updateLastMessage(user.uid, selectedChat, newMessage);
+            }
+    
         } catch (error) {
             console.error("Error sending message:", error);
         }
     };
+
+    const updateLastMessage = async (userId: string, chat: Appointment, lastMessage: string) => {
+        // Update last message for both users in appointments
+        const currentUserAppointmentRef = ref(db, `appointments/${userId}/${chat.id}`);
+        await update(currentUserAppointmentRef, { lastMessage });
+    
+        // This assumes the other user's appointment ID is the current user's UID.
+        // It's better to fetch user's display name and photo to create the appointment for the other user.
+        const otherUserAppointmentRef = ref(db, `appointments/${chat.profileId}/${userId}`);
+        const otherUserAppointmentData = {
+            id: userId,
+            profileId: userId,
+            profileName: "Meu Perfil", // In a real app, you would fetch current user's name
+            profilePhoto: user?.photoURL || "https://placehold.co/100x100.png",
+            lastMessage: lastMessage,
+        };
+        await set(otherUserAppointmentRef, otherUserAppointmentData);
+    }
 
 
     return (
@@ -219,3 +252,5 @@ export default function MessagesPage() {
         </main>
     )
 }
+
+    

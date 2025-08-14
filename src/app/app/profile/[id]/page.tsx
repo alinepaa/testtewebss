@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, use } from 'react';
 import { mockProfiles } from '@/lib/data';
-import type { Profile } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -13,10 +12,9 @@ import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/components/auth-provider';
 import { db } from '@/lib/firebase';
-import { ref, push, set, update } from "firebase/database";
+import { ref, push, set, get, update, serverTimestamp } from "firebase/database";
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
@@ -35,7 +33,7 @@ const suggestedMessages = [
 ];
 
 export default function ProfileDetailPage({ params }: { params: { id: string } }) {
-  const profileId = parseInt(params.id, 10);
+  const profileId = parseInt(use(params).id, 10);
   const selectedProfile = mockProfiles.find(p => p.id === profileId);
 
   const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'pricing' | 'messaging'>('details');
@@ -67,13 +65,19 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     }
   }
 
-  const handleSendMessage = async (e?: React.FormEvent) => {
+ const handleSendMessage = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!user || !selectedProfile || !message.trim()) return;
+    if (!user || !selectedProfile || !message.trim() || isSending) return;
     setIsSending(true);
 
     try {
-        // Create appointment for the current user
+        const chatId = [user.uid, selectedProfile.id.toString()].sort().join('_');
+        const messagesRef = ref(db, `messages/${chatId}`);
+
+        const snapshot = await get(messagesRef);
+        const userMessagesCount = Object.values(snapshot.val() || {}).filter((msg: any) => msg.senderId === user.uid).length;
+        
+        // 1. Create appointment for the current user
         const appointmentRef = ref(db, `appointments/${user.uid}/${selectedProfile.id}`);
         await set(appointmentRef, {
             id: selectedProfile.id.toString(),
@@ -85,30 +89,59 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             lastMessage: message,
         });
 
-        // Create appointment for the other user (the profile)
+        // 2. Create appointment for the other user (the profile)
         const userProfileRef = ref(db, `users/${user.uid}`);
-        // In a real app, you would fetch the user's actual profile data
+        const userProfileSnapshot = await get(userProfileRef);
+        const userProfile = userProfileSnapshot.val() || { displayName: "Novo Match", photoURL: `https://placehold.co/100x100.png`};
+        
         const otherUserAppointmentRef = ref(db, `appointments/${selectedProfile.id}/${user.uid}`);
         await set(otherUserAppointmentRef, {
             id: user.uid,
             profileId: user.uid,
-            profileName: user.displayName || "Novo Match",
-            profilePhoto: user.photoURL || `https://placehold.co/100x100.png`,
+            profileName: userProfile.name || user.displayName || "Novo Match",
+            profilePhoto: userProfile.photoURL || user.photoURL || `https://placehold.co/100x100.png`,
             date: format(selectedDate!, "yyyy-MM-dd"),
             pricingId: selectedPricingId,
             lastMessage: message,
         });
 
-        // Send the initial message
-        const chatId = [user.uid, selectedProfile.id.toString()].sort().join('_');
-        const messagesRef = ref(db, `messages/${chatId}`);
+        // 3. Send the initial message
         const newMessageRef = push(messagesRef);
         await set(newMessageRef, {
             text: message,
             senderId: user.uid,
-            receiverId: selectedProfile.id,
-            timestamp: Date.now(),
+            receiverId: selectedProfile.id.toString(),
+            timestamp: serverTimestamp(),
         });
+
+         // 4. Trigger auto-reply if it's the first message
+        if (userMessagesCount === 0) {
+            setTimeout(async () => {
+                const autoMessageRef1 = push(messagesRef);
+                await set(autoMessageRef1, {
+                    text: "Oii amor",
+                    senderId: selectedProfile.id.toString(),
+                    receiverId: user.uid,
+                    timestamp: serverTimestamp(),
+                });
+                 await update(appointmentRef, { lastMessage: "Oii amor" });
+                 await update(otherUserAppointmentRef, { lastMessage: "Oii amor" });
+
+                setTimeout(async () => {
+                    const autoMessageRef2 = push(messagesRef);
+                    const finalMessage = "Estou ansiosa para nosso encontro, que hrs voce vai querer?";
+                    await set(autoMessageRef2, {
+                        text: finalMessage,
+                        senderId: selectedProfile.id.toString(),
+                        receiverId: user.uid,
+                        timestamp: serverTimestamp(),
+                    });
+                     await update(appointmentRef, { lastMessage: finalMessage });
+                    await update(otherUserAppointmentRef, { lastMessage: finalMessage });
+                }, 1500);
+
+            }, 1000);
+        }
         
         toast({
           title: "Encontro Agendado e Mensagem Enviada!",
@@ -141,11 +174,11 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     switch (currentStep) {
         case 'calendar':
             return (
-                 <Card className="w-full max-w-md mx-auto mt-8">
+                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                      <CardContent className="p-6">
                         <h2 className="text-2xl font-bold text-center mb-2">Escolha uma data</h2>
                         <p className="text-muted-foreground text-center mb-4">Selecione o melhor dia para encontrar {selectedProfile.name}.</p>
-                        <div className="flex justify-center p-4 border rounded-md">
+                        <div className="flex justify-center p-4 border rounded-md bg-background">
                             <Calendar
                                 mode="single"
                                 selected={selectedDate}
@@ -157,7 +190,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </div>
                         <div className="flex justify-between mt-6">
                             <Button variant="ghost" onClick={() => setCurrentStep('details')}>Voltar</Button>
-                            <Button onClick={handleDateConfirm} disabled={!selectedDate}>
+                            <Button onClick={handleDateConfirm} disabled={!selectedDate} variant="accent">
                                 Confirmar Data
                             </Button>
                         </div>
@@ -166,14 +199,14 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             );
         case 'pricing':
             return (
-                <Card className="w-full max-w-md mx-auto mt-8">
+                <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                     <CardContent className="p-6">
                         <h2 className="text-2xl font-bold text-center mb-2">Escolha a duração</h2>
                         <p className="text-muted-foreground text-center mb-6">Selecione o tempo e veja os valores para o seu encontro.</p>
                         <RadioGroup value={selectedPricingId} onValueChange={setSelectedPricingId}>
                             <div className="space-y-4">
                                 {pricingOptions.map((option) => (
-                                    <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground [&:has([data-state=checked])]:border-primary">
+                                    <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10">
                                         <div className="flex items-center gap-3">
                                             <Clock className="h-5 w-5" />
                                             <span className="font-bold">{option.hours} {option.hours > 1 ? 'horas' : 'hora'}</span>
@@ -188,7 +221,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </RadioGroup>
                     <div className="flex justify-between mt-6">
                         <Button variant="ghost" onClick={() => setCurrentStep('calendar')}>Voltar</Button>
-                        <Button onClick={handlePricingConfirm} disabled={!selectedPricingId}>
+                        <Button onClick={handlePricingConfirm} disabled={!selectedPricingId} variant="accent">
                             Confirmar e Enviar Mensagem
                         </Button>
                     </div>
@@ -197,7 +230,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             );
         case 'messaging':
              return (
-                <Card className="w-full max-w-md mx-auto mt-8 overflow-hidden">
+                <Card className="w-full max-w-md mx-auto mt-8 overflow-hidden border-none bg-secondary/50">
                     <div className="p-4 border-b bg-secondary/50">
                          <div className="flex items-center gap-4">
                             <Avatar className="h-10 w-10">
@@ -247,8 +280,8 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     <main className="flex-1">
       {currentStep === 'details' ? (
         <>
-            <div className="absolute top-4 left-4 z-10">
-                <Button onClick={() => router.back()} size="icon" variant="secondary" className="rounded-full">
+            <div className="fixed top-4 left-4 z-20">
+                <Button onClick={() => router.back()} size="icon" variant="secondary" className="rounded-full bg-background/50 hover:bg-background/80 backdrop-blur-sm">
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
             </div>
@@ -257,20 +290,20 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 src={selectedProfile.photos[0]}
                 alt={selectedProfile.name}
                 fill
-                className="object-contain"
+                className="object-cover"
                 data-ai-hint="woman portrait"
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent z-10" />
             </div>
-            <div className="p-6 relative -mt-20 z-10 max-w-4xl mx-auto w-full">
+            <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full">
                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
                     <CardContent className="p-6">
                         <div className='flex justify-between items-start'>
                             <div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-3">
                                      <h1 className="text-4xl font-bold">{selectedProfile.name}, {selectedProfile.age}</h1>
-                                     <ShieldCheck className="h-8 w-8 text-green-400" />
+                                     <ShieldCheck className="h-7 w-7 text-green-400" />
                                 </div>
                                 <div className="flex items-center gap-2 mt-1 text-muted-foreground">
                                     <MapPin className="h-4 w-4" />
@@ -289,13 +322,13 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </div>
                         <div className="mt-6">
                             <h4 className="font-semibold mb-2 text-lg">Sobre mim</h4>
-                            <p className="text-muted-foreground">{selectedProfile.bio}</p>
+                            <p className="text-muted-foreground whitespace-pre-wrap">{selectedProfile.bio}</p>
                         </div>
                         <div className="mt-6">
                             <h4 className="font-semibold mb-2 text-lg">Interesses</h4>
                             <div className="flex flex-wrap gap-2">
                                 {selectedProfile.interests.map(interest => (
-                                <Badge key={interest} variant="outline" className="text-sm border-primary/50 bg-primary/10">{interest}</Badge>
+                                <Badge key={interest} variant="secondary" className="text-sm bg-primary/20 text-primary-foreground border-primary/50">{interest}</Badge>
                                 ))}
                             </div>
                         </div>
@@ -303,7 +336,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </Card>
 
                 <div className="mt-6 flex justify-center">
-                    <Button onClick={handleScheduleClick} className="bg-primary hover:bg-primary/90 font-bold text-lg py-6 px-10 rounded-full shadow-lg shadow-primary/30">
+                    <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg py-7 px-10 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
                         <CalendarIcon className="mr-2 h-5 w-5" />
                         Agendar Encontro
                     </Button>

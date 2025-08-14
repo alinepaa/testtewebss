@@ -12,7 +12,7 @@ export function AuthLayout({ children, title, description, footerLink, footerTex
             <h1 className="text-2xl font-bold font-headline">Só Do Job</h1>
           </Link>
         </div>
-        <Card className="shadow-2xl shadow-primary/10">
+        <Card className="shadow-2xl shadow-primary/10 border-none bg-secondary/50">
             <CardHeader className="text-center">
                 <CardTitle>{title}</CardTitle>
                 <CardDescription>{description}</CardDescription>

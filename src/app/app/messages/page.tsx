@@ -8,7 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, Clock } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { db } from "@/lib/firebase";
-import { ref, onValue, off, push, set, update, get } from "firebase/database";
+import { ref, onValue, off, push, set, update, get, serverTimestamp } from "firebase/database";
 import { useEffect, useState, useRef } from "react";
 import Link from 'next/link';
 
@@ -60,7 +60,7 @@ export default function MessagesPage() {
             });
             return () => unsubscribe();
         }
-    }, [user, selectedChat]);
+    }, [user, selectedChat?.id]);
     
     useEffect(() => {
         if (user && selectedChat) {
@@ -90,7 +90,7 @@ export default function MessagesPage() {
         if (scrollAreaRef.current) {
             scrollAreaRef.current.scrollTo({
                 top: scrollAreaRef.current.scrollHeight,
-                behavior: 'auto',
+                behavior: 'smooth',
             });
         }
     }, [messages]);
@@ -117,7 +117,7 @@ export default function MessagesPage() {
             text: newMessage,
             senderId: user.uid,
             receiverId: selectedChat.profileId,
-            timestamp: Date.now(),
+            timestamp: serverTimestamp(),
         };
     
         try {

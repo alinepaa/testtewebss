@@ -50,7 +50,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <SidebarMenuButton asChild>
                    <Link href="/app/profile">
                     <User />
-                    <span>Perfil</span>
+                    <span>Meu Perfil</span>
                    </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

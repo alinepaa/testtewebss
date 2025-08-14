@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { mockProfiles } from '@/lib/data';
 import type { Profile } from '@/lib/data';
 import Image from 'next/image';
@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
 import { MapPin, ShieldCheck } from 'lucide-react';
 import { use } from 'react';
+import { cn } from '@/lib/utils';
 
 export default function DiscoverPage() {
   const [profiles] = useState<Profile[]>(mockProfiles);
@@ -24,7 +25,10 @@ export default function DiscoverPage() {
         {profiles.map((profile) => (
           <Card 
             key={profile.id} 
-            className="group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-primary/30"
+            className={cn(
+                "group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl",
+                profile.isOnline ? 'shadow-primary/30' : 'shadow-black/30'
+            )}
             onClick={() => router.push(`/app/profile/${profile.id}`)}
           >
             <Image

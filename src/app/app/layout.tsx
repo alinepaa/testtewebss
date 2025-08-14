@@ -40,7 +40,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <Link href="#">
+                  <Link href="/app/messages">
                     <MessageCircle />
                     <span>Mensagens</span>
                   </Link>

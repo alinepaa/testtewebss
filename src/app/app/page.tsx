@@ -16,13 +16,18 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from '@/components/ui/calendar';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useAuth } from '@/components/auth-provider';
+import { db } from '@/lib/firebase';
+import { ref, push, set } from "firebase/database";
+import { useRouter } from 'next/navigation';
 
 const pricingOptions = [
     { hours: 1, price: 50, id: '1' },
@@ -30,13 +35,23 @@ const pricingOptions = [
     { hours: 5, price: 150, id: '3' },
 ];
 
+const suggestedMessages = [
+    "Olá! Tudo bem? Ansiosa para o nosso encontro.",
+    "Oi! Acabei de agendar. Qual o melhor horário para você?",
+    "Hey! Que tal combinarmos os detalhes do nosso encontro por aqui?",
+]
+
 export default function DiscoverPage() {
   const [profiles] = useState<Profile[]>(mockProfiles);
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
-  const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'pricing'>('details');
+  const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'pricing' | 'messaging'>('details');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedPricingId, setSelectedPricingId] = useState<string | undefined>();
+  const [message, setMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
+  const router = useRouter();
 
   const handleScheduleClick = () => {
     setCurrentStep('calendar');
@@ -52,14 +67,53 @@ export default function DiscoverPage() {
       }
   }
 
-  const handleFinalConfirm = () => {
-    if (selectedDate && selectedProfile && selectedPricingId) {
-        const pricing = pricingOptions.find(p => p.id === selectedPricingId);
+  const handlePricingConfirm = () => {
+    if (selectedPricingId) {
+      setCurrentStep('messaging');
+    }
+  }
+
+  const handleSendMessage = async () => {
+    if (!user || !selectedProfile || !message.trim()) return;
+    setIsSending(true);
+
+    const chatId = [user.uid, selectedProfile.id].sort().join('_');
+    const messagesRef = ref(db, `messages/${chatId}`);
+    const newMessageRef = push(messagesRef);
+
+    try {
+        await set(newMessageRef, {
+            text: message,
+            senderId: user.uid,
+            receiverId: selectedProfile.id,
+            timestamp: Date.now(),
+        });
+        
+        const appointmentRef = ref(db, `appointments/${user.uid}`);
+        const newAppointmentRef = push(appointmentRef);
+        await set(newAppointmentRef, {
+            profileId: selectedProfile.id,
+            profileName: selectedProfile.name,
+            profilePhoto: selectedProfile.photos[0],
+            date: format(selectedDate!, "yyyy-MM-dd"),
+            pricingId: selectedPricingId,
+            lastMessage: message,
+        });
+        
         toast({
-          title: "Encontro Agendado!",
-          description: `Seu encontro com ${selectedProfile.name} de ${pricing?.hours}h foi marcado para ${format(selectedDate, "PPP", { locale: ptBR })}.`,
+          title: "Mensagem Enviada!",
+          description: `Sua conversa com ${selectedProfile.name} começou.`,
         });
         closeDialog();
+        router.push('/app/messages');
+    } catch(error) {
+        toast({
+            title: "Erro",
+            description: "Não foi possível enviar a mensagem.",
+            variant: "destructive",
+        })
+    } finally {
+        setIsSending(false);
     }
   }
 
@@ -73,6 +127,7 @@ export default function DiscoverPage() {
     setCurrentStep('details');
     setSelectedDate(undefined);
     setSelectedPricingId(undefined);
+    setMessage('');
   };
 
   const sixDaysFromNow = addDays(new Date(), 6);
@@ -180,12 +235,47 @@ export default function DiscoverPage() {
                     </div>
                     <DialogFooter>
                         <Button variant="ghost" onClick={() => setCurrentStep('calendar')}>Voltar</Button>
-                        <Button onClick={handleFinalConfirm} disabled={!selectedPricingId}>
-                            Confirmar Agendamento
+                        <Button onClick={handlePricingConfirm} disabled={!selectedPricingId}>
+                            Confirmar e Enviar Mensagem
                         </Button>
                     </DialogFooter>
                 </>
             );
+        case 'messaging':
+            return (
+                 <>
+                    <DialogHeader>
+                        <DialogTitle>Envie sua primeira mensagem</DialogTitle>
+                        <DialogDescription>Dê o primeiro passo para conhecer {selectedProfile.name}.</DialogDescription>
+                    </DialogHeader>
+                    <div className="p-6 pt-2 space-y-4">
+                       <Textarea 
+                         placeholder={`Digite sua mensagem para ${selectedProfile.name}...`}
+                         rows={4}
+                         value={message}
+                         onChange={(e) => setMessage(e.target.value)}
+                       />
+                       <div className="flex flex-col sm:flex-row gap-2">
+                        {suggestedMessages.map((msg, i) => (
+                            <Button key={i} variant="outline" size="sm" onClick={() => setMessage(msg)}>
+                                {msg}
+                            </Button>
+                        ))}
+                       </div>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="ghost" onClick={() => setCurrentStep('pricing')}>Voltar</Button>
+                        <Button onClick={handleSendMessage} disabled={!message.trim() || isSending}>
+                           {isSending ? 'Enviando...' : (
+                                <>
+                                 <Send className="mr-2 h-4 w-4" />
+                                 Enviar Mensagem
+                                </>
+                           )}
+                        </Button>
+                    </DialogFooter>
+                </>
+            )
     }
   }
 
@@ -215,8 +305,8 @@ export default function DiscoverPage() {
         ))}
       </div>
 
-      <Dialog open={!!selectedProfile} onOpenChange={closeDialog}>
-        <DialogContent className="sm:max-w-[425px] md:max-w-[600px] bg-secondary border-none">
+      <Dialog open={!!selectedProfile} onOpenChange={(isOpen) => !isOpen && closeDialog()}>
+        <DialogContent className="sm:max-w-[425px] md:max-w-[600px] bg-secondary border-none p-0 overflow-hidden">
           {renderContent()}
         </DialogContent>
       </Dialog>

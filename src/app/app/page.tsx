@@ -28,6 +28,8 @@ import { useAuth } from '@/components/auth-provider';
 import { db } from '@/lib/firebase';
 import { ref, push, set } from "firebase/database";
 import { useRouter } from 'next/navigation';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Input } from '@/components/ui/input';
 
 const pricingOptions = [
     { hours: 1, price: 50, id: '1' },
@@ -36,9 +38,9 @@ const pricingOptions = [
 ];
 
 const suggestedMessages = [
-    "Olá! Tudo bem? Ansiosa para o nosso encontro.",
-    "Oi! Acabei de agendar. Qual o melhor horário para você?",
-    "Hey! Que tal combinarmos os detalhes do nosso encontro por aqui?",
+    "Olá! Adorei seu perfil. Ansioso para o nosso encontro.",
+    "Oi! Acabei de agendar. Que tal combinarmos o melhor horário para você?",
+    "E aí! Tudo certo para o nosso encontro? Podemos combinar os detalhes por aqui.",
 ]
 
 export default function DiscoverPage() {
@@ -73,7 +75,8 @@ export default function DiscoverPage() {
     }
   }
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!user || !selectedProfile || !message.trim()) return;
     setIsSending(true);
 
@@ -190,7 +193,7 @@ export default function DiscoverPage() {
                         <DialogTitle>Escolha uma data</DialogTitle>
                         <DialogDescription>Selecione o melhor dia para encontrar {selectedProfile.name}.</DialogDescription>
                     </DialogHeader>
-                    <div className="flex justify-center">
+                    <div className="flex justify-center p-4">
                         <Calendar
                             mode="single"
                             selected={selectedDate}
@@ -244,35 +247,43 @@ export default function DiscoverPage() {
         case 'messaging':
             return (
                  <>
-                    <DialogHeader>
-                        <DialogTitle>Envie sua primeira mensagem</DialogTitle>
-                        <DialogDescription>Dê o primeiro passo para conhecer {selectedProfile.name}.</DialogDescription>
+                    <DialogHeader className="p-4 border-b">
+                         <div className="flex items-center gap-4">
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={selectedProfile.photos[0]} alt={selectedProfile.name} />
+                                <AvatarFallback>{selectedProfile.name[0]}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <DialogTitle className="text-lg text-left">Enviar mensagem para {selectedProfile.name}</DialogTitle>
+                                <DialogDescription className="text-left">Dê o primeiro passo para o encontro.</DialogDescription>
+                            </div>
+                        </div>
                     </DialogHeader>
-                    <div className="p-6 pt-2 space-y-4">
-                       <Textarea 
-                         placeholder={`Digite sua mensagem para ${selectedProfile.name}...`}
-                         rows={4}
-                         value={message}
-                         onChange={(e) => setMessage(e.target.value)}
-                       />
-                       <div className="flex flex-col sm:flex-row gap-2">
-                        {suggestedMessages.map((msg, i) => (
-                            <Button key={i} variant="outline" size="sm" onClick={() => setMessage(msg)}>
-                                {msg}
-                            </Button>
-                        ))}
-                       </div>
+                    <div className="p-6 pt-4 space-y-4 flex flex-col flex-1">
+                        <div className="flex-1 space-y-2">
+                            <p className="text-sm text-muted-foreground">Sugestões de mensagem:</p>
+                             <div className="flex flex-col sm:flex-row gap-2">
+                                {suggestedMessages.map((msg, i) => (
+                                    <Button key={i} variant="outline" size="sm" className="text-left justify-start h-auto whitespace-normal" onClick={() => setMessage(msg)}>
+                                        {msg}
+                                    </Button>
+                                ))}
+                               </div>
+                        </div>
                     </div>
-                    <DialogFooter>
+                    <DialogFooter className="bg-secondary/50">
                         <Button variant="ghost" onClick={() => setCurrentStep('pricing')}>Voltar</Button>
-                        <Button onClick={handleSendMessage} disabled={!message.trim() || isSending}>
-                           {isSending ? 'Enviando...' : (
-                                <>
-                                 <Send className="mr-2 h-4 w-4" />
-                                 Enviar Mensagem
-                                </>
-                           )}
-                        </Button>
+                        <form className="flex items-center gap-2 w-full" onSubmit={handleSendMessage}>
+                            <Input 
+                                placeholder="Digite sua mensagem..." 
+                                className="flex-1 bg-background" 
+                                value={message}
+                                onChange={(e) => setMessage(e.target.value)}
+                            />
+                            <Button type="submit" size="icon" className="bg-primary hover:bg-primary/90" disabled={!message.trim() || isSending}>
+                                {isSending ? <div className="h-5 w-5 border-2 border-t-transparent rounded-full animate-spin" /> : <Send className="h-5 w-5" />}
+                            </Button>
+                        </form>
                     </DialogFooter>
                 </>
             )
@@ -306,7 +317,7 @@ export default function DiscoverPage() {
       </div>
 
       <Dialog open={!!selectedProfile} onOpenChange={(isOpen) => !isOpen && closeDialog()}>
-        <DialogContent className="sm:max-w-[425px] md:max-w-[600px] bg-secondary border-none p-0 overflow-hidden">
+        <DialogContent className="sm:max-w-[425px] md:max-w-[600px] bg-secondary border-none p-0 overflow-hidden flex flex-col max-h-[90vh]">
           {renderContent()}
         </DialogContent>
       </Dialog>

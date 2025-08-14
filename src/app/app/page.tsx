@@ -6,7 +6,6 @@ import type { Profile } from '@/lib/data';
 import { SwipeCard } from '@/components/swipe-card';
 import { Button } from '@/components/ui/button';
 import { X, Heart, RotateCcw } from 'lucide-react';
-import { IcebreakerGenerator } from '@/components/icebreaker-generator';
 
 export default function DiscoverPage() {
   const [profiles, setProfiles] = useState<Profile[]>(mockProfiles);
@@ -46,7 +45,6 @@ export default function DiscoverPage() {
           <Button variant="outline" size="icon" className="h-20 w-20 rounded-full border-4 border-primary text-primary hover:bg-primary/10 hover:text-primary" onClick={handleAction}>
             <X className="h-10 w-10" />
           </Button>
-          <IcebreakerGenerator profile={currentProfile} />
           <Button variant="outline" size="icon" className="h-20 w-20 rounded-full border-4 border-green-500 text-green-500 hover:bg-green-500/10 hover:text-green-500" onClick={handleAction}>
             <Heart className="h-8 w-8 fill-current" />
           </Button>

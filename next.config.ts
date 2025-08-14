@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'i.imgpost.net',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };

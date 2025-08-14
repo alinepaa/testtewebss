@@ -133,7 +133,7 @@ export default function MessagesPage() {
 
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user || !selectedChat || !newMessage.trim() || isSending) return;
+        if (!user || !selectedChat || !selectedChat.profileId || !newMessage.trim() || isSending) return;
         
         setIsSending(true);
 

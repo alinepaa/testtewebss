@@ -14,11 +14,11 @@ export default function DiscoverPage() {
   const router = useRouter();
 
   useEffect(() => {
-    fetch('http://ip-api.com/json/?fields=city,regionName')
+    fetch('https://ipinfo.io/json?token=a85392d47e33a2')
       .then((res) => res.json())
       .then((data) => {
-        if (data.city && data.regionName) {
-          setLocation(`${data.city}, ${data.regionName}`);
+        if (data.city && data.region) {
+          setLocation(`${data.city}, ${data.region}`);
         } else {
           setLocation('sua região');
         }

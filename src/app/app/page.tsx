@@ -7,36 +7,19 @@ import Image from 'next/image';
 import { Card } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
 import { MapPin, ShieldCheck } from 'lucide-react';
+import { use } from 'react';
 
 export default function DiscoverPage() {
   const [profiles] = useState<Profile[]>(mockProfiles);
-  const [location, setLocation] = useState<string | null>(null);
   const router = useRouter();
-
-  useEffect(() => {
-    fetch('https://ipinfo.io/json?token=a85392d47e33a2')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.city && data.region) {
-          setLocation(`${data.city}, ${data.region}`);
-        } else {
-          setLocation('sua região');
-        }
-      })
-      .catch(() => {
-        setLocation('sua região');
-      });
-  }, []);
 
   return (
     <main className="flex-1 p-4 sm:p-6 lg:p-8">
       <h1 className="text-3xl font-bold tracking-tight">Descobrir</h1>
-      {location && (
         <div className="flex items-center gap-2 mt-2 text-muted-foreground">
           <MapPin className="h-4 w-4" />
-          <p>Mostrando mulheres na região de: <span className="font-semibold text-foreground">{location}</span></p>
+          <p>Disponível na sua região</p>
         </div>
-      )}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mt-6">
         {profiles.map((profile) => (
           <Card 

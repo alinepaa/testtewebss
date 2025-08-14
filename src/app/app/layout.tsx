@@ -21,7 +21,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarHeader>
           <div className="flex items-center gap-2">
             <Flame className="h-6 w-6 text-primary" />
-            <h1 className="text-lg font-semibold font-headline">Fogo Encontros</h1>
+            <h1 className="text-lg font-semibold font-headline">Só Do Job</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>

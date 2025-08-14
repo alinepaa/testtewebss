@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Fogo Encontros',
+  title: 'Só Do Job',
   description: 'A chama do encontro começa aqui.',
 };
 

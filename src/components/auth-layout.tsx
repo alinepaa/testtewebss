@@ -9,7 +9,7 @@ export function AuthLayout({ children, title, description, footerLink, footerTex
         <div className="flex justify-center mb-6">
           <Link href="/" className="flex items-center gap-2">
             <Flame className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl font-bold font-headline">Fogo Encontros</h1>
+            <h1 className="text-2xl font-bold font-headline">Só Do Job</h1>
           </Link>
         </div>
         <Card className="shadow-2xl shadow-primary/10">

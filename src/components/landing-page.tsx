@@ -37,7 +37,7 @@ export function LandingPage() {
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header className="absolute top-4 left-4 md:top-8 md:left-8 flex items-center gap-2 animate-fadeIn" style={{animationDelay: '0.2s'}}>
           <Flame className="h-8 w-8 text-primary" />
-          <h1 className="text-2xl font-bold font-headline">Fogo Encontros</h1>
+          <h1 className="text-2xl font-bold font-headline">Só Do Job</h1>
         </header>
         <main className="text-center flex flex-col items-center gap-8 pt-32 sm:pt-40">
           <div className="animate-fadeIn" style={{animationDelay: '0.5s'}}>
@@ -46,7 +46,7 @@ export function LandingPage() {
             </h2>
           </div>
           <p className="max-w-2xl text-lg text-muted-foreground animate-fadeIn" style={{animationDelay: '0.8s'}}>
-            Cansado de conversas que não levam a lugar nenhum? O Fogo Encontros conecta você com pessoas incríveis na sua região para encontros reais e picantes. Sem enrolação.
+            Cansado de conversas que não levam a lugar nenhum? O Só Do Job conecta você com pessoas incríveis na sua região para encontros reais e picantes. Sem enrolação.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 mt-4 animate-fadeIn" style={{animationDelay: '1.1s'}}>
             <Link href="/signup" passHref>
@@ -63,7 +63,7 @@ export function LandingPage() {
         </main>
       </div>
       <footer className="absolute bottom-8 text-muted-foreground text-sm animate-fadeIn" style={{animationDelay: '1.4s'}}>
-        &copy; {new Date().getFullYear()} Fogo Encontros. Todos os direitos reservados.
+        &copy; {new Date().getFullYear()} Só Do Job. Todos os direitos reservados.
       </footer>
     </div>
   );

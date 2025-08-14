@@ -60,7 +60,7 @@ export default function MessagesPage() {
             });
             return () => unsubscribe();
         }
-    }, [user]);
+    }, [user, selectedChat]);
     
     useEffect(() => {
         if (user && selectedChat) {
@@ -186,7 +186,7 @@ export default function MessagesPage() {
                             >
                                 <Avatar className="h-12 w-12 border-2 border-primary">
                                     <AvatarImage src={appt.profilePhoto} alt={appt.profileName} />
-                                    <AvatarFallback>{appt.profileName[0]}</AvatarFallback>
+                                    <AvatarFallback>{appt.profileName ? appt.profileName[0] : 'P'}</AvatarFallback>
                                 </Avatar>
                                 <div className="flex-1 truncate">
                                     <p className="font-semibold">{appt.profileName}</p>
@@ -211,7 +211,7 @@ export default function MessagesPage() {
                         <div className="p-4 border-b flex items-center gap-4">
                             <Avatar className="h-10 w-10">
                                 <AvatarImage src={selectedChat.profilePhoto} alt={selectedChat.profileName} />
-                                <AvatarFallback>{selectedChat.profileName[0]}</AvatarFallback>
+                                <AvatarFallback>{selectedChat.profileName ? selectedChat.profileName[0] : 'P'}</AvatarFallback>
                             </Avatar>
                             <h2 className="text-xl font-bold">{selectedChat.profileName}</h2>
                         </div>

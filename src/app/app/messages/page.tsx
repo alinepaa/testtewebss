@@ -133,7 +133,7 @@ export default function MessagesPage() {
 
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user || !selectedChat || !selectedChat.profileId || !newMessage.trim() || isSending) return;
+        if (!user || !selectedChat?.profileId || !newMessage.trim() || isSending) return;
         
         setIsSending(true);
 
@@ -149,17 +149,19 @@ export default function MessagesPage() {
         };
     
         try {
+             // Check if it's the first message from the user before sending
+            const snapshot = await get(messagesRef);
+            const messagesData = snapshot.val();
+            const userMessagesCount = Object.values(messagesData || {}).filter((msg: any) => msg.senderId === user.uid).length;
+            
+            // Send the user's message
             await set(newMessageRef, messageData);
             const messageToSend = newMessage;
             setNewMessage('');
     
             await updateLastMessage(user.uid, selectedChat.profileId, messageToSend);
     
-            const snapshot = await get(messagesRef);
-            const messagesData = snapshot.val();
-            const userMessagesCount = Object.values(messagesData || {}).filter((msg: any) => msg.senderId === user.uid).length;
-
-            if (userMessagesCount === 1) {
+            if (userMessagesCount === 0) { // If it was the first message, trigger reply
                 await triggerAutoReply(chatId, selectedChat.profileId, user.uid);
             }
         } catch (error) {

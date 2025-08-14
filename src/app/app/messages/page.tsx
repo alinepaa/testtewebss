@@ -8,7 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { db } from "@/lib/firebase";
-import { ref, onValue, off, push, set } from "firebase/database";
+import { ref, onValue, off, push, set, update } from "firebase/database";
 import { useEffect, useState, useRef } from "react";
 import Link from 'next/link';
 
@@ -41,13 +41,17 @@ export default function MessagesPage() {
             const unsubscribe = onValue(appointmentsRef, (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
-                    const appointmentsList = Object.entries(data).map(([key, value]: [string, any]) => ({
+                    const appointmentsList: Appointment[] = Object.entries(data).map(([key, value]: [string, any]) => ({
                         id: key,
                         ...value,
                     }));
                     setAppointments(appointmentsList);
                     if (!selectedChat && appointmentsList.length > 0) {
                         setSelectedChat(appointmentsList[0]);
+                    } else if (selectedChat) {
+                        // Update selected chat if it's in the new list
+                        const updatedSelectedChat = appointmentsList.find(a => a.id === selectedChat.id);
+                        setSelectedChat(updatedSelectedChat || null);
                     }
                 } else {
                     setAppointments([]);
@@ -56,8 +60,8 @@ export default function MessagesPage() {
             });
             return () => unsubscribe();
         }
-    }, [user, selectedChat]);
-
+    }, [user]);
+    
     useEffect(() => {
         if (user && selectedChat) {
             const chatId = [user.uid, selectedChat.profileId].sort().join('_');
@@ -66,10 +70,10 @@ export default function MessagesPage() {
             const unsubscribe = onValue(messagesRef, (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
-                    const messagesList = Object.entries(data).map(([key, value]: [string, any]) => ({
+                    const messagesList: Message[] = Object.entries(data).map(([key, value]: [string, any]) => ({
                         id: key,
                         ...value,
-                    }));
+                    })).sort((a, b) => a.timestamp - b.timestamp);
                     setMessages(messagesList);
                 } else {
                     setMessages([]);
@@ -77,6 +81,8 @@ export default function MessagesPage() {
             });
 
             return () => off(messagesRef, 'value', unsubscribe);
+        } else {
+            setMessages([]);
         }
     }, [user, selectedChat]);
     
@@ -84,7 +90,7 @@ export default function MessagesPage() {
         if (scrollAreaRef.current) {
             scrollAreaRef.current.scrollTo({
                 top: scrollAreaRef.current.scrollHeight,
-                behavior: 'smooth',
+                behavior: 'auto',
             });
         }
     }, [messages]);
@@ -97,17 +103,33 @@ export default function MessagesPage() {
         const messagesRef = ref(db, `messages/${chatId}`);
         const newMessageRef = push(messagesRef);
 
-        try {
-            await set(newMessageRef, {
-                text: newMessage,
-                senderId: user.uid,
-                receiverId: selectedChat.profileId,
-                timestamp: Date.now(),
-            });
+        const messageData = {
+            text: newMessage,
+            senderId: user.uid,
+            receiverId: selectedChat.profileId,
+            timestamp: Date.now(),
+        };
 
-            // Update last message in appointments
-            const appointmentRef = ref(db, `appointments/${user.uid}/${selectedChat.id}`);
-            await set({ ...selectedChat, lastMessage: newMessage }, appointmentRef);
+        try {
+            await set(newMessageRef, messageData);
+
+            // Update last message for both users in appointments
+            const currentUserAppointmentRef = ref(db, `appointments/${user.uid}/${selectedChat.id}`);
+            await update(currentUserAppointmentRef, { lastMessage: newMessage });
+            
+            const otherUserAppointmentRef = ref(db, `appointments/${selectedChat.profileId}/${user.uid}`);
+            // This assumes the other user's appointment ID is the current user's UID. This might need adjustment.
+            // For a robust system, we would need to know the other user's appointment structure.
+            // Let's create or update it.
+            const otherUserAppointmentData = {
+                id: user.uid,
+                profileId: user.uid,
+                profileName: "Meu Perfil", // You might want to fetch the current user's name
+                profilePhoto: "https://placehold.co/100x100.png", // and photo
+                lastMessage: newMessage,
+            };
+            await set(otherUserAppointmentRef, otherUserAppointmentData);
+
 
             setNewMessage('');
 

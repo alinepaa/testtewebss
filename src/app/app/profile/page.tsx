@@ -10,28 +10,29 @@ import { Badge } from "@/components/ui/badge";
 import { Camera } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { db } from "@/lib/firebase";
-import { ref, onValue, update, push, remove } from "firebase/database";
+import { ref, onValue, update, set, remove } from "firebase/database";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { on } from "events";
 
 interface UserProfile {
     name: string;
     age: string;
     email: string;
     bio: string;
-    interests: string[];
+    interests: { [key: string]: string };
     photoURL?: string;
 }
 
 export default function ProfilePage() {
     const { user } = useAuth();
     const { toast } = useToast();
-    const [profile, setProfile] = useState<UserProfile>({
+    const [profile, setProfile] = useState<Partial<UserProfile>>({
         name: '',
         age: '',
         email: '',
         bio: '',
-        interests: [],
+        interests: {},
     });
     const [newInterest, setNewInterest] = useState('');
 
@@ -41,7 +42,9 @@ export default function ProfilePage() {
             const unsubscribe = onValue(userRef, (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
-                    setProfile({ ...data, interests: data.interests ? Object.values(data.interests) : [] });
+                    setProfile({ ...data, email: user.email || '' });
+                } else {
+                    setProfile({ name: user.displayName || '', email: user.email || '' });
                 }
             });
             return () => unsubscribe();
@@ -54,34 +57,28 @@ export default function ProfilePage() {
     }
 
     const handleAddInterest = () => {
-        if (newInterest.trim() && user) {
-            const interestsRef = ref(db, 'users/' + user.uid + '/interests');
-            const newInterestRef = push(interestsRef);
-            update(newInterestRef, newInterest.trim());
+        if (newInterest.trim() && user && profile.interests) {
+            const interestKey = newInterest.trim().toLowerCase().replace(/\s/g, '-');
+            const newInterests = {...profile.interests, [interestKey]: newInterest.trim()};
+            const userRef = ref(db, 'users/' + user.uid);
+            update(userRef, { interests: newInterests });
             setNewInterest('');
         }
     }
 
-    const handleRemoveInterest = (interest: string) => {
+    const handleRemoveInterest = (interestKey: string) => {
         if(user) {
-            const interestsRef = ref(db, 'users/' + user.uid + '/interests');
-            onValue(interestsRef, (snapshot) => {
-                snapshot.forEach((childSnapshot) => {
-                    if (childSnapshot.val() === interest) {
-                        remove(childSnapshot.ref);
-                    }
-                });
-            }, { onlyOnce: true });
+            const interestRef = ref(db, 'users/' + user.uid + '/interests/' + interestKey);
+            remove(interestRef);
         }
     };
-
 
     const handleSaveChanges = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (user) {
             const userRef = ref(db, 'users/' + user.uid);
             try {
-                const { interests, ...profileData } = profile;
+                const { interests, email, ...profileData } = profile;
                 await update(userRef, profileData);
                 toast({
                     title: "Sucesso!",
@@ -151,12 +148,12 @@ export default function ProfilePage() {
                             <div className="space-y-2">
                                 <Label>Seus Interesses</Label>
                                 <div className="p-3 border rounded-md min-h-[40px] flex flex-wrap gap-2">
-                                    {profile.interests.map(interest => (
-                                        <Badge key={interest} variant="secondary" className="cursor-pointer" onClick={() => handleRemoveInterest(interest)}>{interest} <span className="ml-2 text-xs">x</span></Badge>
+                                    {profile.interests && Object.entries(profile.interests).map(([key, value]) => (
+                                        <Badge key={key} variant="secondary" className="cursor-pointer" onClick={() => handleRemoveInterest(key)}>{value} <span className="ml-2 text-xs">x</span></Badge>
                                     ))}
                                 </div>
                                 <div className="flex gap-2">
-                                    <Input placeholder="Adicionar novo interesse..." value={newInterest} onChange={(e) => setNewInterest(e.target.value)} />
+                                    <Input placeholder="Adicionar novo interesse..." value={newInterest} onChange={(e) => setNewInterest(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAddInterest()} />
                                     <Button type="button" onClick={handleAddInterest}>Adicionar</Button>
                                  </div>
                             </div>

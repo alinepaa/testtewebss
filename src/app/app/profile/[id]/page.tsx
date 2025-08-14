@@ -256,9 +256,8 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
               <Image
                 src={selectedProfile.photos[0]}
                 alt={selectedProfile.name}
-                layout="fill"
-                objectFit="contain"
-                objectPosition="center"
+                fill
+                className="object-contain"
                 data-ai-hint="woman portrait"
                 priority
               />

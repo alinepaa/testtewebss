@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/components/auth-provider';
 import { db } from '@/lib/firebase';
-import { ref, push, set } from "firebase/database";
+import { ref, push, set, update } from "firebase/database";
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
@@ -72,11 +72,37 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     if (!user || !selectedProfile || !message.trim()) return;
     setIsSending(true);
 
-    const chatId = [user.uid, selectedProfile.id].sort().join('_');
-    const messagesRef = ref(db, `messages/${chatId}`);
-    const newMessageRef = push(messagesRef);
-
     try {
+        // Create appointment for the current user
+        const appointmentRef = ref(db, `appointments/${user.uid}/${selectedProfile.id}`);
+        await set(appointmentRef, {
+            id: selectedProfile.id.toString(),
+            profileId: selectedProfile.id.toString(),
+            profileName: selectedProfile.name,
+            profilePhoto: selectedProfile.photos[0],
+            date: format(selectedDate!, "yyyy-MM-dd"),
+            pricingId: selectedPricingId,
+            lastMessage: message,
+        });
+
+        // Create appointment for the other user (the profile)
+        const userProfileRef = ref(db, `users/${user.uid}`);
+        // In a real app, you would fetch the user's actual profile data
+        const otherUserAppointmentRef = ref(db, `appointments/${selectedProfile.id}/${user.uid}`);
+        await set(otherUserAppointmentRef, {
+            id: user.uid,
+            profileId: user.uid,
+            profileName: user.displayName || "Novo Match",
+            profilePhoto: user.photoURL || `https://placehold.co/100x100.png`,
+            date: format(selectedDate!, "yyyy-MM-dd"),
+            pricingId: selectedPricingId,
+            lastMessage: message,
+        });
+
+        // Send the initial message
+        const chatId = [user.uid, selectedProfile.id.toString()].sort().join('_');
+        const messagesRef = ref(db, `messages/${chatId}`);
+        const newMessageRef = push(messagesRef);
         await set(newMessageRef, {
             text: message,
             senderId: user.uid,
@@ -84,26 +110,16 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             timestamp: Date.now(),
         });
         
-        const appointmentRef = ref(db, `appointments/${user.uid}`);
-        const newAppointmentRef = push(appointmentRef);
-        await set(newAppointmentRef, {
-            profileId: selectedProfile.id,
-            profileName: selectedProfile.name,
-            profilePhoto: selectedProfile.photos[0],
-            date: format(selectedDate!, "yyyy-MM-dd"),
-            pricingId: selectedPricingId,
-            lastMessage: message,
-        });
-        
         toast({
-          title: "Mensagem Enviada!",
+          title: "Encontro Agendado e Mensagem Enviada!",
           description: `Sua conversa com ${selectedProfile.name} começou.`,
         });
         router.push('/app/messages');
     } catch(error) {
+        console.error(error);
         toast({
             title: "Erro",
-            description: "Não foi possível enviar a mensagem.",
+            description: "Não foi possível agendar ou enviar a mensagem.",
             variant: "destructive",
         })
     } finally {

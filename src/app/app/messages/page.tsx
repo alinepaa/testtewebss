@@ -34,22 +34,22 @@ export default function MessagesPage() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState('');
     const scrollAreaRef = useRef<HTMLDivElement>(null);
+    const [isSending, setIsSending] = useState(false);
 
     useEffect(() => {
         if (user) {
             const appointmentsRef = ref(db, `appointments/${user.uid}`);
             const unsubscribe = onValue(appointmentsRef, (snapshot) => {
                 const data = snapshot.val();
+                const appointmentsList: Appointment[] = [];
                 if (data) {
-                    const appointmentsList: Appointment[] = Object.entries(data).map(([key, value]: [string, any]) => ({
-                        id: key,
-                        ...value,
-                    }));
+                    for (const key in data) {
+                        appointmentsList.push({ ...data[key], id: key });
+                    }
                     setAppointments(appointmentsList);
                     if (!selectedChat && appointmentsList.length > 0) {
                         setSelectedChat(appointmentsList[0]);
                     } else if (selectedChat) {
-                        // Update selected chat if it's in the new list
                         const updatedSelectedChat = appointmentsList.find(a => a.id === selectedChat.id);
                         setSelectedChat(updatedSelectedChat || null);
                     }
@@ -60,7 +60,7 @@ export default function MessagesPage() {
             });
             return () => unsubscribe();
         }
-    }, [user, selectedChat]);
+    }, [user]);
     
     useEffect(() => {
         if (user && selectedChat) {
@@ -95,10 +95,48 @@ export default function MessagesPage() {
         }
     }, [messages]);
 
+    const triggerAutoReply = async (chatId: string, profileId: string, userId: string) => {
+        const messagesRef = ref(db, `messages/${chatId}`);
+         // Auto-reply logic
+         setTimeout(async () => {
+            const reply1Ref = push(messagesRef);
+            const reply1Data = {
+                text: "Oii amor",
+                senderId: profileId,
+                receiverId: userId,
+                timestamp: Date.now() + 1000,
+            };
+            await set(reply1Ref, reply1Data);
+            await updateLastMessage(userId, profileId, "Oii amor");
+
+            setTimeout(async () => {
+                const reply2Ref = push(messagesRef);
+                const reply2Data = {
+                    text: "Estou ansiosa para nosso encontro, que hrs voce vai querer?",
+                    senderId: profileId,
+                    receiverId: userId,
+                    timestamp: Date.now() + 2000,
+                };
+                await set(reply2Ref, reply2Data);
+                await updateLastMessage(userId, profileId, "Estou ansiosa para nosso encontro, que hrs voce vai querer?");
+            }, 1500); // 1.5 second delay for the second message
+        }, 1000); // 1 second delay for the first reply
+    }
+
+    const updateLastMessage = async (userId: string, otherUserId: string, lastMessage: string) => {
+        const currentUserAppointmentRef = ref(db, `appointments/${userId}/${otherUserId}`);
+        await update(currentUserAppointmentRef, { lastMessage });
+    
+        const otherUserAppointmentRef = ref(db, `appointments/${otherUserId}/${userId}`);
+        await update(otherUserAppointmentRef, { lastMessage });
+    }
+
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user || !selectedChat || !newMessage.trim()) return;
-    
+        if (!user || !selectedChat || !newMessage.trim() || isSending) return;
+        
+        setIsSending(true);
+
         const chatId = [user.uid, selectedChat.profileId].sort().join('_');
         const messagesRef = ref(db, `messages/${chatId}`);
         const newMessageRef = push(messagesRef);
@@ -112,64 +150,24 @@ export default function MessagesPage() {
     
         try {
             await set(newMessageRef, messageData);
+            const messageToSend = newMessage;
             setNewMessage('');
-
-            // Check if it is the first message from the user to trigger auto-reply
+    
+            await updateLastMessage(user.uid, selectedChat.profileId, messageToSend);
+    
             const snapshot = await get(messagesRef);
             const messagesData = snapshot.val();
             const userMessagesCount = Object.values(messagesData || {}).filter((msg: any) => msg.senderId === user.uid).length;
 
             if (userMessagesCount === 1) {
-                // Auto-reply logic
-                setTimeout(async () => {
-                    const reply1Ref = push(messagesRef);
-                    const reply1Data = {
-                        text: "Oii amor",
-                        senderId: selectedChat.profileId,
-                        receiverId: user.uid,
-                        timestamp: Date.now() + 1000,
-                    };
-                    await set(reply1Ref, reply1Data);
-                    await updateLastMessage(user.uid, selectedChat, "Oii amor");
-    
-                    setTimeout(async () => {
-                        const reply2Ref = push(messagesRef);
-                        const reply2Data = {
-                            text: "Estou ansiosa para nosso encontro, que hrs voce vai querer?",
-                            senderId: selectedChat.profileId,
-                            receiverId: user.uid,
-                            timestamp: Date.now() + 2000,
-                        };
-                        await set(reply2Ref, reply2Data);
-                        await updateLastMessage(user.uid, selectedChat, "Estou ansiosa para nosso encontro, que hrs voce vai querer?");
-                    }, 1500); // 1.5 second delay for the second message
-                }, 1000); // 1 second delay for the first reply
-            } else {
-                 await updateLastMessage(user.uid, selectedChat, newMessage);
+                await triggerAutoReply(chatId, selectedChat.profileId, user.uid);
             }
-    
         } catch (error) {
             console.error("Error sending message:", error);
+        } finally {
+            setIsSending(false);
         }
     };
-
-    const updateLastMessage = async (userId: string, chat: Appointment, lastMessage: string) => {
-        // Update last message for both users in appointments
-        const currentUserAppointmentRef = ref(db, `appointments/${userId}/${chat.id}`);
-        await update(currentUserAppointmentRef, { lastMessage });
-    
-        // This assumes the other user's appointment ID is the current user's UID.
-        // It's better to fetch user's display name and photo to create the appointment for the other user.
-        const otherUserAppointmentRef = ref(db, `appointments/${chat.profileId}/${userId}`);
-        const otherUserAppointmentData = {
-            id: userId,
-            profileId: userId,
-            profileName: "Meu Perfil", // In a real app, you would fetch current user's name
-            profilePhoto: user?.photoURL || "https://placehold.co/100x100.png",
-            lastMessage: lastMessage,
-        };
-        await set(otherUserAppointmentRef, otherUserAppointmentData);
-    }
 
 
     return (
@@ -236,9 +234,10 @@ export default function MessagesPage() {
                                     className="flex-1 bg-background" 
                                     value={newMessage}
                                     onChange={(e) => setNewMessage(e.target.value)}
+                                    disabled={isSending}
                                 />
-                                <Button type="submit" size="icon" className="bg-primary hover:bg-primary/90">
-                                    <Send className="h-5 w-5" />
+                                <Button type="submit" size="icon" className="bg-primary hover:bg-primary/90" disabled={isSending || !newMessage.trim()}>
+                                    {isSending ? <div className="h-5 w-5 border-2 border-t-transparent rounded-full animate-spin" /> : <Send className="h-5 w-5" />}
                                 </Button>
                             </form>
                         </div>
@@ -252,5 +251,3 @@ export default function MessagesPage() {
         </main>
     )
 }
-
-    

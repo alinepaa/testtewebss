@@ -241,7 +241,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 src={selectedProfile.photos[0]}
                 alt={selectedProfile.name}
                 layout="fill"
-                objectFit="cover"
+                objectFit="contain"
                 objectPosition="center"
                 data-ai-hint="woman portrait"
                 priority

@@ -6,6 +6,7 @@ export interface Profile {
   interests: string[];
   photos: string[];
   distance: number;
+  isOnline: boolean;
 }
 
 export const mockProfiles: Profile[] = [
@@ -17,6 +18,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Vinho', 'Conversas ousadas', 'Massagens', 'Lingerie'],
     photos: ['https://i.imgpost.net/2025/08/14/CSrMT.png'],
     distance: 2,
+    isOnline: true,
   },
   {
     id: 2,
@@ -26,6 +28,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Dança', 'Fetiches', 'Sapatos de salto', 'Sussurros'],
     photos: ['https://i.imgpost.net/2025/08/14/CSrQd.png'],
     distance: 5,
+    isOnline: false,
   },
   {
     id: 3,
@@ -35,6 +38,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Aventura', 'Dominar', 'Brincadeiras com cordas', 'Adrenalina'],
     photos: ['https://i.imgpost.net/2025/08/14/CSrxR.png'],
     distance: 8,
+    isOnline: true,
   },
   {
     id: 4,
@@ -44,6 +48,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Culinária', 'Beijos no pescoço', 'Explorar o corpo', 'Óleos de massagem'],
     photos: ['https://i.imgpost.net/2025/08/14/CSvfD.png'],
     distance: 1,
+    isOnline: false,
   },
   {
     id: 5,
@@ -53,6 +58,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Fitness', 'Pegada', 'Resistência', 'Praia à noite'],
     photos: ['https://i.imgpost.net/2025/08/14/CSvgI.png'],
     distance: 3,
+    isOnline: true,
   },
   {
     id: 6,
@@ -62,6 +68,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Rock', 'Couro', 'Shows', 'Noites intensas'],
     photos: ['https://i.imgpost.net/2025/08/14/CSvdE.png'],
     distance: 4,
+    isOnline: false,
   },
   {
     id: 7,
@@ -71,6 +78,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Jogos', 'Role-play', 'Fantasias', 'Cultura Pop'],
     photos: ['https://i.imgpost.net/2025/08/14/CSv8O.png'],
     distance: 6,
+    isOnline: true,
   },
   {
     id: 8,
@@ -80,6 +88,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Viagens', 'Lugares públicos', 'Aventura', 'Espontaneidade'],
     photos: ['https://i.imgpost.net/2025/08/14/CSGc1.png'],
     distance: 10,
+    isOnline: false,
   },
   {
     id: 9,
@@ -89,6 +98,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Dominar', 'Velas', 'Vinho', 'Inteligência'],
     photos: ['https://i.imgpost.net/2025/08/14/CSGne.png'],
     distance: 7,
+    isOnline: true,
   },
   {
     id: 10,
@@ -98,6 +108,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Animais', 'Carinho', 'Ser cuidada', 'Arranhões'],
     photos: ['https://i.imgpost.net/2025/08/14/CSGab.png'],
     distance: 2.5,
+    isOnline: true,
   },
   {
     id: 11,
@@ -107,6 +118,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Arte', 'Pintura corporal', 'Fotografia sensual', 'Exploração'],
     photos: ['https://i.imgpost.net/2025/08/14/CSl6i.png'],
     distance: 9,
+    isOnline: false,
   },
   {
     id: 12,
@@ -116,6 +128,7 @@ export const mockProfiles: Profile[] = [
     interests: ['Leitura', 'Dirty talk', 'Poesia Erótica', 'Intensidade'],
     photos: ['https://i.imgpost.net/2025/08/14/CSlBL.png'],
     distance: 12,
+    isOnline: true,
   },
   {
     id: 13,
@@ -125,5 +138,6 @@ export const mockProfiles: Profile[] = [
     interests: ['Culinária', 'Vinho', 'Food play', 'Sedução'],
     photos: ['https://i.imgpost.net/2025/08/14/CSlKS.png'],
     distance: 4.5,
+    isOnline: false,
   },
 ];

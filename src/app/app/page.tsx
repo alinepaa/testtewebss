@@ -6,7 +6,7 @@ import type { Profile } from '@/lib/data';
 import Image from 'next/image';
 import { Card } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
-import { MapPin } from 'lucide-react';
+import { MapPin, ShieldCheck } from 'lucide-react';
 
 export default function DiscoverPage() {
   const [profiles] = useState<Profile[]>(mockProfiles);
@@ -52,9 +52,21 @@ export default function DiscoverPage() {
               className="object-cover w-full h-full"
               data-ai-hint="woman portrait"
             />
+             {profile.isOnline && (
+                <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm text-foreground py-1 px-2 rounded-full text-xs font-semibold border border-green-500/50">
+                    <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                    </span>
+                    Online
+                </div>
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent" />
-            <div className="absolute bottom-0 left-0 p-3 text-white">
-              <h3 className="font-bold text-lg">{profile.name}, {profile.age}</h3>
+            <div className="absolute bottom-0 left-0 p-3 text-white w-full">
+                <div className="flex items-center gap-2">
+                    <h3 className="font-bold text-lg">{profile.name}, {profile.age}</h3>
+                    <ShieldCheck className="h-5 w-5 text-green-400" />
+                </div>
             </div>
           </Card>
         ))}

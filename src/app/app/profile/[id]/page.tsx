@@ -6,7 +6,7 @@ import type { Profile } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from '@/components/ui/calendar';
 import { addDays, format } from 'date-fns';
@@ -251,10 +251,26 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             <div className="p-6 relative -mt-20 z-10 max-w-4xl mx-auto w-full">
                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
                     <CardContent className="p-6">
-                         <h1 className="text-4xl font-bold">{selectedProfile.name}, {selectedProfile.age}</h1>
-                        <div className="flex items-center gap-2 mt-1 text-muted-foreground">
-                            <MapPin className="h-4 w-4" />
-                            A {selectedProfile.distance} km de distância
+                        <div className='flex justify-between items-start'>
+                            <div>
+                                <div className="flex items-center gap-2">
+                                     <h1 className="text-4xl font-bold">{selectedProfile.name}, {selectedProfile.age}</h1>
+                                     <ShieldCheck className="h-8 w-8 text-green-400" />
+                                </div>
+                                <div className="flex items-center gap-2 mt-1 text-muted-foreground">
+                                    <MapPin className="h-4 w-4" />
+                                    A {selectedProfile.distance} km de distância
+                                </div>
+                            </div>
+                            {selectedProfile.isOnline && (
+                                <div className="flex items-center gap-2 bg-background/80 backdrop-blur-sm text-foreground py-1 px-3 rounded-full text-sm font-semibold border border-green-500/50">
+                                    <span className="relative flex h-2.5 w-2.5">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                                    </span>
+                                    Online
+                                </div>
+                            )}
                         </div>
                         <div className="mt-6">
                             <h4 className="font-semibold mb-2 text-lg">Sobre mim</h4>

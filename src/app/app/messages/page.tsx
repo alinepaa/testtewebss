@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send } from "lucide-react";
+import { Send, Clock } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { db } from "@/lib/firebase";
 import { ref, onValue, off, push, set, update, get } from "firebase/database";
@@ -95,34 +95,6 @@ export default function MessagesPage() {
         }
     }, [messages]);
 
-    const triggerAutoReply = async (chatId: string, profileId: string, userId: string) => {
-        const messagesRef = ref(db, `messages/${chatId}`);
-         // Auto-reply logic
-         setTimeout(async () => {
-            const reply1Ref = push(messagesRef);
-            const reply1Data = {
-                text: "Oii amor",
-                senderId: profileId,
-                receiverId: userId,
-                timestamp: Date.now() + 1000,
-            };
-            await set(reply1Ref, reply1Data);
-            await updateLastMessage(userId, profileId, "Oii amor");
-
-            setTimeout(async () => {
-                const reply2Ref = push(messagesRef);
-                const reply2Data = {
-                    text: "Estou ansiosa para nosso encontro, que hrs voce vai querer?",
-                    senderId: profileId,
-                    receiverId: userId,
-                    timestamp: Date.now() + 2000,
-                };
-                await set(reply2Ref, reply2Data);
-                await updateLastMessage(userId, profileId, "Estou ansiosa para nosso encontro, que hrs voce vai querer?");
-            }, 1500); // 1.5 second delay for the second message
-        }, 1000); // 1 second delay for the first reply
-    }
-
     const updateLastMessage = async (userId: string, otherUserId: string, lastMessage: string) => {
         const currentUserAppointmentRef = ref(db, `appointments/${userId}/${otherUserId}`);
         await update(currentUserAppointmentRef, { lastMessage });
@@ -149,21 +121,10 @@ export default function MessagesPage() {
         };
     
         try {
-             // Check if it's the first message from the user before sending
-            const snapshot = await get(messagesRef);
-            const messagesData = snapshot.val();
-            const userMessagesCount = Object.values(messagesData || {}).filter((msg: any) => msg.senderId === user.uid).length;
-            
-            // Send the user's message
             await set(newMessageRef, messageData);
             const messageToSend = newMessage;
             setNewMessage('');
-    
             await updateLastMessage(user.uid, selectedChat.profileId, messageToSend);
-    
-            if (userMessagesCount === 0) { // If it was the first message, trigger reply
-                await triggerAutoReply(chatId, selectedChat.profileId, user.uid);
-            }
         } catch (error) {
             console.error("Error sending message:", error);
         } finally {
@@ -218,6 +179,12 @@ export default function MessagesPage() {
                             <h2 className="text-xl font-bold">{selectedChat.profileName}</h2>
                         </div>
                         <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
+                             <div className="my-4 text-center">
+                                <div className="inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground text-xs px-3 py-1">
+                                    <Clock className="h-3 w-3" />
+                                    Normalmente responde em algumas horas
+                                </div>
+                            </div>
                             <div className="space-y-4">
                                 {messages.map(msg => (
                                     <div key={msg.id} className={`flex ${msg.senderId === user?.uid ? 'justify-end' : 'justify-start'}`}>

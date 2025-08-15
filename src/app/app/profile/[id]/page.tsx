@@ -208,7 +208,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6">
                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
                     <CardContent className="p-6">
-                        <div className="flex flex-wrap justify-between items-start gap-4">
+                        <div className="flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">
                             <div className="flex-1">
                                 <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
                                      <h1 className="text-3xl sm:text-4xl font-bold whitespace-nowrap">{selectedProfile.name}, {selectedProfile.age}</h1>
@@ -351,7 +351,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </Card>
 
                 <div className="mt-6 flex justify-center sticky bottom-4">
-                    <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg py-7 px-10 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
+                    <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6 px-8 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
                         <CalendarIcon className="mr-2 h-5 w-5" />
                         Agendar Encontro com {selectedProfile.name}
                     </Button>

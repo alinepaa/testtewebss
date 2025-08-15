@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { mockProfiles } from '@/lib/data';
 import type { Profile } from '@/lib/data';
 import Image from 'next/image';
@@ -25,8 +25,20 @@ interface Appointment {
     date: string;
 }
 
+// Fisher-Yates shuffle algorithm
+const shuffleArray = (array: any[]) => {
+  let currentIndex = array.length, randomIndex;
+  while (currentIndex !== 0) {
+    randomIndex = Math.floor(Math.random() * currentIndex);
+    currentIndex--;
+    [array[currentIndex], array[randomIndex]] = [
+      array[randomIndex], array[currentIndex]];
+  }
+  return array;
+}
+
 export default function DiscoverPage() {
-  const [profiles] = useState<Profile[]>(mockProfiles);
+  const [profiles, setProfiles] = useState<Profile[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
@@ -38,6 +50,46 @@ export default function DiscoverPage() {
       setShowOnboarding(true);
     }
   }, []);
+
+  // Shuffle profiles on initial load
+  useEffect(() => {
+    const shuffledProfiles = shuffleArray([...mockProfiles]);
+    setProfiles(shuffledProfiles);
+  }, []);
+
+  // Update online status periodically
+  useEffect(() => {
+    const updateOnlineStatus = () => {
+        setProfiles(prevProfiles => {
+            const maxOnline = 3; 
+            let onlineCount = 0;
+
+            // First, count currently online profiles
+            prevProfiles.forEach(p => {
+                if(p.isOnline) onlineCount++;
+            });
+
+            return prevProfiles.map(profile => {
+                let isOnline = profile.isOnline;
+                // Randomly toggle status
+                if (Math.random() < 0.2) { // 20% chance to toggle
+                    if (isOnline) {
+                        isOnline = false;
+                        onlineCount--;
+                    } else if (onlineCount < maxOnline) {
+                        isOnline = true;
+                        onlineCount++;
+                    }
+                }
+                return { ...profile, isOnline };
+            });
+        });
+    };
+
+    const intervalId = setInterval(updateOnlineStatus, 5000); // Update every 5 seconds
+    return () => clearInterval(intervalId);
+  }, []);
+
 
   useEffect(() => {
     if (user) {

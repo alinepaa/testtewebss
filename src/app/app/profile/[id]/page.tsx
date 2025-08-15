@@ -6,7 +6,7 @@ import { mockProfiles } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from '@/components/ui/calendar';
 import { addDays, format } from 'date-fns';
@@ -19,8 +19,9 @@ import { ref, push, set, get, update, serverTimestamp } from "firebase/database"
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { conversationScript } from '@/lib/conversation-script';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const pricingOptions = [
     { hours: 1, price: 50, id: '1' },
@@ -202,14 +203,17 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent z-10" />
             </div>
-            <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full">
+            <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6">
                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
                     <CardContent className="p-6">
                         <div className='flex justify-between items-start'>
                             <div>
                                 <div className="flex items-center gap-3">
                                      <h1 className="text-4xl font-bold">{selectedProfile.name}, {selectedProfile.age}</h1>
-                                     <ShieldCheck className="h-7 w-7 text-green-400" />
+                                     <Badge className="bg-green-500/20 text-green-300 border-green-500/50 hover:bg-green-500/30">
+                                        <ShieldCheck className="h-4 w-4 mr-1.5" />
+                                        Verificada
+                                     </Badge>
                                 </div>
                                 <div className="flex items-center gap-2 mt-1 text-muted-foreground">
                                     <MapPin className="h-4 w-4" />
@@ -241,10 +245,111 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </CardContent>
                 </Card>
 
-                <div className="mt-6 flex justify-center">
+                {/* Specialties */}
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Star className="text-accent" /> Especialidades</CardTitle>
+                        <CardDescription>Tipos de encontros e o que eu ofereço.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex flex-wrap gap-2">
+                            {selectedProfile.specialties.map(item => (
+                                <Badge key={item} variant="outline" className="text-base py-1 px-3 bg-accent/10 border-accent/50 text-accent-foreground">{item}</Badge>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
+                
+                {/* Availability */}
+                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><CalendarIcon className="text-accent" /> Disponibilidade</CardTitle>
+                        <CardDescription>Meus horários mais comuns para encontros.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                            {Object.entries(selectedProfile.availability).map(([day, time]) => (
+                                <div key={day} className="p-3 rounded-md bg-background/50">
+                                    <p className="font-semibold">{day}</p>
+                                    <p className="text-muted-foreground">{time}</p>
+                                </div>
+                            ))}
+                       </div>
+                    </CardContent>
+                </Card>
+
+                 {/* Likes and Dislikes */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-green-400"><ThumbsUp /> O que eu gosto</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <ul className="space-y-2">
+                                {selectedProfile.likes.map(item => (
+                                    <li key={item} className="flex items-center gap-2 text-muted-foreground">
+                                        <CheckCircle className="h-4 w-4 text-green-400" /> {item}
+                                    </li>
+                                ))}
+                            </ul>
+                        </CardContent>
+                    </Card>
+                     <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-destructive"><ThumbsDown /> O que eu não gosto</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <ul className="space-y-2">
+                                {selectedProfile.dislikes.map(item => (
+                                    <li key={item} className="flex items-center gap-2 text-muted-foreground">
+                                        <CheckCircle className="h-4 w-4 text-destructive" /> {item}
+                                    </li>
+                                ))}
+                            </ul>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                 {/* Reviews */}
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><MessageSquare className="text-accent" /> Depoimentos</CardTitle>
+                        <CardDescription>O que dizem sobre meus encontros.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {selectedProfile.reviews.map((review, index) => (
+                            <blockquote key={index} className="p-4 rounded-md bg-background/50 border-l-4 border-accent">
+                                <p className="italic">"{review.text}"</p>
+                                <footer className="mt-2 text-right text-sm font-semibold text-muted-foreground">- {review.author}</footer>
+                            </blockquote>
+                        ))}
+                    </CardContent>
+                </Card>
+
+                 {/* FAQ */}
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><HelpCircle className="text-accent" /> Perguntas Frequentes</CardTitle>
+                        <CardDescription>Tire suas últimas dúvidas antes de marcar.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                         <Accordion type="single" collapsible className="w-full">
+                            {selectedProfile.faq.map((item, index) => (
+                                <AccordionItem key={index} value={`item-${index}`}>
+                                    <AccordionTrigger>{item.question}</AccordionTrigger>
+                                    <AccordionContent className="text-muted-foreground">
+                                       {item.answer}
+                                    </AccordionContent>
+                                </AccordionItem>
+                            ))}
+                        </Accordion>
+                    </CardContent>
+                </Card>
+
+                <div className="mt-6 flex justify-center sticky bottom-4">
                     <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg py-7 px-10 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
                         <CalendarIcon className="mr-2 h-5 w-5" />
-                        Agendar Encontro
+                        Agendar Encontro com {selectedProfile.name}
                     </Button>
                 </div>
             </div>
@@ -257,3 +362,5 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
+
+    

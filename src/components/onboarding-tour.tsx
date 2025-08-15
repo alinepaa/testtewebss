@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Flame, ShieldCheck, CalendarCheck, CreditCard, MessageCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
@@ -98,7 +98,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
             <div className="p-5 rounded-full border-4 border-background/20 animate-icon-in">
                 <StepIcon className="h-14 w-14 text-white" />
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold font-headline mt-6 !mb-4 animate-title-in">{steps[currentStep].title}</h2>
+            <DialogTitle className="text-4xl md:text-5xl font-bold font-headline mt-6 !mb-4 animate-title-in">{steps[currentStep].title}</DialogTitle>
             <div className="max-w-xl text-lg text-accent-foreground/80 animate-desc-in">
                 {steps[currentStep].description}
             </div>

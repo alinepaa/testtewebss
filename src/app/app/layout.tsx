@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Flame, LogOut, MessageCircle, User } from 'lucide-react';
+import { Flame, LogOut, MessageCircle, User, CalendarCheck } from 'lucide-react';
 import Link from 'next/link';
 import { AuthProvider } from '@/components/auth-provider';
 import { LogoutButton } from '@/components/logout-button';
@@ -43,6 +43,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <Link href="/app/messages">
                     <MessageCircle />
                     <span>Mensagens</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <Link href="/app/appointments">
+                    <CalendarCheck />
+                    <span>Agendamentos</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

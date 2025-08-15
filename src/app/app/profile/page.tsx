@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Camera } from "lucide-react";
+import { Camera, PlusCircle } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { db } from "@/lib/firebase";
 import { ref, onValue, update, remove } from "firebase/database";
@@ -22,6 +22,10 @@ interface UserProfile {
     interests: { [key: string]: string };
     photoURL?: string;
 }
+
+const suggestedInterests = [
+    'Netflix', 'Vinho', 'Viagens', 'Música', 'Festas', 'Bares', 'Cozinhar', 'Academia', 'Conversas ousadas', 'Massagens', 'Lingerie', 'Dança', 'Fetiches', 'Aventura', 'Dominar', 'Jogos'
+];
 
 export default function ProfilePage() {
     const { user } = useAuth();
@@ -62,11 +66,20 @@ export default function ProfilePage() {
         setProfile(prev => ({...prev, [id]: value }));
     }
 
-    const handleAddInterest = () => {
-        if (newInterest.trim() && user) {
-            const interestKey = newInterest.trim().toLowerCase().replace(/\s/g, '-');
-            const userInterestsRef = ref(db, `users/${user.uid}/interests/${interestKey}`);
-            update(ref(db, `users/${user.uid}/interests`), { [interestKey]: newInterest.trim() });
+    const handleAddInterest = (interest?: string) => {
+        const interestToAdd = interest || newInterest.trim();
+        if (interestToAdd && user) {
+            const interestKey = interestToAdd.toLowerCase().replace(/\s/g, '-');
+            const currentInterests = profile.interests || {};
+            if (Object.values(currentInterests).map(i => i.toLowerCase()).includes(interestToAdd.toLowerCase())) {
+                 toast({
+                    title: "Opa!",
+                    description: "Este interesse já foi adicionado.",
+                    variant: "destructive"
+                });
+                return;
+            }
+            update(ref(db, `users/${user.uid}/interests`), { ...currentInterests, [interestKey]: interestToAdd });
             setNewInterest('');
         }
     }
@@ -166,23 +179,46 @@ export default function ProfilePage() {
                                 <Label htmlFor="bio">Sua bio</Label>
                                 <Textarea id="bio" placeholder="Escreva algo que chame a atenção..." rows={4} value={profile.bio || ''} onChange={handleInputChange} />
                             </div>
-                            <div className="space-y-2">
-                                <Label>Seus Interesses</Label>
-                                <div className="p-3 border rounded-md min-h-[40px] flex flex-wrap gap-2">
-                                    {profile.interests && Object.keys(profile.interests).length > 0 ? 
-                                     Object.entries(profile.interests).map(([key, value]) => (
-                                        <Badge key={key} variant="secondary" className="group/badge cursor-pointer" onClick={() => handleRemoveInterest(key)}>
-                                            {value} 
-                                            <span className="ml-2 text-xs opacity-0 group-hover/badge:opacity-100 transition-opacity">x</span>
-                                        </Badge>
-                                     )) : (
-                                        <p className="text-sm text-muted-foreground">Adicione seus interesses.</p>
-                                     )
-                                    }
+                            <div className="space-y-4">
+                                <div>
+                                    <Label>Seus Interesses</Label>
+                                    <div className="p-3 border rounded-md min-h-[60px] flex flex-wrap gap-2">
+                                        {profile.interests && Object.keys(profile.interests).length > 0 ? 
+                                        Object.entries(profile.interests).map(([key, value]) => (
+                                            <Badge key={key} variant="secondary" className="group/badge cursor-pointer text-sm" onClick={() => handleRemoveInterest(key)}>
+                                                {value} 
+                                                <span className="ml-2 text-xs opacity-0 group-hover/badge:opacity-100 transition-opacity">x</span>
+                                            </Badge>
+                                        )) : (
+                                            <p className="text-sm text-muted-foreground">Adicione seus interesses para melhores matches.</p>
+                                        )
+                                        }
+                                    </div>
                                 </div>
-                                <div className="flex gap-2">
-                                    <Input placeholder="Adicionar novo interesse..." value={newInterest} onChange={(e) => setNewInterest(e.target.value)} onKeyDown={(e) => {if(e.key === 'Enter') {e.preventDefault(); handleAddInterest();}}} />
-                                    <Button type="button" onClick={handleAddInterest}>Adicionar</Button>
+                                <div>
+                                    <Label>Sugestões de Interesses</Label>
+                                    <div className="p-3 border-dashed border-2 rounded-md min-h-[60px] flex flex-wrap gap-2">
+                                        {suggestedInterests.map(interest => (
+                                            <Button
+                                                key={interest}
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="h-auto"
+                                                onClick={() => handleAddInterest(interest)}
+                                            >
+                                                <PlusCircle className="h-3 w-3 mr-1.5" />
+                                                {interest}
+                                            </Button>
+                                        ))}
+                                    </div>
+                                </div>
+                                 <div>
+                                    <Label htmlFor="newInterest">Adicionar outro interesse</Label>
+                                    <div className="flex gap-2">
+                                        <Input id="newInterest" placeholder="Digite um interesse..." value={newInterest} onChange={(e) => setNewInterest(e.target.value)} onKeyDown={(e) => {if(e.key === 'Enter') {e.preventDefault(); handleAddInterest();}}} />
+                                        <Button type="button" onClick={() => handleAddInterest()}>Adicionar</Button>
+                                    </div>
                                  </div>
                             </div>
                             <div className="flex justify-end">

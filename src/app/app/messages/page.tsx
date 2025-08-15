@@ -2,10 +2,10 @@
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Info, Bot, User } from "lucide-react";
+import { Info, Bot, User, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { db } from "@/lib/firebase";
 import { ref, onValue, off, push, set, serverTimestamp, update, get } from "firebase/database";
@@ -13,6 +13,7 @@ import { useEffect, useState, useRef } from "react";
 import Link from 'next/link';
 import { conversationScript, type ConversationStep } from '@/lib/conversation-script';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 
 interface Appointment {
     id: string;
@@ -50,10 +51,10 @@ export default function MessagesPage() {
                     for (const key in data) {
                         appointmentsList.push({ ...data[key], id: key });
                     }
-                    setAppointments(appointmentsList);
-                    if (!selectedChat && appointmentsList.length > 0) {
-                        setSelectedChat(appointmentsList[0]);
-                    } else if (selectedChat) {
+                     // Sort by last message timestamp (needs to be stored)
+                    setAppointments(appointmentsList.reverse()); // Show most recent first
+                    
+                    if (selectedChat) {
                         const updatedSelectedChat = appointmentsList.find(a => a.id === selectedChat.id);
                         setSelectedChat(updatedSelectedChat || null);
                     }
@@ -100,7 +101,7 @@ export default function MessagesPage() {
                 behavior: 'smooth',
             });
         }
-    }, [messages]);
+    }, [messages, isReplying]);
 
     const updateLastMessageAndStep = async (userId: string, otherUserId: string, lastMessage: string, step: string) => {
         const currentUserAppointmentRef = ref(db, `appointments/${userId}/${otherUserId}`);
@@ -153,10 +154,23 @@ export default function MessagesPage() {
              setIsReplying(false);
         }
     };
+
+    const handleSelectChat = (chat: Appointment) => {
+        setSelectedChat(chat);
+    };
+
+    const handleBackToList = () => {
+        setSelectedChat(null);
+    };
     
     return (
-        <main className="flex-1 grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-[calc(100vh-theme(spacing.16))]">
-            <div className="flex flex-col border-r bg-secondary/50">
+        <main className="flex-1 grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-[calc(100vh-theme(spacing.16))] overflow-hidden relative">
+            {/* Chat List - Mobile & Desktop */}
+            <div className={cn(
+                "flex-col border-r bg-secondary/50 h-full",
+                "md:flex", // Always flex on desktop
+                selectedChat ? "hidden" : "flex" // On mobile, hide if a chat is selected
+            )}>
                 <CardHeader>
                     <CardTitle>Conversas</CardTitle>
                 </CardHeader>
@@ -165,23 +179,23 @@ export default function MessagesPage() {
                         {appointments.map(appt => (
                              <button
                                 key={appt.id}
-                                className={`w-full text-left p-3 rounded-lg flex items-center gap-4 transition-colors ${selectedChat?.id === appt.id ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'}`}
-                                onClick={() => setSelectedChat(appt)}
+                                className={`w-full text-left p-2 rounded-lg flex items-center gap-3 transition-colors ${selectedChat?.id === appt.id ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'}`}
+                                onClick={() => handleSelectChat(appt)}
                             >
                                 <Avatar className="h-12 w-12 border-2 border-primary">
                                     <AvatarImage src={appt.profilePhoto} alt={appt.profileName} />
                                     <AvatarFallback>{appt.profileName ? appt.profileName[0] : 'P'}</AvatarFallback>
                                 </Avatar>
                                 <div className="flex-1 truncate">
-                                    <p className="font-semibold">{appt.profileName}</p>
-                                    <p className={`text-sm truncate ${selectedChat?.id === appt.id ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{appt.lastMessage}</p>
+                                    <p className="font-semibold text-sm">{appt.profileName}</p>
+                                    <p className={`text-xs truncate ${selectedChat?.id === appt.id ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{appt.lastMessage}</p>
                                  </div>
                             </button>
                         ))}
                          {appointments.length === 0 && (
                             <div className="text-center text-muted-foreground p-8">
-                                <p>Nenhuma conversa ainda.</p>
-                                <Button asChild variant="link" className="mt-2">
+                                <p className="text-sm">Nenhuma conversa ainda.</p>
+                                <Button asChild variant="link" className="mt-2 text-sm">
                                     <Link href="/app">Comece a explorar</Link>
                                 </Button>
                             </div>
@@ -189,48 +203,57 @@ export default function MessagesPage() {
                     </div>
                 </ScrollArea>
             </div>
-            <div className="flex flex-col h-full">
+            
+            {/* Chat View - Mobile & Desktop */}
+            <div className={cn(
+                "flex-col h-full",
+                "md:flex", // Always flex on desktop
+                selectedChat ? "flex" : "hidden" // On mobile, show only if a chat is selected
+            )}>
                 {selectedChat ? (
                     <>
-                        <div className="p-4 border-b flex items-center gap-4">
+                        <div className="p-2 border-b flex items-center gap-3">
+                             <Button variant="ghost" size="icon" className="md:hidden" onClick={handleBackToList}>
+                                <ArrowLeft className="h-5 w-5" />
+                            </Button>
                             <Avatar className="h-10 w-10">
                                 <AvatarImage src={selectedChat.profilePhoto} alt={selectedChat.profileName} />
                                 <AvatarFallback>{selectedChat.profileName ? selectedChat.profileName[0] : 'P'}</AvatarFallback>
                             </Avatar>
-                            <h2 className="text-xl font-bold">{selectedChat.profileName}</h2>
+                            <h2 className="text-lg font-bold">{selectedChat.profileName}</h2>
                         </div>
-                        <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
-                            <div className="space-y-1">
-                                <Alert className="mb-4 bg-secondary/50 border-secondary">
+                        <ScrollArea className="flex-1 p-3" ref={scrollAreaRef}>
+                            <div className="space-y-4">
+                                <Alert className="mb-4 bg-secondary/50 border-secondary text-xs">
                                     <Info className="h-4 w-4" />
-                                    <AlertTitle>Assistente de Agendamento</AlertTitle>
+                                    <AlertTitle className="text-sm">Assistente de Agendamento</AlertTitle>
                                     <AlertDescription>
                                         {selectedChat.profileName} deixou respostas prontas para facilitar a marcação do encontro.
                                     </AlertDescription>
                                 </Alert>
 
                                 {messages.map(msg => (
-                                    <div key={msg.id} className={`flex flex-col gap-2 ${msg.senderId === user?.uid ? 'items-end' : 'items-start'}`}>
-                                        <div className={`flex items-end gap-2 ${msg.senderId === user?.uid ? 'justify-end' : 'justify-start'} w-full`}>
+                                    <div key={msg.id} className={`flex flex-col gap-1 w-full ${msg.senderId === user?.uid ? 'items-end' : 'items-start'}`}>
+                                        <div className={`flex items-end gap-2 max-w-[85%] ${msg.senderId === user?.uid ? 'flex-row-reverse' : 'flex-row'}`}>
                                             {msg.senderId !== user?.uid && (
-                                                <Avatar className="h-8 w-8">
+                                                <Avatar className="h-6 w-6">
                                                     <AvatarImage src={selectedChat.profilePhoto} />
                                                     <AvatarFallback>{selectedChat.profileName ? selectedChat.profileName[0] : 'P'}</AvatarFallback>
                                                 </Avatar>
                                             )}
-                                            <div className={`max-w-xs lg:max-w-md p-3 rounded-2xl ${msg.senderId === user?.uid ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-secondary rounded-bl-none'}`}>
+                                            <div className={`text-sm p-2 px-3 rounded-2xl ${msg.senderId === user?.uid ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-secondary rounded-bl-none'}`}>
                                                 <p className="whitespace-pre-wrap">{msg.text}</p>
                                             </div>
                                         </div>
 
                                         {msg.senderId !== user?.uid && msg.options && msg.options.length > 0 && !isReplying && (
-                                            <div className="flex flex-wrap gap-2 justify-start ml-10 mt-2">
+                                            <div className="flex flex-wrap gap-2 pt-2" style={{ marginLeft: '32px' }}>
                                                 {msg.options.map((opt, index) => (
                                                     <Button 
                                                         key={index}
                                                         variant="outline"
                                                         size="sm"
-                                                        className="h-auto whitespace-normal"
+                                                        className="h-auto text-xs whitespace-normal"
                                                         onClick={() => handleUserChoice(opt.text, opt.nextStep)}
                                                     >
                                                         {opt.text}
@@ -243,35 +266,33 @@ export default function MessagesPage() {
 
                                 {isReplying && (
                                      <div className="flex items-end gap-2 justify-start">
-                                         <Avatar className="h-8 w-8">
+                                         <Avatar className="h-6 w-6">
                                             <AvatarImage src={selectedChat.profilePhoto} />
                                             <AvatarFallback>{selectedChat.profileName ? selectedChat.profileName[0] : 'P'}</AvatarFallback>
                                         </Avatar>
                                         <div className="max-w-xs lg:max-w-md p-3 rounded-2xl bg-secondary rounded-bl-none">
                                             <div className="flex items-center gap-2">
-                                                <span className="h-2 w-2 bg-muted-foreground rounded-full animate-pulse delay-75"></span>
-                                                <span className="h-2 w-2 bg-muted-foreground rounded-full animate-pulse delay-150"></span>
-                                                <span className="h-2 w-2 bg-muted-foreground rounded-full animate-pulse delay-300"></span>
+                                                <span className="h-1.5 w-1.5 bg-muted-foreground rounded-full animate-pulse delay-75"></span>
+                                                <span className="h-1.5 w-1.5 bg-muted-foreground rounded-full animate-pulse delay-150"></span>
+                                                <span className="h-1.5 w-1.5 bg-muted-foreground rounded-full animate-pulse delay-300"></span>
                                             </div>
                                         </div>
                                     </div>
                                 )}
                             </div>
                         </ScrollArea>
-                         <div className="p-4 border-t bg-secondary/50">
-                            <div className="text-center text-muted-foreground text-sm">
+                         <div className="p-2 border-t bg-background">
+                            <div className="text-center text-muted-foreground text-xs">
                                 {isReplying ? `${selectedChat.profileName} está digitando...` : 'Selecione uma opção para continuar.'}
                             </div>
                         </div>
                     </>
                 ) : (
-                    <div className="flex flex-1 items-center justify-center text-muted-foreground">
-                        <p>Selecione uma conversa para começar a conversar.</p>
+                     <div className="hidden md:flex flex-1 items-center justify-center text-muted-foreground">
+                        <p>Selecione uma conversa para começar.</p>
                     </div>
                 )}
             </div>
         </main>
     )
 }
-
-    

@@ -26,10 +26,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       {isMobile ? (
-        <>
-          <div className="pb-20">{children}</div>
+        <div className="h-screen flex flex-col">
+          <main className="flex-1 overflow-y-auto pb-16">{children}</main>
           <BottomNavigation />
-        </>
+        </div>
       ) : (
         <SidebarProvider>
           <Sidebar>
@@ -95,3 +95,5 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </AuthProvider>
   );
 }
+
+    

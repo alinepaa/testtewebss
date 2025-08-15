@@ -66,8 +66,23 @@ export default function MessagesPage() {
             });
             return () => unsubscribe();
         }
-    }, [user, selectedChat?.id]);
+    }, [user]); // Removed selectedChat.id from dependencies to avoid re-fetching on every message
     
+    // Start conversation if needed
+    useEffect(() => {
+        if (user && selectedChat && !messages.length) {
+            const chatId = [user.uid, selectedChat.profileId].sort().join('_');
+            if (!conversationInitializedRef.current.has(chatId)) {
+                conversationInitializedRef.current.add(chatId);
+                // Use a short timeout to prevent race conditions with message fetching
+                setTimeout(() => {
+                    handleUserChoice('start', 'start');
+                }, 100);
+            }
+        }
+    }, [user, selectedChat, messages.length]);
+
+
     // Fetch messages for the selected chat
     useEffect(() => {
         if (user && selectedChat) {
@@ -79,23 +94,11 @@ export default function MessagesPage() {
                 const messagesList: Message[] = data 
                     ? Object.entries(data).map(([key, value]: [string, any]) => ({ id: key, ...value })).sort((a, b) => a.timestamp - b.timestamp)
                     : [];
-                
-                if (messagesList.length === 0 && !conversationInitializedRef.current.has(chatId)) {
-                    // Start conversation if no messages exist and it hasn't been initialized yet
-                    conversationInitializedRef.current.add(chatId);
-                    handleUserChoice('start', 'start');
-                } else {
-                    setMessages(messagesList);
-                }
+                setMessages(messagesList);
             });
 
             return () => {
                 off(messagesRef, 'value', unsubscribe);
-                // When chat is unselected, remove from initialized set to allow re-initialization if needed
-                if(selectedChat) {
-                    const chatId = [user.uid, selectedChat.profileId].sort().join('_');
-                    conversationInitializedRef.current.delete(chatId);
-                }
             }
         } else {
             setMessages([]);
@@ -124,7 +127,7 @@ export default function MessagesPage() {
     }
 
     const handleUserChoice = async (choiceText: string, nextStep: string) => {
-        if (!user || !selectedChat || isReplying) return;
+        if (!user || !selectedChat || (isReplying && choiceText !== 'start')) return;
         setIsReplying(true);
 
         const chatId = [user.uid, selectedChat.profileId].sort().join('_');
@@ -158,13 +161,15 @@ export default function MessagesPage() {
 
                 await updateLastMessageAndStep(user.uid, selectedChat.profileId, stepDefinition.text, nextStep);
                 setIsReplying(false);
-            }, choiceText === 'start' ? 0 : 1500); // No delay for initial message
+            }, choiceText === 'start' ? 500 : 1500); // Add small delay for initial to avoid flicker
         } else {
              setIsReplying(false);
         }
     };
 
     const handleSelectChat = (chat: Appointment) => {
+        setMessages([]); // Clear previous messages
+        conversationInitializedRef.current.delete([user!.uid, chat.profileId].sort().join('_'));
         setSelectedChat(chat);
     };
 
@@ -173,10 +178,10 @@ export default function MessagesPage() {
     };
     
     return (
-        <main className="flex-1 grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-[calc(100vh-theme(spacing.16))] overflow-hidden relative">
+        <main className="flex-1 grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-full overflow-hidden relative">
             {/* Chat List - Mobile & Desktop */}
             <div className={cn(
-                "flex-col border-r bg-secondary/50 h-full",
+                "flex flex-col border-r bg-secondary/50 h-full",
                 "md:flex", // Always flex on desktop
                 selectedChat ? "hidden" : "flex" // On mobile, hide if a chat is selected
             )}>
@@ -215,13 +220,13 @@ export default function MessagesPage() {
             
             {/* Chat View - Mobile & Desktop */}
             <div className={cn(
-                "flex-col h-full",
+                "flex flex-col h-full",
                 "md:flex", // Always flex on desktop
                 selectedChat ? "flex" : "hidden" // On mobile, show only if a chat is selected
             )}>
                 {selectedChat ? (
                     <>
-                        <div className="p-2 border-b flex items-center gap-3">
+                        <div className="p-2 border-b flex items-center gap-3 flex-shrink-0">
                              <Button variant="ghost" size="icon" className="md:hidden" onClick={handleBackToList}>
                                 <ArrowLeft className="h-5 w-5" />
                             </Button>
@@ -240,38 +245,44 @@ export default function MessagesPage() {
                                         {selectedChat.profileName} deixou respostas prontas para facilitar a marcação do encontro.
                                     </AlertDescription>
                                 </Alert>
+                                
+                                {messages.map((msg, idx) => {
+                                    const isLastMessage = idx === messages.length - 1;
+                                    const showOptions = isLastMessage && msg.senderId !== user?.uid && msg.options && msg.options.length > 0 && !isReplying;
 
-                                {messages.map(msg => (
-                                    <div key={msg.id} className={`flex flex-col gap-1 w-full ${msg.senderId === user?.uid ? 'items-end' : 'items-start'}`}>
-                                        <div className={`flex items-end gap-2 max-w-[85%] ${msg.senderId === user?.uid ? 'flex-row-reverse' : 'flex-row'}`}>
-                                            {msg.senderId !== user?.uid && (
-                                                <Avatar className="h-6 w-6">
-                                                    <AvatarImage src={selectedChat.profilePhoto} />
-                                                    <AvatarFallback>{selectedChat.profileName ? selectedChat.profileName[0] : 'P'}</AvatarFallback>
-                                                </Avatar>
+                                    return (
+                                        <div key={msg.id} className={`flex flex-col gap-1 w-full ${msg.senderId === user?.uid ? 'items-end' : 'items-start'}`}>
+                                            <div className={`flex items-end gap-2 max-w-[85%] ${msg.senderId === user?.uid ? 'flex-row-reverse' : 'flex-row'}`}>
+                                                {msg.senderId !== user?.uid && (
+                                                    <Avatar className="h-6 w-6">
+                                                        <AvatarImage src={selectedChat.profilePhoto} />
+                                                        <AvatarFallback>{selectedChat.profileName ? selectedChat.profileName[0] : 'P'}</AvatarFallback>
+                                                    </Avatar>
+                                                )}
+                                                <div className={`text-sm p-2 px-3 rounded-2xl ${msg.senderId === user?.uid ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-secondary rounded-bl-none'}`}>
+                                                    <p className="whitespace-pre-wrap">{msg.text}</p>
+                                                </div>
+                                            </div>
+
+                                            {showOptions && (
+                                                <div className="flex flex-wrap gap-2 pt-2" style={{ marginLeft: '32px' }}>
+                                                    {msg.options!.map((opt, index) => (
+                                                        <Button 
+                                                            key={index}
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className="h-auto text-xs whitespace-normal"
+                                                            onClick={() => handleUserChoice(opt.text, opt.nextStep)}
+                                                        >
+                                                            {opt.text}
+                                                        </Button>
+                                                    ))}
+                                                </div>
                                             )}
-                                            <div className={`text-sm p-2 px-3 rounded-2xl ${msg.senderId === user?.uid ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-secondary rounded-bl-none'}`}>
-                                                <p className="whitespace-pre-wrap">{msg.text}</p>
-                                            </div>
                                         </div>
+                                    )
+                                })}
 
-                                        {msg.senderId !== user?.uid && msg.options && msg.options.length > 0 && !isReplying && (
-                                            <div className="flex flex-wrap gap-2 pt-2" style={{ marginLeft: '32px' }}>
-                                                {msg.options.map((opt, index) => (
-                                                    <Button 
-                                                        key={index}
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="h-auto text-xs whitespace-normal"
-                                                        onClick={() => handleUserChoice(opt.text, opt.nextStep)}
-                                                    >
-                                                        {opt.text}
-                                                    </Button>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
 
                                 {isReplying && (
                                      <div className="flex items-end gap-2 justify-start">
@@ -290,7 +301,7 @@ export default function MessagesPage() {
                                 )}
                             </div>
                         </ScrollArea>
-                         <div className="p-2 border-t bg-background">
+                         <div className="p-2 border-t bg-background flex-shrink-0">
                             <div className="text-center text-muted-foreground text-xs">
                                 {isReplying ? `${selectedChat.profileName} está digitando...` : 'Selecione uma opção para continuar.'}
                             </div>
@@ -305,3 +316,5 @@ export default function MessagesPage() {
         </main>
     )
 }
+
+    

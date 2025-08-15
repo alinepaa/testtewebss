@@ -3,15 +3,15 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, Clock } from "lucide-react";
+import { Clock, Bot, User } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { db } from "@/lib/firebase";
-import { ref, onValue, off, push, set, update, get, serverTimestamp } from "firebase/database";
+import { ref, onValue, off, push, set, serverTimestamp, update, get } from "firebase/database";
 import { useEffect, useState, useRef } from "react";
 import Link from 'next/link';
+import { conversationScript, type ConversationStep } from '@/lib/conversation-script';
 
 interface Appointment {
     id: string;
@@ -19,6 +19,7 @@ interface Appointment {
     profileName: string;
     profilePhoto: string;
     lastMessage: string;
+    conversationStep?: string;
 }
 
 interface Message {
@@ -26,6 +27,7 @@ interface Message {
     text: string;
     senderId: string;
     timestamp: number;
+    options?: { text: string; nextStep: string }[];
 }
 
 export default function MessagesPage() {
@@ -33,10 +35,10 @@ export default function MessagesPage() {
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [selectedChat, setSelectedChat] = useState<Appointment | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
-    const [newMessage, setNewMessage] = useState('');
     const scrollAreaRef = useRef<HTMLDivElement>(null);
-    const [isSending, setIsSending] = useState(false);
-
+    const [isReplying, setIsReplying] = useState(false);
+    
+    // Fetch appointments
     useEffect(() => {
         if (user) {
             const appointmentsRef = ref(db, `appointments/${user.uid}`);
@@ -63,6 +65,7 @@ export default function MessagesPage() {
         }
     }, [user, selectedChat?.id]);
     
+    // Fetch messages for the selected chat
     useEffect(() => {
         if (user && selectedChat) {
             const chatId = [user.uid, selectedChat.profileId].sort().join('_');
@@ -70,14 +73,15 @@ export default function MessagesPage() {
             
             const unsubscribe = onValue(messagesRef, (snapshot) => {
                 const data = snapshot.val();
-                if (data) {
-                    const messagesList: Message[] = Object.entries(data).map(([key, value]: [string, any]) => ({
-                        id: key,
-                        ...value,
-                    })).sort((a, b) => a.timestamp - b.timestamp);
-                    setMessages(messagesList);
+                const messagesList: Message[] = data 
+                    ? Object.entries(data).map(([key, value]: [string, any]) => ({ id: key, ...value })).sort((a, b) => a.timestamp - b.timestamp)
+                    : [];
+                
+                if (messagesList.length === 0) {
+                    // Start conversation if no messages exist
+                    handleUserChoice('start', 'start');
                 } else {
-                    setMessages([]);
+                    setMessages(messagesList);
                 }
             });
 
@@ -87,6 +91,7 @@ export default function MessagesPage() {
         }
     }, [user, selectedChat]);
     
+     // Auto-scroll to bottom
      useEffect(() => {
         if (scrollAreaRef.current) {
             scrollAreaRef.current.scrollTo({
@@ -96,63 +101,59 @@ export default function MessagesPage() {
         }
     }, [messages]);
 
-    const updateLastMessage = async (userId: string, otherUserId: string, lastMessage: string) => {
+    const updateLastMessageAndStep = async (userId: string, otherUserId: string, lastMessage: string, step: string) => {
         const currentUserAppointmentRef = ref(db, `appointments/${userId}/${otherUserId}`);
-        await update(currentUserAppointmentRef, { lastMessage });
+        await update(currentUserAppointmentRef, { lastMessage, conversationStep: step });
     
         const otherUserAppointmentRef = ref(db, `appointments/${otherUserId}/${userId}`);
-        await update(otherUserAppointmentRef, { lastMessage });
+        const otherUserAppointmentSnapshot = await get(otherUserAppointmentRef);
+        if (otherUserAppointmentSnapshot.exists()) {
+            await update(otherUserAppointmentRef, { lastMessage, conversationStep: step });
+        }
     }
 
-    const handleSendMessage = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!user || !selectedChat?.profileId || !newMessage.trim() || isSending) return;
-        
-        setIsSending(true);
+    const handleUserChoice = async (choiceText: string, nextStep: string) => {
+        if (!user || !selectedChat || isReplying) return;
+        setIsReplying(true);
 
         const chatId = [user.uid, selectedChat.profileId].sort().join('_');
         const messagesRef = ref(db, `messages/${chatId}`);
-        const userMessagesSnapshot = await get(messagesRef);
-        const isFirstMessage = !userMessagesSnapshot.exists();
 
-        const messageData = {
-            text: newMessage,
-            senderId: user.uid,
-            receiverId: selectedChat.profileId,
-            timestamp: serverTimestamp(),
-        };
-    
-        try {
-            const newMessageRef = push(messagesRef);
-            await set(newMessageRef, messageData);
-            const messageToSend = newMessage;
-            setNewMessage('');
-            await updateLastMessage(user.uid, selectedChat.profileId, messageToSend);
+        // 1. Add user's message (if not the initial trigger)
+        if (choiceText !== 'start') {
+            const userMessageData = {
+                text: choiceText,
+                senderId: user.uid,
+                timestamp: serverTimestamp(),
+            };
+            const userMessageRef = push(messagesRef);
+            await set(userMessageRef, userMessageData);
+             await updateLastMessageAndStep(user.uid, selectedChat.profileId, choiceText, nextStep);
+        }
 
-             // Trigger auto-reply if it's the first message from the user in this chat
-            if (isFirstMessage) {
-                setTimeout(async () => {
-                    const autoMessageText = `Oi, que bom que me chamou! Também estou ansiosa pelo nosso encontro. 😍 No momento estou um pouco ocupada, mas assim que chegar em casa te mando uma mensagem pra gente combinar tudo, ok? Beijos!`;
-                    
-                    const autoMessageRef = push(messagesRef);
-                    await set(autoMessageRef, {
-                        text: autoMessageText,
-                        senderId: selectedChat.profileId,
-                        receiverId: user.uid,
-                        timestamp: serverTimestamp(),
-                    });
-    
-                    await updateLastMessage(user.uid, selectedChat.profileId, autoMessageText);
-                }, 60000); // 1 minuto de delay
-            }
+        // 2. Process bot's response
+        const stepDefinition = conversationScript[nextStep];
+        if (stepDefinition) {
+            // Delay for realistic response time
+            setTimeout(async () => {
+                const botMessageData = {
+                    text: stepDefinition.text,
+                    senderId: selectedChat.profileId,
+                    timestamp: serverTimestamp(),
+                    options: stepDefinition.options || [],
+                };
+                const botMessageRef = push(messagesRef);
+                await set(botMessageRef, botMessageData);
 
-        } catch (error) {
-            console.error("Error sending message:", error);
-        } finally {
-            setIsSending(false);
+                await updateLastMessageAndStep(user.uid, selectedChat.profileId, stepDefinition.text, nextStep);
+                setIsReplying(false);
+            }, 1500);
+        } else {
+             setIsReplying(false);
         }
     };
-
+    
+    const lastMessageWithOptions = messages.slice().reverse().find(msg => msg.options && msg.options.length > 0);
 
     return (
         <main className="flex-1 grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-[calc(100vh-theme(spacing.16))]">
@@ -200,36 +201,56 @@ export default function MessagesPage() {
                             <h2 className="text-xl font-bold">{selectedChat.profileName}</h2>
                         </div>
                         <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
-                             <div className="my-4 text-center">
-                                <div className="inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground text-xs px-3 py-1">
-                                    <Clock className="h-3 w-3" />
-                                    Normalmente responde em algumas horas
-                                </div>
-                            </div>
                             <div className="space-y-4">
                                 {messages.map(msg => (
-                                    <div key={msg.id} className={`flex ${msg.senderId === user?.uid ? 'justify-end' : 'justify-start'}`}>
+                                    <div key={msg.id} className={`flex items-end gap-2 ${msg.senderId === user?.uid ? 'justify-end' : 'justify-start'}`}>
+                                        {msg.senderId !== user?.uid && (
+                                            <Avatar className="h-8 w-8">
+                                                <AvatarImage src={selectedChat.profilePhoto} />
+                                                <AvatarFallback>{selectedChat.profileName ? selectedChat.profileName[0] : 'P'}</AvatarFallback>
+                                            </Avatar>
+                                        )}
                                         <div className={`max-w-xs lg:max-w-md p-3 rounded-2xl ${msg.senderId === user?.uid ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-secondary rounded-bl-none'}`}>
-                                            <p>{msg.text}</p>
-                                            <p className="text-xs opacity-70 mt-1 text-right">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                                            <p className="whitespace-pre-wrap">{msg.text}</p>
                                         </div>
                                     </div>
                                 ))}
+                                {isReplying && (
+                                     <div className="flex items-end gap-2 justify-start">
+                                         <Avatar className="h-8 w-8">
+                                            <AvatarImage src={selectedChat.profilePhoto} />
+                                            <AvatarFallback>{selectedChat.profileName ? selectedChat.profileName[0] : 'P'}</AvatarFallback>
+                                        </Avatar>
+                                        <div className="max-w-xs lg:max-w-md p-3 rounded-2xl bg-secondary rounded-bl-none">
+                                            <div className="flex items-center gap-2">
+                                                <span className="h-2 w-2 bg-muted-foreground rounded-full animate-pulse delay-75"></span>
+                                                <span className="h-2 w-2 bg-muted-foreground rounded-full animate-pulse delay-150"></span>
+                                                <span className="h-2 w-2 bg-muted-foreground rounded-full animate-pulse delay-300"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </ScrollArea>
                          <div className="p-4 border-t bg-secondary/50">
-                            <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
-                                <Input 
-                                    placeholder="Digite sua mensagem..." 
-                                    className="flex-1 bg-background" 
-                                    value={newMessage}
-                                    onChange={(e) => setNewMessage(e.target.value)}
-                                    disabled={isSending}
-                                />
-                                <Button type="submit" size="icon" className="bg-primary hover:bg-primary/90" disabled={isSending || !newMessage.trim()}>
-                                    {isSending ? <div className="h-5 w-5 border-2 border-t-transparent rounded-full animate-spin" /> : <Send className="h-5 w-5" />}
-                                </Button>
-                            </form>
+                            {lastMessageWithOptions && lastMessageWithOptions.senderId !== user?.uid && !isReplying ? (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {lastMessageWithOptions.options?.map((opt, index) => (
+                                        <Button 
+                                            key={index}
+                                            variant="outline"
+                                            className="h-auto whitespace-normal justify-center text-center"
+                                            onClick={() => handleUserChoice(opt.text, opt.nextStep)}
+                                        >
+                                            {opt.text}
+                                        </Button>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center text-muted-foreground text-sm">
+                                    {isReplying ? `${selectedChat.profileName} está digitando...` : 'Aguarde a resposta para continuar.'}
+                                </div>
+                            )}
                         </div>
                     </>
                 ) : (

@@ -20,15 +20,12 @@ import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
+import { conversationScript } from '@/lib/conversation-script';
 
 const pricingOptions = [
     { hours: 1, price: 50, id: '1' },
     { hours: 2, price: 100, id: '2' },
     { hours: 5, price: 150, id: '3' },
-];
-
-const suggestedMessages = [
-    "Olá! Adorei seu perfil. Ansioso para o nosso encontro.",
 ];
 
 export default function ProfileDetailPage({ params }: { params: { id: string } }) {
@@ -38,7 +35,6 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'pricing' | 'messaging'>('details');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedPricingId, setSelectedPricingId] = useState<string | undefined>();
-  const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
@@ -58,92 +54,58 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
       }
   }
 
-  const handlePricingConfirm = () => {
-    if (selectedPricingId) {
-      setCurrentStep('messaging');
-    }
-  }
+  const handlePricingConfirm = async () => {
+    if (selectedPricingId && user && selectedProfile) {
+        setIsSending(true);
+        try {
+             // 1. Create appointment for the current user
+            const appointmentRef = ref(db, `appointments/${user.uid}/${selectedProfile.id}`);
+            const firstBotMessage = conversationScript.start.text;
+            
+            await set(appointmentRef, {
+                id: selectedProfile.id.toString(),
+                profileId: selectedProfile.id.toString(),
+                profileName: selectedProfile.name,
+                profilePhoto: selectedProfile.photos[0],
+                date: format(selectedDate!, "yyyy-MM-dd"),
+                pricingId: selectedPricingId,
+                lastMessage: 'Encontro agendado!',
+                conversationStep: 'start'
+            });
 
- const handleSendMessage = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!user || !selectedProfile || !message.trim() || isSending) return;
-    setIsSending(true);
+            // 2. Create appointment for the other user (the profile)
+            const userProfileRef = ref(db, `users/${user.uid}`);
+            const userProfileSnapshot = await get(userProfileRef);
+            const userProfile = userProfileSnapshot.val() || { displayName: "Novo Match", photoURL: `https://placehold.co/100x100.png`};
+            
+            const otherUserAppointmentRef = ref(db, `appointments/${selectedProfile.id}/${user.uid}`);
+            await set(otherUserAppointmentRef, {
+                id: user.uid,
+                profileId: user.uid,
+                profileName: userProfile.name || user.displayName || "Novo Match",
+                profilePhoto: userProfile.photoURL || user.photoURL || `https://placehold.co/100x100.png`,
+                date: format(selectedDate!, "yyyy-MM-dd"),
+                pricingId: selectedPricingId,
+                lastMessage: 'Encontro agendado!',
+                conversationStep: 'start'
+            });
 
-    try {
-        const chatId = [user.uid, selectedProfile.id.toString()].sort().join('_');
-        const messagesRef = ref(db, `messages/${chatId}`);
-        const userMessagesSnapshot = await get(messagesRef);
-        const isFirstMessage = !userMessagesSnapshot.exists();
+             toast({
+                title: "Encontro Agendado!",
+                description: `Sua conversa com ${selectedProfile.name} começou.`,
+            });
+            router.push('/app/messages');
 
-        // 1. Create appointment for the current user
-        const appointmentRef = ref(db, `appointments/${user.uid}/${selectedProfile.id}`);
-        await set(appointmentRef, {
-            id: selectedProfile.id.toString(),
-            profileId: selectedProfile.id.toString(),
-            profileName: selectedProfile.name,
-            profilePhoto: selectedProfile.photos[0],
-            date: format(selectedDate!, "yyyy-MM-dd"),
-            pricingId: selectedPricingId,
-            lastMessage: message,
-        });
-
-        // 2. Create appointment for the other user (the profile)
-        const userProfileRef = ref(db, `users/${user.uid}`);
-        const userProfileSnapshot = await get(userProfileRef);
-        const userProfile = userProfileSnapshot.val() || { displayName: "Novo Match", photoURL: `https://placehold.co/100x100.png`};
-        
-        const otherUserAppointmentRef = ref(db, `appointments/${selectedProfile.id}/${user.uid}`);
-        await set(otherUserAppointmentRef, {
-            id: user.uid,
-            profileId: user.uid,
-            profileName: userProfile.name || user.displayName || "Novo Match",
-            profilePhoto: userProfile.photoURL || user.photoURL || `https://placehold.co/100x100.png`,
-            date: format(selectedDate!, "yyyy-MM-dd"),
-            pricingId: selectedPricingId,
-            lastMessage: message,
-        });
-
-        // 3. Send the initial message
-        const newMessageRef = push(messagesRef);
-        await set(newMessageRef, {
-            text: message,
-            senderId: user.uid,
-            receiverId: selectedProfile.id.toString(),
-            timestamp: serverTimestamp(),
-        });
-
-        // 4. Trigger auto-reply if it's the first message
-        if (isFirstMessage) {
-            setTimeout(async () => {
-                const autoMessageText = `Oi, que bom que me chamou! Também estou ansiosa pelo nosso encontro. 😍 No momento estou um pouco ocupada, mas assim que chegar em casa te mando uma mensagem pra gente combinar tudo, ok? Beijos!`;
-                
-                const autoMessageRef = push(messagesRef);
-                await set(autoMessageRef, {
-                    text: autoMessageText,
-                    senderId: selectedProfile.id.toString(),
-                    receiverId: user.uid,
-                    timestamp: serverTimestamp(),
-                });
-
-                await update(appointmentRef, { lastMessage: autoMessageText });
-                await update(otherUserAppointmentRef, { lastMessage: autoMessageText });
-            }, 60000); // 1 minuto de delay
+        } catch(error) {
+            console.error(error);
+            toast({
+                title: "Erro",
+                description: "Não foi possível agendar o encontro.",
+                variant: "destructive",
+            })
+        } finally {
+            setIsSending(false);
         }
-        
-        toast({
-          title: "Encontro Agendado e Mensagem Enviada!",
-          description: `Sua conversa com ${selectedProfile.name} começou.`,
-        });
-        router.push('/app/messages');
-    } catch(error) {
-        console.error(error);
-        toast({
-            title: "Erro",
-            description: "Não foi possível agendar ou enviar a mensagem.",
-            variant: "destructive",
-        })
-    } finally {
-        setIsSending(false);
     }
   }
 
@@ -208,56 +170,13 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </RadioGroup>
                     <div className="flex justify-between mt-6">
                         <Button variant="ghost" onClick={() => setCurrentStep('calendar')}>Voltar</Button>
-                        <Button onClick={handlePricingConfirm} disabled={!selectedPricingId} variant="accent">
-                            Confirmar e Enviar Mensagem
+                        <Button onClick={handlePricingConfirm} disabled={!selectedPricingId || isSending} variant="accent">
+                            {isSending ? 'Agendando...' : 'Confirmar e Iniciar Conversa'}
                         </Button>
                     </div>
                     </CardContent>
                 </Card>
             );
-        case 'messaging':
-             return (
-                <Card className="w-full max-w-md mx-auto mt-8 overflow-hidden border-none bg-secondary/50">
-                    <div className="p-4 border-b bg-secondary/50">
-                         <div className="flex items-center gap-4">
-                            <Avatar className="h-10 w-10">
-                                <AvatarImage src={selectedProfile.photos[0]} alt={selectedProfile.name} />
-                                <AvatarFallback>{selectedProfile.name[0]}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <h2 className="text-lg font-bold">Enviar mensagem para {selectedProfile.name}</h2>
-                                <p className="text-sm text-muted-foreground">Dê o primeiro passo para o encontro.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <CardContent className="p-6 space-y-4">
-                        <div className="space-y-2">
-                            <p className="text-sm text-muted-foreground">Sugestão de mensagem:</p>
-                             <div className="flex flex-col sm:flex-row gap-2">
-                                {suggestedMessages.map((msg, i) => (
-                                    <Button key={i} variant="outline" size="sm" className="text-left justify-start h-auto whitespace-normal" onClick={() => setMessage(msg)}>
-                                        {msg}
-                                    </Button>
-                                ))}
-                               </div>
-                        </div>
-                        <form className="flex items-center gap-2 w-full pt-4" onSubmit={handleSendMessage}>
-                            <Input 
-                                placeholder="Digite sua mensagem..." 
-                                className="flex-1 bg-background" 
-                                value={message}
-                                onChange={(e) => setMessage(e.target.value)}
-                            />
-                            <Button type="submit" size="icon" className="bg-primary hover:bg-primary/90" disabled={!message.trim() || isSending}>
-                                {isSending ? <div className="h-5 w-5 border-2 border-t-transparent rounded-full animate-spin" /> : <Send className="h-5 w-5" />}
-                            </Button>
-                        </form>
-                    </CardContent>
-                    <div className="bg-secondary/50 p-4 border-t">
-                        <Button variant="ghost" onClick={() => setCurrentStep('pricing')}>Voltar</Button>
-                    </div>
-                </Card>
-            )
         default:
           return null;
     }

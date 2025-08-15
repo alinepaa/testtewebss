@@ -148,7 +148,7 @@ export default function MessagesPage() {
 
                 await updateLastMessageAndStep(user.uid, selectedChat.profileId, stepDefinition.text, nextStep);
                 setIsReplying(false);
-            }, 1500);
+            }, choiceText === 'start' ? 0 : 1500); // No delay for initial message
         } else {
              setIsReplying(false);
         }
@@ -224,7 +224,7 @@ export default function MessagesPage() {
                                         </div>
 
                                         {msg.senderId !== user?.uid && msg.options && msg.options.length > 0 && !isReplying && (
-                                            <div className="flex flex-wrap gap-2 justify-start ml-10">
+                                            <div className="flex flex-wrap gap-2 justify-start ml-10 mt-2">
                                                 {msg.options.map((opt, index) => (
                                                     <Button 
                                                         key={index}
@@ -273,3 +273,5 @@ export default function MessagesPage() {
         </main>
     )
 }
+
+    

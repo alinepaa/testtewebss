@@ -208,22 +208,22 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6">
                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
                     <CardContent className="p-6">
-                        <div className='flex justify-between items-start'>
-                            <div>
-                                <div className="flex items-center gap-3">
-                                     <h1 className="text-4xl font-bold">{selectedProfile.name}, {selectedProfile.age}</h1>
+                        <div className="flex flex-wrap justify-between items-start gap-4">
+                            <div className="flex-1">
+                                <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
+                                     <h1 className="text-3xl sm:text-4xl font-bold whitespace-nowrap">{selectedProfile.name}, {selectedProfile.age}</h1>
                                      <Badge className="bg-green-500/20 text-green-300 border-green-500/50 hover:bg-green-500/30">
                                         <ShieldCheck className="h-4 w-4 mr-1.5" />
                                         Verificada
                                      </Badge>
                                 </div>
-                                <div className="flex items-center gap-2 mt-1 text-muted-foreground">
+                                <div className="flex items-center gap-2 mt-2 text-muted-foreground">
                                     <MapPin className="h-4 w-4" />
                                     A {selectedProfile.distance} km de distância
                                 </div>
                             </div>
                             {selectedProfile.isOnline && (
-                                <div className="flex items-center gap-2 bg-background/80 backdrop-blur-sm text-foreground py-1 px-3 rounded-full text-sm font-semibold border border-green-500/50">
+                                <div className="flex-shrink-0 flex items-center gap-2 bg-background/80 backdrop-blur-sm text-foreground py-1 px-3 rounded-full text-sm font-semibold border border-green-500/50">
                                     <span className="relative flex h-2.5 w-2.5">
                                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                                         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
@@ -366,5 +366,3 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
-
-    

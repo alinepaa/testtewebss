@@ -12,11 +12,25 @@ import { use } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { OnboardingTour } from '@/components/onboarding-tour';
+import { useAuth } from '@/components/auth-provider';
+import { db } from '@/lib/firebase';
+import { ref, onValue, remove } from 'firebase/database';
+import { format } from 'date-fns';
+import { CancellationAlert } from '@/components/cancellation-alert';
+
+interface Appointment {
+    id: string;
+    profileId: string;
+    profileName: string;
+    date: string;
+}
 
 export default function DiscoverPage() {
   const [profiles] = useState<Profile[]>(mockProfiles);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const router = useRouter();
+  const { user } = useAuth();
+  const [cancelledAppointment, setCancelledAppointment] = useState<Appointment | null>(null);
 
    useEffect(() => {
     const onboardingShown = localStorage.getItem('onboardingShown');
@@ -25,14 +39,56 @@ export default function DiscoverPage() {
     }
   }, []);
 
+  useEffect(() => {
+    if (user) {
+        const appointmentsRef = ref(db, `appointments/${user.uid}`);
+        onValue(appointmentsRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                const today = format(new Date(), 'yyyy-MM-dd');
+                for (const key in data) {
+                    const appointment = { ...data[key], id: key };
+                    // The date in Firebase is yyyy-MM-dd, and we add a day in the appointments page for display
+                    // Here we need to compare directly.
+                    const appointmentDate = new Date(appointment.date);
+                    appointmentDate.setDate(appointmentDate.getDate() + 1);
+                    const formattedAppointmentDate = format(appointmentDate, 'yyyy-MM-dd');
+                    
+                    if (formattedAppointmentDate === today) {
+                        setCancelledAppointment(appointment);
+                        break; 
+                    }
+                }
+            }
+        }, { onlyOnce: true }); 
+    }
+  }, [user]);
+
   const handleOnboardingComplete = () => {
     localStorage.setItem('onboardingShown', 'true');
     setShowOnboarding(false);
   };
 
+  const handleCancellationAlertClose = () => {
+    if (user && cancelledAppointment) {
+        const appointmentRef = ref(db, `appointments/${user.uid}/${cancelledAppointment.profileId}`);
+        remove(appointmentRef);
+        const otherUserAppointmentRef = ref(db, `appointments/${cancelledAppointment.profileId}/${user.uid}`);
+        remove(otherUserAppointmentRef);
+        setCancelledAppointment(null);
+    }
+  };
+
+
   return (
     <main className="flex-1 p-4 sm:p-6 lg:p-8">
       {showOnboarding && <OnboardingTour onComplete={handleOnboardingComplete} />}
+      {cancelledAppointment && (
+        <CancellationAlert
+          profileName={cancelledAppointment.profileName}
+          onClose={handleCancellationAlertClose}
+        />
+      )}
       <h1 className="text-3xl font-bold tracking-tight">Descobrir</h1>
         <div className="flex items-center gap-2 mt-2 text-muted-foreground">
           <MapPin className="h-4 w-4" />

@@ -91,12 +91,12 @@ export const mockProfiles: Profile[] = [
     id: 4,
     name: 'Fernanda',
     age: 29,
-    bio: 'Minha cozinha é um laboratório de sabores e sensações. Acredito que o corpo também é um prato a ser explorado. Adoro descobrir os pontos de prazer de um homem.',
+    bio: 'Sou especialista em transformar um simples jantar em um banquete de pecados. Minha especialidade é usar a comida para explorar cada centímetro do seu corpo. Prepare-se para ser a sobremesa.',
     interests: ['Culinária', 'Beijos no pescoço', 'Explorar o corpo', 'Óleos de massagem'],
     photos: ['https://i.imgpost.net/2025/08/14/CSvfD.png'],
     distance: 1,
     isOnline: false,
-    isHot: false,
+    isHot: true,
     reviews: [{ text: "A Fernanda tem um toque mágico. O jantar foi incrível e a noite, melhor ainda.", author: "João V." }, { text: "Uma experiência para todos os sentidos. Recomendo muito.", author: "Rafael B." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Tarde', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Jantar Afrodisíaco', 'Massagem Relaxante', 'Food Play', 'Degustação de Vinhos'],
@@ -108,12 +108,12 @@ export const mockProfiles: Profile[] = [
     id: 5,
     name: 'Larissa',
     age: 26,
-    bio: 'Tenho energia de sobra e gosto de usá-la de todas as formas. Se você aguentar meu ritmo, a recompensa será inesquecível. Gosto de suor e intensidade.',
+    bio: 'Tenho uma energia que não acaba e gosto de usá-la na cama até te deixar sem fôlego. Se você aguentar meu ritmo intenso a noite toda, a recompensa será ver o sol nascer enquanto recuperamos as forças. Ou não.',
     interests: ['Fitness', 'Pegada', 'Resistência', 'Praia à noite'],
     photos: ['https://i.imgpost.net/2025/08/14/CSvgI.png'],
     distance: 3,
     isOnline: true,
-    isHot: false,
+    isHot: true,
     reviews: [{ text: 'Uau! A Larissa tem uma energia que não acaba. Prepare-se!', author: 'Bruno C.' }, { text: 'Para quem gosta de intensidade, é a mulher perfeita. Mal posso esperar pelo próximo.', author: 'Thiago F.' }],
     availability: { 'Segunda': 'Manhã/Noite', 'Terça': 'Manhã', 'Quarta': 'Manhã/Noite', 'Quinta': 'Manhã', 'Sexta': 'Dia todo', 'Sábado': 'Dia todo', 'Domingo': 'Tarde/Noite' },
     specialties: ['Treino a dois', 'Encontro na Praia', 'Noite Intensa', 'Companhia para Corridas'],
@@ -125,12 +125,12 @@ export const mockProfiles: Profile[] = [
     id: 6,
     name: 'Amanda',
     age: 25,
-    bio: 'A música me move e o rock corre nas minhas veias. Procuro um parceiro com atitude para noites barulhentas e manhãs silenciosas, só com o som das nossas respirações.',
+    bio: 'Atitude, couro e rock n\' roll. Gosto do som alto e da pegada forte. Procuro um parceiro que não se assuste com uma mulher que sabe o que quer e que goste de uma boa briga... na cama.',
     interests: ['Rock', 'Couro', 'Shows', 'Noites intensas'],
     photos: ['https://i.imgpost.net/2025/08/14/CSvdE.png'],
     distance: 4,
     isOnline: false,
-    isHot: false,
+    isHot: true,
     reviews: [
         { text: 'A Amanda tem uma pegada incrível. Se você curte rock e mulheres com atitude, achou a pessoa certa.', author: 'Lucas R.' },
         { text: 'Fomos a um show e foi a melhor noite em muito tempo. Ela é demais!', author: 'Daniel A.' }
@@ -147,12 +147,12 @@ export const mockProfiles: Profile[] = [
     id: 7,
     name: 'Sofia',
     age: 23,
-    bio: 'Geek, sim, e com fantasias que vão além dos livros. Que tal um role-play? Posso ser sua princesa ou sua vilã. Você decide o jogo.',
+    bio: 'Geek, sim, mas minhas fantasias não estão só nos livros. Que tal um role-play onde eu sou a vilã e você o herói que eu vou corromper? Você decide o jogo, mas eu faço as regras.',
     interests: ['Jogos', 'Role-play', 'Fantasias', 'Cultura Pop'],
     photos: ['https://i.imgpost.net/2025/08/14/CSv8O.png'],
     distance: 6,
     isOnline: true,
-    isHot: false,
+    isHot: true,
     reviews: [
         { text: 'A Sofia é super criativa e divertida. Entrou na brincadeira e tornou tudo mais excitante.', author: 'Matheus H.' },
         { text: 'A melhor noite de RPG da minha vida, e nem foi na mesa. ;) Recomendo!', author: 'Guilherme T.' }
@@ -169,12 +169,12 @@ export const mockProfiles: Profile[] = [
     id: 8,
     name: 'Luana',
     age: 28,
-    bio: 'Viajante, colecionadora de histórias e de momentos picantes em lugares inusitados. Qual será a nossa próxima aventura proibida?',
+    bio: 'A emoção do proibido é o meu maior fetiche. Um beco escuro, o banco de trás do carro ou o provador de uma loja. Qual será nossa próxima aventura secreta e ofegante?',
     interests: ['Viagens', 'Lugares públicos', 'Aventura', 'Espontaneidade'],
     photos: ['https://i.imgpost.net/2025/08/14/CSGc1.png'],
     distance: 10,
     isOnline: false,
-    isHot: false,
+    isHot: true,
     reviews: [
         { text: 'Luana é a parceira de aventuras perfeita. Topou uma loucura e foi incrível.', author: 'Vinícius P.' },
         { text: 'Espontânea e divertida. O encontro foi leve e muito prazeroso.', author: 'Felipe D.' }
@@ -191,12 +191,12 @@ export const mockProfiles: Profile[] = [
     id: 9,
     name: 'Beatriz',
     age: 30,
-    bio: 'Gosto de estar no controle, tanto nos negócios quanto na intimidade. Um homem que sabe obedecer e me agradar tem meu total interesse.',
+    bio: 'Gosto de estar no controle. Um homem de joelhos, seguindo cada ordem minha, é a visão que me agrada. Se você for um bom garoto, talvez eu te recompense.',
     interests: ['Dominar', 'Velas', 'Vinho', 'Inteligência'],
     photos: ['https://i.imgpost.net/2025/08/14/CSGne.png'],
     distance: 7,
     isOnline: true,
-    isHot: false,
+    isHot: true,
     reviews: [
         { text: 'Uma mulher de poder. Beatriz sabe o que faz e te leva junto. Experiência única.', author: 'Gustavo M.' },
         { text: 'Inteligente, dominadora e elegante. A combinação perfeita.', author: 'Eduardo C.' }
@@ -213,12 +213,12 @@ export const mockProfiles: Profile[] = [
     id: 10,
     name: 'Mariana',
     age: 21,
-    bio: 'Doce e carinhosa, mas com um lado selvagem que poucos conhecem. Adoro ser cuidada, mas também sei arranhar. Me chame de "baby girl".',
+    bio: 'Doce e carinhosa, mas por baixo da aparência de anjo existe uma garota que adora ser travessa. Me trate como sua "baby girl", me dê atenção e eu te mostro meu lado mais selvagem e arranhador.',
     interests: ['Animais', 'Carinho', 'Ser cuidada', 'Arranhões'],
     photos: ['https://i.imgpost.net/2025/08/14/CSGab.png'],
     distance: 2.5,
     isOnline: true,
-    isHot: false,
+    isHot: true,
     reviews: [
         { text: 'Mariana é um doce de pessoa, mas tem um fogo que surpreende. Adorei.', author: 'Igor L.' },
         { text: 'A combinação perfeita de fofura e safadeza. Ela sabe como agradar.', author: 'Caio F.' }
@@ -269,12 +269,12 @@ export const mockProfiles: Profile[] = [
     id: 13,
     name: 'Gabriela',
     age: 25,
-    bio: 'Cozinhar para alguém é meu jeito de seduzir. O prato principal? Você decide. O jantar pode começar na mesa e terminar em qualquer outro lugar da casa.',
+    bio: 'Cozinhar é meu fetiche e seduzir é meu prato principal. O jantar pode começar na mesa, mas prometo que vamos explorar outros lugares da casa. E a sobremesa... sou eu.',
     interests: ['Culinária', 'Vinho', 'Food play', 'Sedução'],
     photos: ['https://i.imgpost.net/2025/08/14/CSlKS.png'],
     distance: 4.5,
     isOnline: false,
-    isHot: false,
+    isHot: true,
     reviews: [{ text: "O melhor jantar da minha vida, e a sobremesa foi ainda melhor. Gabriela é incrível.", author: "Alexandre F." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Noite' },
     specialties: ['Jantar Íntimo', 'Food Play', 'Aula de Culinária Sensual', 'Harmonização de Vinhos'],
@@ -286,29 +286,29 @@ export const mockProfiles: Profile[] = [
     id: 14,
     name: 'Letícia',
     age: 26,
-    bio: 'Apaixonada por adrenalina e noites sem fim. Procuro alguém que acompanhe meu ritmo e não tenha medo de se jogar. Topa uma aventura?',
+    bio: 'Sou a energia em pessoa. A noite começa no esquenta, passa pela balada e termina só quando nossos corpos não aguentarem mais. Se você tiver fôlego, o after é na minha cama.',
     interests: ['Balada', 'Viagens', 'Adrenalina', 'Espontaneidade'],
     photos: ['https://i.imgpost.net/2025/08/14/CSNkf.png'],
     distance: 5,
     isOnline: true,
-    isHot: false,
+    isHot: true,
     reviews: [{ text: "Se você quer agito, a Letícia é a pessoa certa. Que noite!", author: "Renato P." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Acompanhante para Baladas', 'Esquenta Divertido', 'Road Trip de Fim de Semana'],
     likes: ['Música eletrônica', 'Festivais', 'Nascer do sol', 'Decisões de última hora'],
     dislikes: ['Ficar em casa no sábado', 'Gente desanimada', 'Reclamar de som alto'],
-    faq: [{ question: "Qual seu tipo de balada preferida?", answer: "Gosto de tudo, mas meu forte é música eletrônica! Mas topo desde um barzinho com rock ao vivo até um festival de grande porte." }]
+    faq: [{ question: "Qual seu tipo de balada preferida?", answer: "Gosto de tudo, mas meu forte é música eletrônica! Mas topo desde um barzinho com rock ao vivo até um festival de grande porte. O importante é a diversão." }]
   },
   {
     id: 15,
     name: 'Nicole',
     age: 23,
-    bio: 'Tatuadora e amante da arte. Meu corpo é uma tela e quero encontrar alguém para pintar novas histórias. Gosto de intensidade e conversas profundas.',
+    bio: 'Tatuadora, artista e com uma paixão por corpos que contam histórias. Deixe-me traçar novas linhas no seu, com as unhas ou com a boca. A dor e o prazer andam juntos na minha arte.',
     interests: ['Tatuagem', 'Arte', 'Música', 'Intensidade'],
     photos: ['https://i.imgpost.net/2025/08/14/CSNOm.png'],
     distance: 8,
     isOnline: false,
-    isHot: false,
+    isHot: true,
     reviews: [{ text: "A Nicole é uma artista, em todos os sentidos. Uma mulher fascinante.", author: "Diego S." }],
     availability: { 'Segunda': 'Tarde/Noite', 'Terça': 'Tarde/Noite', 'Quarta': 'Tarde', 'Quinta': 'Tarde/Noite', 'Sexta': 'Tarde/Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
     specialties: ['Visita a Estúdios de Tatuagem', 'Desenho a Quatro Mãos', 'Conversas sobre Arte'],
@@ -450,7 +450,7 @@ export const mockProfiles: Profile[] = [
     specialties: ['Companhia para Festivais', 'Rainha do Camarote', 'Esquenta VIP', 'After Party'],
     likes: ['Gente animada', 'DJs internacionais', 'Ver o sol nascer', 'Não ter hora pra acabar'],
     dislikes: ['Ficar parado', 'Música ruim', 'Gente que bebe demais e não se garante', 'Ir embora cedo'],
-    faq: [{ question: "Você só vai para festas de música eletrônica?", answer: "É o meu forte, mas sou bem eclética! Se a energia for boa, topo desde um show de rock até uma festa de hip-hop. O importante é a diversão." }]
+    faq: [{ question: "Você só vai para festas de música eletrônica?", answer: "É o meu forte, mas sou bem eclética! Se a energia for boa, topo desde um show de rock ao vivo até uma festa de hip-hop. O importante é a diversão." }]
   },
   {
     id: 24,
@@ -504,5 +504,7 @@ export const mockProfiles: Profile[] = [
     faq: [{ question: "Você realmente surfa?", answer: "Arranho um pouco! O mais importante é o amor pelo mar. Se você surfa, ótimo. Se não, podemos curtir a praia, tomar uma água de coco e deixar o mar levar nossas preocupações." }]
   }
 ];
+
+    
 
     

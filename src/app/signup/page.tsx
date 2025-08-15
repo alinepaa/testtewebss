@@ -31,7 +31,7 @@ export default function SignupPage() {
         email: email,
         age: '',
         bio: '',
-        interests: [],
+        interests: {},
       });
 
       router.push('/app');

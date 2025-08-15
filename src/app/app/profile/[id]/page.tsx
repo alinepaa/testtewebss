@@ -208,7 +208,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6 pb-28">
                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
                     <CardContent className="p-6">
-                        <div className="flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">
+                         <div className="flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">
                             <div className="flex-1">
                                 <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
                                      <h1 className="text-3xl sm:text-4xl font-bold whitespace-nowrap">{selectedProfile.name}, {selectedProfile.age}</h1>
@@ -366,3 +366,5 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
+
+    

@@ -39,6 +39,7 @@ export default function MessagesPage() {
     const [messages, setMessages] = useState<Message[]>([]);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const [isReplying, setIsReplying] = useState(false);
+    const conversationInitializedRef = useRef<Set<string>>(new Set());
     
     // Fetch appointments
     useEffect(() => {
@@ -79,15 +80,23 @@ export default function MessagesPage() {
                     ? Object.entries(data).map(([key, value]: [string, any]) => ({ id: key, ...value })).sort((a, b) => a.timestamp - b.timestamp)
                     : [];
                 
-                if (messagesList.length === 0) {
-                    // Start conversation if no messages exist
+                if (messagesList.length === 0 && !conversationInitializedRef.current.has(chatId)) {
+                    // Start conversation if no messages exist and it hasn't been initialized yet
+                    conversationInitializedRef.current.add(chatId);
                     handleUserChoice('start', 'start');
                 } else {
                     setMessages(messagesList);
                 }
             });
 
-            return () => off(messagesRef, 'value', unsubscribe);
+            return () => {
+                off(messagesRef, 'value', unsubscribe);
+                // When chat is unselected, remove from initialized set to allow re-initialization if needed
+                if(selectedChat) {
+                    const chatId = [user.uid, selectedChat.profileId].sort().join('_');
+                    conversationInitializedRef.current.delete(chatId);
+                }
+            }
         } else {
             setMessages([]);
         }

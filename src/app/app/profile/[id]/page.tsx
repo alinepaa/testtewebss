@@ -205,7 +205,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent z-10" />
             </div>
-            <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6">
+            <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6 pb-28">
                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
                     <CardContent className="p-6">
                         <div className="flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">
@@ -350,12 +350,12 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </CardContent>
                 </Card>
 
-                <div className="mt-6 flex justify-center sticky bottom-4">
-                    <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6 px-8 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
-                        <CalendarIcon className="mr-2 h-5 w-5" />
-                        Agendar Encontro com {selectedProfile.name}
-                    </Button>
-                </div>
+            </div>
+             <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background via-background/80 to-transparent z-20 flex justify-center">
+                <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6 px-8 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
+                    <CalendarIcon className="mr-2 h-5 w-5" />
+                    Agendar Encontro com {selectedProfile.name}
+                </Button>
             </div>
         </>
       ) : (

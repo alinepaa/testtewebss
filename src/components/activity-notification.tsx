@@ -27,8 +27,8 @@ export function ActivityNotification({ profile, message }: ActivityNotificationP
 
     return (
         <div className={cn(
-            "fixed bottom-4 left-4 z-50 w-full max-w-xs p-4 rounded-xl shadow-2xl bg-secondary/80 backdrop-blur-lg border border-primary/20",
-            "transition-all duration-500 ease-in-out transform",
+            "fixed bottom-20 left-4 z-50 w-full max-w-xs p-4 rounded-xl shadow-2xl bg-secondary/80 backdrop-blur-lg border border-primary/20",
+            "transition-all duration-500 ease-in-out transform md:bottom-4",
             isVisible ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
         )}>
             <div className="flex items-center gap-4">

@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogTitle, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Flame, ShieldCheck, CalendarCheck, CreditCard, MessageCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
@@ -25,7 +25,7 @@ const steps = [
   },
   {
     icon: CalendarCheck,
-    title: 'Como Funciona o Agendamento',
+    title: 'Encontro 100% Garantido',
     description: (
         <ul className="space-y-4 text-primary-foreground/80 text-left w-full mt-4 text-base">
             <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '400ms'} as React.CSSProperties}>
@@ -46,7 +46,7 @@ const steps = [
                 <div className="p-2 bg-background/20 rounded-full"><MessageCircle className="h-6 w-6 text-white" /></div>
                 <div>
                     <h4 className="font-bold text-white">3. Comece a conversa</h4>
-                    <p>Use nosso assistente para combinar os detalhes e confirmar tudo!</p>
+                    <p>Use nosso assistente para combinar os detalhes e confirmar tudo. Seu encontro é 100% garantido!</p>
                 </div>
             </li>
         </ul>

@@ -17,6 +17,7 @@ import { db } from '@/lib/firebase';
 import { ref, onValue, remove } from 'firebase/database';
 import { format } from 'date-fns';
 import { CancellationAlert } from '@/components/cancellation-alert';
+import { ActivityNotification } from '@/components/activity-notification';
 
 interface Appointment {
     id: string;
@@ -43,6 +44,7 @@ export default function DiscoverPage() {
   const router = useRouter();
   const { user } = useAuth();
   const [cancelledAppointment, setCancelledAppointment] = useState<Appointment | null>(null);
+  const [activityNotification, setActivityNotification] = useState<{profile: Profile, message: string} | null>(null);
 
    useEffect(() => {
     const onboardingShown = localStorage.getItem('onboardingShown');
@@ -116,6 +118,42 @@ export default function DiscoverPage() {
     }
   }, [user]);
 
+  // Activity Notifications logic
+  useEffect(() => {
+    let activityTimeout: NodeJS.Timeout;
+
+    const scheduleNotification = () => {
+        const randomDelay = Math.random() * (60000 - 20000) + 20000; // 20s to 60s
+        activityTimeout = setTimeout(showRandomNotification, randomDelay);
+    };
+
+    const showRandomNotification = () => {
+        const availableProfiles = [...mockProfiles];
+        const randomProfile = availableProfiles[Math.floor(Math.random() * availableProfiles.length)];
+        const messages = [
+            'acabou de ficar online!',
+            'visualizou seu perfil.',
+            'está na sua área!',
+        ];
+        const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+
+        setActivityNotification({
+            profile: randomProfile,
+            message: `${randomProfile.name} ${randomMessage}`
+        });
+
+        // Hide notification after 5 seconds and schedule the next one
+        setTimeout(() => {
+            setActivityNotification(null);
+            scheduleNotification();
+        }, 5000);
+    };
+
+    scheduleNotification();
+
+    return () => clearTimeout(activityTimeout);
+  }, []);
+
   const handleOnboardingComplete = () => {
     localStorage.setItem('onboardingShown', 'true');
     setShowOnboarding(false);
@@ -140,6 +178,12 @@ export default function DiscoverPage() {
           profileName={cancelledAppointment.profileName}
           onClose={handleCancellationAlertClose}
         />
+      )}
+      {activityNotification && (
+          <ActivityNotification 
+            profile={activityNotification.profile}
+            message={activityNotification.message}
+          />
       )}
       <h1 className="text-3xl font-bold tracking-tight">Descobrir</h1>
         <div className="flex items-center gap-2 mt-2 text-muted-foreground">

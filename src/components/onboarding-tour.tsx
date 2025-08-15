@@ -27,22 +27,22 @@ const steps = [
     icon: CalendarCheck,
     title: 'Como Funciona o Agendamento',
     description: (
-        <ul className="space-y-4 text-accent-foreground/80 text-left w-full mt-4 text-base">
-            <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '200ms'} as React.CSSProperties}>
+        <ul className="space-y-4 text-primary-foreground/80 text-left w-full mt-4 text-base">
+            <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '400ms'} as React.CSSProperties}>
                 <div className="p-2 bg-background/20 rounded-full"><CalendarCheck className="h-6 w-6 text-white" /></div>
                 <div>
                     <h4 className="font-bold text-white">1. Escolha a modelo e a data</h4>
                     <p>Navegue pelos perfis e selecione a data ideal para o seu encontro.</p>
                 </div>
             </li>
-            <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '400ms'} as React.CSSProperties}>
+            <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '600ms'} as React.CSSProperties}>
                 <div className="p-2 bg-background/20 rounded-full"><CreditCard className="h-6 w-6 text-white" /></div>
                 <div>
                     <h4 className="font-bold text-white">2. Defina a duração</h4>
                     <p>Escolha por quanto tempo deseja a companhia e veja os valores.</p>
                 </div>
             </li>
-            <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '600ms'} as React.CSSProperties}>
+            <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '800ms'} as React.CSSProperties}>
                 <div className="p-2 bg-background/20 rounded-full"><MessageCircle className="h-6 w-6 text-white" /></div>
                 <div>
                     <h4 className="font-bold text-white">3. Comece a conversa</h4>
@@ -87,25 +87,25 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onComplete()}>
       <DialogContent 
-        className="w-screen h-screen max-w-full bg-accent text-accent-foreground p-8 sm:p-12 border-none flex flex-col justify-between animate-dialog-in"
+        className="w-screen h-screen max-w-full bg-primary text-primary-foreground p-8 sm:p-12 border-none flex flex-col justify-between animate-dialog-in"
         hideCloseButton={true}
       >
         <div className="flex-1 flex flex-col items-center justify-center text-center overflow-hidden">
           <div key={animationKey} className={cn(
-              "flex flex-col items-center justify-center space-y-4",
+              "flex flex-col items-center justify-center",
                animationDirection === 'forward' ? 'animate-slide-in-right' : 'animate-slide-in-left'
           )}>
             <div className="p-5 rounded-full border-4 border-background/20 animate-icon-in">
-                <StepIcon className="h-14 w-14 text-white" />
+                <StepIcon className="h-16 w-16 text-white" />
             </div>
             <DialogTitle className="text-4xl md:text-5xl font-bold font-headline mt-6 !mb-4 animate-title-in">{steps[currentStep].title}</DialogTitle>
-            <div className="max-w-xl text-lg text-accent-foreground/80 animate-desc-in">
+            <div className="max-w-xl text-lg md:text-xl text-primary-foreground/80 animate-desc-in">
                 {steps[currentStep].description}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 animate-fade-in" style={{ animationDelay: '500ms'}}>
+        <div className="flex flex-col gap-4 animate-fadeIn" style={{ animationDelay: '500ms'}}>
             <Progress value={((currentStep + 1) / steps.length) * 100} className="h-2 bg-background/20 [&>div]:bg-white" />
             <div className="flex justify-between items-center h-12">
                 <div>
@@ -116,7 +116,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
                   </Button>
                   )}
                 </div>
-                <Button onClick={handleNext} className="bg-white text-accent hover:bg-white/90 font-bold text-base px-8 py-6 rounded-full shadow-lg">
+                <Button onClick={handleNext} className="bg-white text-primary hover:bg-white/90 font-bold text-base px-8 py-6 rounded-full shadow-lg">
                   {currentStep === steps.length - 1 ? 'Vamos Começar!' : 'Avançar'}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>

@@ -144,22 +144,22 @@
   }
   
   @keyframes icon-in {
-    from { transform: scale(0.5); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
+    from { transform: scale(0.5) rotate(-30deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
   }
 
   @keyframes title-in {
-    from { transform: translateY(20px); opacity: 0; }
+    from { transform: translateY(30px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
   }
 
   @keyframes desc-in {
-    from { transform: translateY(20px); opacity: 0; }
+    from { transform: translateY(30px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
   }
   
   @keyframes step-item-in {
-    from { transform: translateX(20px); opacity: 0; }
+    from { transform: translateX(30px); opacity: 0; }
     to { transform: translateX(0); opacity: 1; }
   }
 
@@ -193,22 +193,22 @@
   }
 
   .animate-icon-in {
-    animation: icon-in 0.5s cubic-bezier(0.25, 1, 0.5, 1) 100ms forwards;
+    animation: icon-in 0.6s cubic-bezier(0.25, 1, 0.5, 1) 100ms forwards;
     opacity: 0;
   }
   
   .animate-title-in {
-     animation: title-in 0.5s cubic-bezier(0.25, 1, 0.5, 1) 200ms forwards;
+     animation: title-in 0.6s cubic-bezier(0.25, 1, 0.5, 1) 200ms forwards;
      opacity: 0;
   }
 
   .animate-desc-in {
-     animation: desc-in 0.5s cubic-bezier(0.25, 1, 0.5, 1) 300ms forwards;
+     animation: desc-in 0.6s cubic-bezier(0.25, 1, 0.5, 1) 300ms forwards;
      opacity: 0;
   }
 
   .animate-step-item {
-    animation: step-item-in 0.5s cubic-bezier(0.25, 1, 0.5, 1) var(--delay) forwards;
+    animation: step-item-in 0.6s cubic-bezier(0.25, 1, 0.5, 1) var(--delay) forwards;
     opacity: 0;
   }
 

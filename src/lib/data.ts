@@ -8,6 +8,7 @@ export interface Profile {
   photos: string[];
   distance: number;
   isOnline: boolean;
+  isHot: boolean;
   reviews: { text: string; author: string }[];
   availability: Partial<Record<'Segunda' | 'Terça' | 'Quarta' | 'Quinta' | 'Sexta' | 'Sábado' | 'Domingo', string>>;
   specialties: string[];
@@ -21,11 +22,12 @@ export const mockProfiles: Profile[] = [
     id: 1,
     name: 'Jéssica',
     age: 24,
-    bio: 'Adoro provocar com um olhar e uma taça de vinho. Busco alguém que não tenha medo de explorar novas sensações. Se você tiver uma pegada firme, já ganhou pontos. 🔥',
+    bio: 'Não estou aqui para joguinhos. Se você me escolher, esteja preparado para uma noite sem preliminares chatas e direto ao ponto. Gosto de pegada, de dominar e de ver você implorando por mais. Minha especialidade é fazer você esquecer seu próprio nome.',
     interests: ['Vinho', 'Conversas ousadas', 'Massagens', 'Lingerie'],
     photos: ['https://i.imgpost.net/2025/08/14/CSrMT.png'],
     distance: 2,
     isOnline: true,
+    isHot: true,
     reviews: [
         { text: 'Intensa e muito envolvente. Jéssica sabe como criar um clima inesquecível. Recomendo!', author: 'Carlos H.'},
         { text: 'Uma noite de muitas risadas e provocações. Exatamente o que eu procurava.', author: 'André P.'}
@@ -43,11 +45,12 @@ export const mockProfiles: Profile[] = [
     id: 2,
     name: 'Bruna',
     age: 27,
-    bio: 'Séria no trabalho, mas fora dele a história é outra. Gosto de quem sabe conduzir o momento e não tem medo de experimentar. Sussurros no ouvido são meu ponto fraco.',
+    bio: 'De dia, executiva. À noite, sua pior perdição. Adoro homens que sabem obedecer. Sussurros no ouvido são só o começo. Se você se comportar bem, talvez eu deixe você beijar meus pés. Se for mau, a punição será deliciosa.',
     interests: ['Dança', 'Fetiches', 'Sapatos de salto', 'Sussurros'],
     photos: ['https://i.imgpost.net/2025/08/14/CSrQd.png'],
     distance: 5,
     isOnline: false,
+    isHot: true,
     reviews: [
         { text: 'A Bruna é uma caixinha de surpresas. Misteriosa e muito sedutora.', author: 'Ricardo S.'},
         { text: 'Uma mulher poderosa. Sabe o que quer e como conseguir. Noite incrível.', author: 'Fernando L.'}
@@ -65,11 +68,12 @@ export const mockProfiles: Profile[] = [
     id: 3,
     name: 'Camila',
     age: 22,
-    bio: 'Aventureira por natureza, tanto nas trilhas quanto entre quatro paredes. Gosto do inesperado e de um bom jogo de poder. Me amarre se for capaz.',
+    bio: 'Cansada dos mesmos encontros? Eu também. Gosto de adrenalina, de lugares inusitados e de homens que não têm medo de se arriscar. Me amarre se for capaz, mas saiba que eu sempre viro o jogo.',
     interests: ['Aventura', 'Dominar', 'Brincadeiras com cordas', 'Adrenalina'],
     photos: ['https://i.imgpost.net/2025/08/14/CSrxR.png'],
     distance: 8,
     isOnline: true,
+    isHot: true,
     reviews: [
         { text: 'Energia contagiante. A Camila topa tudo e torna o encontro super divertido e picante.', author: 'Leo M.'},
         { text: 'Se você gosta de emoção, a Camila é a escolha certa. Inesquecível!', author: 'Pedro G.'}
@@ -92,6 +96,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSvfD.png'],
     distance: 1,
     isOnline: false,
+    isHot: false,
     reviews: [{ text: "A Fernanda tem um toque mágico. O jantar foi incrível e a noite, melhor ainda.", author: "João V." }, { text: "Uma experiência para todos os sentidos. Recomendo muito.", author: "Rafael B." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Tarde', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Jantar Afrodisíaco', 'Massagem Relaxante', 'Food Play', 'Degustação de Vinhos'],
@@ -108,6 +113,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSvgI.png'],
     distance: 3,
     isOnline: true,
+    isHot: false,
     reviews: [{ text: 'Uau! A Larissa tem uma energia que não acaba. Prepare-se!', author: 'Bruno C.' }, { text: 'Para quem gosta de intensidade, é a mulher perfeita. Mal posso esperar pelo próximo.', author: 'Thiago F.' }],
     availability: { 'Segunda': 'Manhã/Noite', 'Terça': 'Manhã', 'Quarta': 'Manhã/Noite', 'Quinta': 'Manhã', 'Sexta': 'Dia todo', 'Sábado': 'Dia todo', 'Domingo': 'Tarde/Noite' },
     specialties: ['Treino a dois', 'Encontro na Praia', 'Noite Intensa', 'Companhia para Corridas'],
@@ -124,6 +130,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSvdE.png'],
     distance: 4,
     isOnline: false,
+    isHot: false,
     reviews: [
         { text: 'A Amanda tem uma pegada incrível. Se você curte rock e mulheres com atitude, achou a pessoa certa.', author: 'Lucas R.' },
         { text: 'Fomos a um show e foi a melhor noite em muito tempo. Ela é demais!', author: 'Daniel A.' }
@@ -145,6 +152,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSv8O.png'],
     distance: 6,
     isOnline: true,
+    isHot: false,
     reviews: [
         { text: 'A Sofia é super criativa e divertida. Entrou na brincadeira e tornou tudo mais excitante.', author: 'Matheus H.' },
         { text: 'A melhor noite de RPG da minha vida, e nem foi na mesa. ;) Recomendo!', author: 'Guilherme T.' }
@@ -166,6 +174,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSGc1.png'],
     distance: 10,
     isOnline: false,
+    isHot: false,
     reviews: [
         { text: 'Luana é a parceira de aventuras perfeita. Topou uma loucura e foi incrível.', author: 'Vinícius P.' },
         { text: 'Espontânea e divertida. O encontro foi leve e muito prazeroso.', author: 'Felipe D.' }
@@ -187,6 +196,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSGne.png'],
     distance: 7,
     isOnline: true,
+    isHot: false,
     reviews: [
         { text: 'Uma mulher de poder. Beatriz sabe o que faz e te leva junto. Experiência única.', author: 'Gustavo M.' },
         { text: 'Inteligente, dominadora e elegante. A combinação perfeita.', author: 'Eduardo C.' }
@@ -208,6 +218,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSGab.png'],
     distance: 2.5,
     isOnline: true,
+    isHot: false,
     reviews: [
         { text: 'Mariana é um doce de pessoa, mas tem um fogo que surpreende. Adorei.', author: 'Igor L.' },
         { text: 'A combinação perfeita de fofura e safadeza. Ela sabe como agradar.', author: 'Caio F.' }
@@ -229,6 +240,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSl6i.png'],
     distance: 9,
     isOnline: false,
+    isHot: false,
     reviews: [{ text: "Criativa e intensa, a noite com a Carolina foi uma obra de arte.", author: "Sérgio W." }],
     availability: { 'Segunda': 'Tarde/Noite', 'Terça': 'Noite', 'Quarta': 'Tarde', 'Quinta': 'Noite', 'Sexta': 'Tarde/Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
     specialties: ['Pintura Corporal', 'Sessão de Fotos Sensuais', 'Performance Artística'],
@@ -245,6 +257,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSlBL.png'],
     distance: 12,
     isOnline: true,
+    isHot: false,
     reviews: [{ text: "A Isabela tem o dom das palavras. Ela sabe exatamente o que dizer para levar a noite a outro nível.", author: "Roberto M." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
     specialties: ['Dirty Talk', 'Leitura Erótica', 'Role-play por texto', 'Conversas profundas'],
@@ -261,6 +274,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSlKS.png'],
     distance: 4.5,
     isOnline: false,
+    isHot: false,
     reviews: [{ text: "O melhor jantar da minha vida, e a sobremesa foi ainda melhor. Gabriela é incrível.", author: "Alexandre F." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Noite' },
     specialties: ['Jantar Íntimo', 'Food Play', 'Aula de Culinária Sensual', 'Harmonização de Vinhos'],
@@ -277,6 +291,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSNkf.png'],
     distance: 5,
     isOnline: true,
+    isHot: false,
     reviews: [{ text: "Se você quer agito, a Letícia é a pessoa certa. Que noite!", author: "Renato P." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Acompanhante para Baladas', 'Esquenta Divertido', 'Road Trip de Fim de Semana'],
@@ -293,6 +308,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSNOm.png'],
     distance: 8,
     isOnline: false,
+    isHot: false,
     reviews: [{ text: "A Nicole é uma artista, em todos os sentidos. Uma mulher fascinante.", author: "Diego S." }],
     availability: { 'Segunda': 'Tarde/Noite', 'Terça': 'Tarde/Noite', 'Quarta': 'Tarde', 'Quinta': 'Tarde/Noite', 'Sexta': 'Tarde/Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
     specialties: ['Visita a Estúdios de Tatuagem', 'Desenho a Quatro Mãos', 'Conversas sobre Arte'],
@@ -309,6 +325,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSNzX.png'],
     distance: 1.5,
     isOnline: true,
+    isHot: false,
     reviews: [{ text: "Valentina é uma deusa na cozinha e fora dela. Experiência de alto nível.", author: "Marcelo A." }],
     availability: { 'Segunda': 'Tarde', 'Terça': 'Tarde', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Jantar Exclusivo', 'Degustação Guiada', 'Cozinha Sensorial'],
@@ -325,6 +342,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSNAB.png'],
     distance: 6,
     isOnline: true,
+    isHot: false,
     reviews: [{ text: "Eduarda é uma surpresa. Doce, elegante e com um lado B que enlouquece qualquer um.", author: "Otávio R." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Dia todo', 'Domingo': 'Dia todo' },
     specialties: ['Foot Fetish', 'Adoração de Sapatos', 'Figurinos Especiais', 'Sessão de Submissão'],
@@ -341,6 +359,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSWIz.png'],
     distance: 3.5,
     isOnline: false,
+    isHot: false,
     reviews: [{ text: "Dançar com a Clara é como flutuar. Ela tem um gingado que seduz.", author: "Rodrigo B." }],
     availability: { 'Segunda': 'Tarde/Noite', 'Terça': 'Tarde/Noite', 'Quarta': 'Tarde', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Noite' },
     specialties: ['Aula de Dança Privada', 'Noite de Salsa & Bachata', 'Dança Sensual'],
@@ -357,6 +376,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSWXq.png'],
     distance: 11,
     isOnline: true,
+    isHot: false,
     reviews: [{ text: "Uma mulher com um olhar único sobre o mundo e sobre as pessoas. O encontro com a Heloísa foi inspirador.", author: "Paulo N." }],
     availability: { 'Segunda': 'Tarde/Noite', 'Terça': 'Tarde', 'Quarta': 'Tarde', 'Quinta': 'Tarde', 'Sexta': 'Tarde', 'Sábado': 'Tarde', 'Domingo': 'Tarde' },
     specialties: ['Ensaio Fotográfico Sensual', 'Exploração de Locais Abandonados', 'Ver o Pôr do Sol'],
@@ -373,6 +393,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSWNh.png'],
     distance: 9,
     isOnline: false,
+    isHot: false,
     reviews: [{ text: "Manuela é uma mulher poderosa. O encontro foi uma mistura de admiração e desejo. Impressionante.", author: "Ricardo J." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Jantar de Negócios', 'Aconselhamento Estratégico', 'Sessão de Dominação Financeira'],
@@ -389,6 +410,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSnJc.png'],
     distance: 7,
     isOnline: false,
+    isHot: false,
     reviews: [{ text: "A Laura tem uma paz que contagia e uma energia que surpreende. Uma experiência renovadora.", author: "Fábio P." }],
     availability: { 'Segunda': 'Manhã', 'Terça': 'Manhã/Tarde', 'Quarta': 'Manhã', 'Quinta': 'Tarde', 'Sexta': 'Noite', 'Sábado': 'Tarde', 'Domingo': 'Tarde/Noite' },
     specialties: ['Yoga a dois', 'Massagem Tântrica', 'Meditação Guiada', 'Conexão Espiritual'],
@@ -405,6 +427,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSnVP.png'],
     distance: 4,
     isOnline: true,
+    isHot: false,
     reviews: [{ text: "Rafaela é incrivelmente inteligente e perspicaz. A conversa fluiu de um jeito que nunca imaginei.", author: "Tiago M." }],
     availability: { 'Segunda': 'Tarde', 'Terça': 'Noite', 'Quarta': 'Tarde', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
     specialties: ['Sessão de Escuta', 'Café Filosófico', 'Análise de Sonhos', 'Jogos Mentais'],
@@ -421,6 +444,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSqL3.png'],
     distance: 1.5,
     isOnline: true,
+    isHot: false,
     reviews: [{ text: "A energia da Vitória é surreal. Fomos para a balada e foi a melhor noite que tive em anos. Ela é o centro das atenções!", author: "Danilo S." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Noite' },
     specialties: ['Companhia para Festivais', 'Rainha do Camarote', 'Esquenta VIP', 'After Party'],
@@ -437,6 +461,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSqwg.png'],
     distance: 8,
     isOnline: false,
+    isHot: false,
     reviews: [{ text: "Alice é 100% atitude. Se você gosta de mulher com personalidade forte, é ela. Intensa e verdadeira.", author: "Jonas K." }],
     availability: { 'Segunda': 'Tarde', 'Terça': 'Noite', 'Quarta': 'Tarde', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Dia todo', 'Domingo': 'Dia todo' },
     specialties: ['Passeio de Moto', 'Bar de Rock', 'Noites Intensas', 'Verdade ou Desafio'],
@@ -453,6 +478,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSqrZ.png'],
     distance: 5,
     isOnline: true,
+    isHot: false,
     reviews: [{ text: "Uma noite com a Olívia é uma aula de sabores e sensações. Elegante, inteligente e muito envolvente.", author: "Arthur B." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
     specialties: ['Degustação de Vinhos', 'Harmonização com Queijos', 'Jantar Sofisticado', 'Conversa a luz de velas'],
@@ -469,6 +495,7 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSqbN.png'],
     distance: 12,
     isOnline: false,
+    isHot: false,
     reviews: [{ text: "A Bianca tem a energia do verão. Leve, divertida e com um calor que contagia. Foi um dia perfeito.", author: "Miguel N." }],
     availability: { 'Segunda': 'Tarde', 'Terça': 'Tarde', 'Quarta': 'Manhã/Tarde', 'Quinta': 'Manhã/Tarde', 'Sexta': 'Dia todo', 'Sábado': 'Dia todo', 'Domingo': 'Dia todo' },
     specialties: ['Dia na Praia', 'Luau com Violão', 'Passeio de Barco', 'Beijos Molhados'],

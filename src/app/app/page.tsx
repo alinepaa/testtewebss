@@ -7,7 +7,7 @@ import type { Profile } from '@/lib/data';
 import Image from 'next/image';
 import { Card } from '@/components/ui/card';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { MapPin, ShieldCheck, Lock } from 'lucide-react';
+import { MapPin, ShieldCheck, Lock, Flame } from 'lucide-react';
 import { use } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -42,10 +42,17 @@ export default function DiscoverPage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [showOnboarding, setShowOnboarding] = useState(searchParams.get('onboarding') === 'true');
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const { user } = useAuth();
   const [cancelledAppointment, setCancelledAppointment] = useState<Appointment | null>(null);
   const [activityNotification, setActivityNotification] = useState<{profile: Profile, message: string} | null>(null);
+
+  useEffect(() => {
+    // Only show onboarding if the query param is present
+    if (searchParams.get('onboarding') === 'true') {
+      setShowOnboarding(true);
+    }
+  }, [searchParams]);
 
   // Shuffle profiles on initial load
   useEffect(() => {
@@ -150,7 +157,9 @@ export default function DiscoverPage() {
 
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
-    router.replace('/app'); // Remove query param from URL
+    // Remove query param from URL without reloading the page
+    const newUrl = window.location.pathname;
+    window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, '', newUrl);
     router.push('/app/profile');
   };
 
@@ -216,6 +225,7 @@ export default function DiscoverPage() {
             <div className="absolute bottom-0 left-0 p-3 text-white w-full">
                 <div className="flex items-center gap-2">
                     <h3 className="font-bold text-lg">{profile.name}, {profile.age}</h3>
+                     {profile.isHot && <Flame className="h-5 w-5 text-red-500 animate-pulseFlame" style={{ animationDuration: '3s' }} />}
                     <ShieldCheck className="h-5 w-5 text-green-400" />
                 </div>
             </div>

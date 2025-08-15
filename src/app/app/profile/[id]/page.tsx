@@ -6,7 +6,7 @@ import { mockProfiles } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from '@/components/ui/calendar';
 import { addDays, format } from 'date-fns';
@@ -212,6 +212,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             <div className="flex-1">
                                 <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
                                      <h1 className="text-3xl sm:text-4xl font-bold whitespace-nowrap">{selectedProfile.name}, {selectedProfile.age}</h1>
+                                      {selectedProfile.isHot && <Flame className="h-7 w-7 text-red-500 animate-pulseFlame" style={{ animationDuration: '3s' }} />}
                                      <Badge className="bg-green-500/20 text-green-300 border-green-500/50 hover:bg-green-500/30">
                                         <ShieldCheck className="h-4 w-4 mr-1.5" />
                                         Verificada
@@ -350,11 +351,13 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </CardContent>
                 </Card>
             </div>
-             <div className="fixed bottom-0 left-0 right-0 p-4 pb-20 md:pb-4 bg-gradient-to-t from-background via-background/80 to-transparent z-20 flex justify-center">
-                <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6 px-8 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
-                    <CalendarIcon className="mr-2 h-5 w-5" />
-                    Agendar Encontro com {selectedProfile.name}
-                </Button>
+            <div className="fixed bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-background via-background/80 to-transparent">
+                <div className="p-4 md:pb-4 flex justify-center pb-20 md:pb-6">
+                    <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6 px-8 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
+                        <CalendarIcon className="mr-2 h-5 w-5" />
+                        Agendar Encontro com {selectedProfile.name}
+                    </Button>
+                </div>
             </div>
         </>
       ) : (

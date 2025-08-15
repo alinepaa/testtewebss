@@ -186,8 +186,8 @@ export default function MessagesPage() {
                                     <AvatarImage src={appt.profilePhoto} alt={appt.profileName} />
                                     <AvatarFallback>{appt.profileName ? appt.profileName[0] : 'P'}</AvatarFallback>
                                 </Avatar>
-                                <div className="flex-1 truncate">
-                                    <p className="font-semibold text-sm">{appt.profileName}</p>
+                                <div className="flex-1 min-w-0">
+                                    <p className="font-semibold text-sm truncate">{appt.profileName}</p>
                                     <p className={`text-xs truncate ${selectedChat?.id === appt.id ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{appt.lastMessage}</p>
                                  </div>
                             </button>

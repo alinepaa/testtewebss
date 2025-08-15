@@ -47,8 +47,9 @@ export default function DiscoverPage() {
   const [activityNotification, setActivityNotification] = useState<{profile: Profile, message: string} | null>(null);
 
    useEffect(() => {
-    const onboardingShown = localStorage.getItem('onboardingShown');
-    if (!onboardingShown) {
+    // We use a separate local storage for the new onboarding flow
+    const onboardingComplete = localStorage.getItem('onboardingComplete_v2');
+    if (!onboardingComplete) {
       setShowOnboarding(true);
     }
   }, []);
@@ -155,8 +156,9 @@ export default function DiscoverPage() {
   }, []);
 
   const handleOnboardingComplete = () => {
-    localStorage.setItem('onboardingShown', 'true');
+    localStorage.setItem('onboardingComplete_v2', 'true');
     setShowOnboarding(false);
+    router.push('/app/profile');
   };
 
   const handleCancellationAlertClose = () => {

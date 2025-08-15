@@ -6,7 +6,7 @@ import { mockProfiles } from '@/lib/data';
 import type { Profile } from '@/lib/data';
 import Image from 'next/image';
 import { Card } from '@/components/ui/card';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { MapPin, ShieldCheck, Lock } from 'lucide-react';
 import { use } from 'react';
 import { cn } from '@/lib/utils';
@@ -40,19 +40,12 @@ const shuffleArray = (array: any[]) => {
 
 export default function DiscoverPage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [showOnboarding, setShowOnboarding] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const [showOnboarding, setShowOnboarding] = useState(searchParams.get('onboarding') === 'true');
   const { user } = useAuth();
   const [cancelledAppointment, setCancelledAppointment] = useState<Appointment | null>(null);
   const [activityNotification, setActivityNotification] = useState<{profile: Profile, message: string} | null>(null);
-
-   useEffect(() => {
-    // We use a separate local storage for the new onboarding flow
-    const onboardingComplete = localStorage.getItem('onboardingComplete_v2');
-    if (!onboardingComplete) {
-      setShowOnboarding(true);
-    }
-  }, []);
 
   // Shuffle profiles on initial load
   useEffect(() => {
@@ -156,8 +149,8 @@ export default function DiscoverPage() {
   }, []);
 
   const handleOnboardingComplete = () => {
-    localStorage.setItem('onboardingComplete_v2', 'true');
     setShowOnboarding(false);
+    router.replace('/app'); // Remove query param from URL
     router.push('/app/profile');
   };
 

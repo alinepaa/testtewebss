@@ -1,3 +1,4 @@
+
 'use client';
 
 import { AuthLayout } from '@/components/auth-layout';
@@ -34,7 +35,7 @@ export default function SignupPage() {
         interests: {},
       });
 
-      router.push('/app');
+      router.push('/app?onboarding=true');
     } catch (error: any) {
       toast({
         title: "Erro no Cadastro",

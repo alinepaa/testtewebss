@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { mockProfiles } from '@/lib/data';
 import type { Profile } from '@/lib/data';
 import Image from 'next/image';
@@ -10,13 +11,28 @@ import { MapPin, ShieldCheck, Lock } from 'lucide-react';
 import { use } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { OnboardingTour } from '@/components/onboarding-tour';
 
 export default function DiscoverPage() {
   const [profiles] = useState<Profile[]>(mockProfiles);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const router = useRouter();
+
+   useEffect(() => {
+    const onboardingShown = localStorage.getItem('onboardingShown');
+    if (!onboardingShown) {
+      setShowOnboarding(true);
+    }
+  }, []);
+
+  const handleOnboardingComplete = () => {
+    localStorage.setItem('onboardingShown', 'true');
+    setShowOnboarding(false);
+  };
 
   return (
     <main className="flex-1 p-4 sm:p-6 lg:p-8">
+      {showOnboarding && <OnboardingTour onComplete={handleOnboardingComplete} />}
       <h1 className="text-3xl font-bold tracking-tight">Descobrir</h1>
         <div className="flex items-center gap-2 mt-2 text-muted-foreground">
           <MapPin className="h-4 w-4" />

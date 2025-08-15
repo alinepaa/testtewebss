@@ -171,10 +171,10 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 ))}
                             </div>
                         </RadioGroup>
-                    <div className="flex justify-between mt-6">
-                        <Button variant="ghost" onClick={() => setCurrentStep('calendar')}>Voltar</Button>
-                        <Button onClick={handlePricingConfirm} disabled={!selectedPricingId || isSending} variant="accent">
-                            {isSending ? 'Agendando...' : 'Confirmar e Iniciar Conversa'}
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 mt-6">
+                        <Button variant="ghost" onClick={() => setCurrentStep('calendar')} className="w-full sm:w-auto">Voltar</Button>
+                        <Button onClick={handlePricingConfirm} disabled={!selectedPricingId || isSending} variant="accent" className="w-full sm:w-auto">
+                            {isSending ? 'Agendando...' : 'Confirmar e Iniciar'}
                         </Button>
                     </div>
                     </CardContent>

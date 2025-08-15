@@ -9,7 +9,7 @@ export interface Profile {
   distance: number;
   isOnline: boolean;
   reviews: { text: string; author: string }[];
-  availability: Record<string, string>;
+  availability: Partial<Record<'Segunda' | 'Terça' | 'Quarta' | 'Quinta' | 'Sexta' | 'Sábado' | 'Domingo', string>>;
   specialties: string[];
   likes: string[];
   dislikes: string[];
@@ -83,7 +83,6 @@ export const mockProfiles: Profile[] = [
         { question: 'O que seria um "encontro com adrenalina"?', answer: 'Pode ser qualquer coisa que saia da rotina! Desde um encontro em um lugar inusitado até uma aventura planejada. Vamos conversar e decidir juntos.'}
     ]
   },
-  // ... (populando os outros perfis com dados similares)
   {
     id: 4,
     name: 'Fernanda',
@@ -230,12 +229,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSl6i.png'],
     distance: 9,
     isOnline: false,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "Criativa e intensa, a noite com a Carolina foi uma obra de arte.", author: "Sérgio W." }],
+    availability: { 'Terça': 'Noite', 'Sábado': 'Tarde/Noite' },
+    specialties: ['Pintura Corporal', 'Sessão de Fotos Sensuais', 'Performance Artística'],
+    likes: ['Criatividade', 'Mentes abertas', 'Museus', 'Corpos como tela'],
+    dislikes: ['Falta de imaginação', 'Conversa superficial', 'Regras rígidas'],
+    faq: [{ question: "Preciso entender de arte?", answer: "De forma alguma! A única coisa que você precisa é ter a mente aberta para experimentar e se divertir." }]
   },
   {
     id: 12,
@@ -246,12 +245,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSlBL.png'],
     distance: 12,
     isOnline: true,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "A Isabela tem o dom das palavras. Ela sabe exatamente o que dizer para levar a noite a outro nível.", author: "Roberto M." }],
+    availability: { 'Quinta': 'Noite', 'Sexta': 'Noite', 'Domingo': 'Tarde' },
+    specialties: ['Dirty Talk', 'Leitura Erótica', 'Role-play por texto', 'Conversas profundas'],
+    likes: ['Inteligência', 'Vozes graves', 'Segredos', 'Livros com anotações'],
+    dislikes: ['Monossílabos', 'Erros de português', 'Gente que não sabe ouvir'],
+    faq: [{ question: "Você se sente confortável com qualquer tipo de conversa?", answer: "Sou bem aberta a explorar fantasias e desejos através das palavras. O importante é que haja respeito e consentimento mútuo." }]
   },
   {
     id: 13,
@@ -262,12 +261,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSlKS.png'],
     distance: 4.5,
     isOnline: false,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "O melhor jantar da minha vida, e a sobremesa foi ainda melhor. Gabriela é incrível.", author: "Alexandre F." }],
+    availability: { 'Quarta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite' },
+    specialties: ['Jantar Íntimo', 'Food Play', 'Aula de Culinária Sensual', 'Harmonização de Vinhos'],
+    likes: ['Sabores exóticos', 'Comer sem pressa', 'Cozinhar a dois', 'Elogios'],
+    dislikes: ['Gente que não come de tudo', 'Pressa para terminar o jantar', 'Celular na mesa'],
+    faq: [{ question: "Preciso saber cozinhar?", answer: "Não! Adoro cozinhar para meus convidados. Se quiser participar, será um prazer, mas você também pode só relaxar e aproveitar." }]
   },
   {
     id: 14,
@@ -278,12 +277,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSNkf.png'],
     distance: 5,
     isOnline: true,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "Se você quer agito, a Letícia é a pessoa certa. Que noite!", author: "Renato P." }],
+    availability: { 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite' },
+    specialties: ['Acompanhante para Baladas', 'Esquenta Divertido', 'Road Trip de Fim de Semana'],
+    likes: ['Música eletrônica', 'Festivais', 'Nascer do sol', 'Decisões de última hora'],
+    dislikes: ['Ficar em casa no sábado', 'Gente desanimada', 'Reclamar de som alto'],
+    faq: [{ question: "Qual seu tipo de balada preferida?", answer: "Gosto de tudo, mas meu forte é música eletrônica! Mas topo desde um barzinho com rock ao vivo até um festival de grande porte." }]
   },
   {
     id: 15,
@@ -294,12 +293,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSNOm.png'],
     distance: 8,
     isOnline: false,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "A Nicole é uma artista, em todos os sentidos. Uma mulher fascinante.", author: "Diego S." }],
+    availability: { 'Segunda': 'Tarde', 'Terça': 'Tarde', 'Quarta': 'Tarde' },
+    specialties: ['Visita a Estúdios de Tatuagem', 'Desenho a Quatro Mãos', 'Conversas sobre Arte'],
+    likes: ['Pessoas tatuadas', 'Histórias por trás das tatuagens', 'Desenhar', 'Café forte'],
+    dislikes: ['Preconceito com tatuagem', 'Falta de criatividade', 'Conversa fiada'],
+    faq: [{ question: "Você pode me tatuar?", answer: "Minha profissão e meus encontros são coisas separadas. Durante nosso tempo juntos, o foco é a nossa conexão, mas adoraria ver suas tattoos e ouvir sobre elas!" }]
   },
   {
     id: 16,
@@ -310,12 +309,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSNzX.png'],
     distance: 1.5,
     isOnline: true,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "Valentina é uma deusa na cozinha e fora dela. Experiência de alto nível.", author: "Marcelo A." }],
+    availability: { 'Quarta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite' },
+    specialties: ['Jantar Exclusivo', 'Degustação Guiada', 'Cozinha Sensorial'],
+    likes: ['Ingredientes frescos', 'Vinhos encorpados', 'Inteligência', 'Apreciar o momento'],
+    dislikes: ['Gente apressada', 'Falta de paladar', 'Desperdício de comida'],
+    faq: [{ question: "Você tem alguma restrição alimentar?", answer: "Sou bem flexível na cozinha! Se você tiver alguma restrição ou preferência, é só me avisar com antecedência que preparo algo especial." }]
   },
   {
     id: 17,
@@ -326,12 +325,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSNAB.png'],
     distance: 6,
     isOnline: true,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "Eduarda é uma surpresa. Doce, elegante e com um lado B que enlouquece qualquer um.", author: "Otávio R." }],
+    availability: { 'Fim de Semana': 'A combinar' },
+    specialties: ['Foot Fetish', 'Adoração de Sapatos', 'Figurinos Especiais', 'Sessão de Submissão'],
+    likes: ['Homens dominadores', 'Sapatos de salto alto', 'Ser mimada', 'Seguir ordens'],
+    dislikes: ['Indecisão', 'Desleixo com a aparência', 'Ser ignorada'],
+    faq: [{ question: "O que você espera de um parceiro dominante?", answer: "Espero um homem que seja confiante, saiba o que quer e que goste de estar no controle, mas sempre com respeito e carinho." }]
   },
   {
     id: 18,
@@ -342,12 +341,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSWIz.png'],
     distance: 3.5,
     isOnline: false,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "Dançar com a Clara é como flutuar. Ela tem um gingado que seduz.", author: "Rodrigo B." }],
+    availability: { 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite' },
+    specialties: ['Aula de Dança Privada', 'Noite de Salsa & Bachata', 'Dança Sensual'],
+    likes: ['Condução firme', 'Ritmos latinos', 'Contato visual', 'Suor e paixão'],
+    dislikes: ['Pisar no pé', 'Falta de ritmo', 'Vergonha de dançar'],
+    faq: [{ question: "Preciso saber dançar?", answer: "Não precisa ser um profissional! O mais importante é a vontade de se divertir e se conectar. Eu posso te ensinar alguns passos." }]
   },
   {
     id: 19,
@@ -358,12 +357,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSWXq.png'],
     distance: 11,
     isOnline: true,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "Uma mulher com um olhar único sobre o mundo e sobre as pessoas. O encontro com a Heloísa foi inspirador.", author: "Paulo N." }],
+    availability: { 'Sábado': 'Tarde', 'Domingo': 'Tarde' },
+    specialties: ['Ensaio Fotográfico Sensual', 'Exploração de Locais Abandonados', 'Ver o Pôr do Sol'],
+    likes: ['Luz natural', 'Lugares com história', 'Conversas filosóficas', 'Olhares sinceros'],
+    dislikes: ['Poses forçadas', 'Falta de sensibilidade', 'Lugares comuns'],
+    faq: [{ question: "As fotos do nosso encontro serão divulgadas?", answer: "De jeito nenhum! As fotos que tiramos juntos são um registro nosso, um segredo. A discrição é total." }]
   },
   {
     id: 20,
@@ -374,12 +373,12 @@ export const mockProfiles: Profile[] = [
     photos: ['https://i.imgpost.net/2025/08/14/CSWNh.png'],
     distance: 9,
     isOnline: false,
-    reviews: [],
-    availability: {},
-    specialties: [],
-    likes: [],
-    dislikes: [],
-    faq: []
+    reviews: [{ text: "Manuela é uma mulher poderosa. O encontro foi uma mistura de admiração e desejo. Impressionante.", author: "Ricardo J." }],
+    availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite' },
+    specialties: ['Jantar de Negócios', 'Aconselhamento Estratégico', 'Sessão de Dominação Financeira'],
+    likes: ['Ambição', 'Inteligência emocional', 'Whisky', 'Conversas sobre o mercado'],
+    dislikes: ['Incompetência', 'Vitimismo', 'Pessoas acomodadas'],
+    faq: [{ question: "O que é Dominação Financeira?", answer: "É um fetiche onde o prazer está no poder e controle sobre os recursos financeiros. É mais uma dinâmica psicológica do que transacional. Podemos conversar sobre limites e como isso funciona se tiver interesse." }]
   },
 ];
 

@@ -29,6 +29,8 @@ const pricingOptions = [
     { hours: 5, price: 150, id: '3' },
 ];
 
+const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
 export default function ProfileDetailPage({ params }: { params: { id: string } }) {
   const profileId = use(params).id ? parseInt(use(params).id, 10) : 0;
   const selectedProfile = mockProfiles.find(p => p.id === profileId);
@@ -268,10 +270,12 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </CardHeader>
                     <CardContent>
                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-                            {Object.entries(selectedProfile.availability).map(([day, time]) => (
+                            {allDaysOfWeek.map((day) => (
                                 <div key={day} className="p-3 rounded-md bg-background/50">
                                     <p className="font-semibold">{day}</p>
-                                    <p className="text-muted-foreground">{time}</p>
+                                    <p className="text-muted-foreground">
+                                        {selectedProfile.availability[day as keyof typeof selectedProfile.availability] || 'Indisponível'}
+                                    </p>
                                 </div>
                             ))}
                        </div>

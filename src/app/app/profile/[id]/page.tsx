@@ -6,7 +6,7 @@ import { mockProfiles } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -33,6 +33,13 @@ const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábad
 
 const availableTimes = ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00', '23:00'];
 
+const locationOptions = [
+    { id: 'bar', label: 'Barzinho ou Restaurante', icon: Map },
+    { id: 'festa', label: 'Festa ou Balada', icon: PartyPopper },
+    { id: 'minha-casa', label: 'Na minha casa', icon: Home },
+    { id: 'motel', label: 'Motel', icon: Hotel },
+];
+
 // Helper to get next 8 days for scheduling
 const getNextAvailableDays = (startDate: Date): Date[] => {
   const days = [];
@@ -47,9 +54,10 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const profileId = use(params).id ? parseInt(use(params).id, 10) : 0;
   const selectedProfile = mockProfiles.find(p => p.id === profileId);
 
-  const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'timing' | 'pricing'>('details');
+  const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'timing' | 'location' | 'pricing'>('details');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string | undefined>();
+  const [selectedLocation, setSelectedLocation] = useState<string | undefined>();
   const [selectedPricingId, setSelectedPricingId] = useState<string | undefined>();
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
@@ -79,7 +87,13 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
 
   const handleTimeConfirm = () => {
     if(selectedTime) {
-      setCurrentStep('pricing');
+      setCurrentStep('location');
+    }
+  }
+
+  const handleLocationConfirm = () => {
+    if(selectedLocation) {
+        setCurrentStep('pricing');
     }
   }
 
@@ -179,12 +193,43 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                      </CardContent>
                  </Card>
             );
+        case 'location':
+            return (
+                <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
+                    <CardContent className="p-6">
+                        <h2 className="text-2xl font-bold text-center mb-2">Onde será o encontro?</h2>
+                        <p className="text-muted-foreground text-center mb-6">Escolha o local que mais lhe agrada para a ocasião.</p>
+                        <RadioGroup value={selectedLocation} onValueChange={setSelectedLocation}>
+                            <div className="space-y-4">
+                                {locationOptions.map((option) => {
+                                    const Icon = option.icon;
+                                    return (
+                                        <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10">
+                                            <div className="flex items-center gap-3">
+                                                <Icon className="h-5 w-5" />
+                                                <span className="font-bold">{option.label}</span>
+                                            </div>
+                                            <RadioGroupItem value={option.id} id={option.id} />
+                                        </Label>
+                                    );
+                                })}
+                            </div>
+                        </RadioGroup>
+                    <div className="flex justify-between items-center gap-4 mt-6">
+                        <Button variant="ghost" onClick={() => setCurrentStep('timing')}>Voltar</Button>
+                        <Button onClick={handleLocationConfirm} disabled={!selectedLocation} variant="accent">
+                           Confirmar Local
+                        </Button>
+                    </div>
+                    </CardContent>
+                </Card>
+            );
         case 'pricing':
             return (
                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                     <CardContent className="p-6">
-                        <h2 className="text-2xl font-bold text-center mb-2">Escolha a duração</h2>
-                        <p className="text-muted-foreground text-center mb-6">Selecione o tempo e veja os valores para o seu encontro.</p>
+                        <h2 className="text-2xl font-bold text-center mb-2">Qual será a duração?</h2>
+                        <p className="text-muted-foreground text-center mb-6">Estamos quase lá! Escolha quanto tempo deseja reservar para esta experiência incrível.</p>
                         <RadioGroup value={selectedPricingId} onValueChange={setSelectedPricingId}>
                             <div className="space-y-4">
                                 {pricingOptions.map((option) => (
@@ -202,7 +247,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             </div>
                         </RadioGroup>
                     <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 mt-6">
-                        <Button variant="ghost" onClick={() => setCurrentStep('timing')} className="w-full sm:w-auto">Voltar</Button>
+                        <Button variant="ghost" onClick={() => setCurrentStep('location')} className="w-full sm:w-auto">Voltar</Button>
                         <Button onClick={handlePricingConfirm} disabled={!selectedPricingId || isSending} variant="accent" className="w-full sm:w-auto">
                             {isSending ? 'Aguardando...' : 'Confirmar e Pagar'}
                         </Button>

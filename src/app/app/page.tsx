@@ -265,7 +265,6 @@ export default function DiscoverPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mt-6">
         {displayedProfiles.map((profile, index) => {
           const cardProps = {
-            key: profile.id, 
             className: cn(
                 "group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl",
                 profile.isOnline ? 'shadow-primary/30' : 'shadow-black/30'
@@ -274,7 +273,7 @@ export default function DiscoverPage() {
           };
           if (displayedProfiles.length === index + 1) {
              return (
-               <Card {...cardProps} ref={lastProfileElementRef}>
+               <Card key={profile.id} {...cardProps} ref={lastProfileElementRef}>
                  <Image
                    src={profile.photos[0]}
                    alt={profile.name}
@@ -304,7 +303,7 @@ export default function DiscoverPage() {
              );
           }
           return (
-             <Card {...cardProps}>
+             <Card key={profile.id} {...cardProps}>
                <Image
                  src={profile.photos[0]}
                  alt={profile.name}

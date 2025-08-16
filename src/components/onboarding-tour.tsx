@@ -4,9 +4,14 @@
 import { useState } from 'react';
 import { Dialog, DialogTitle, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Flame, ShieldCheck, CalendarCheck, CreditCard, MessageCircle, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Flame, ShieldCheck, CalendarCheck, User, Cake, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
+import { useAuth } from '@/components/auth-provider';
+import { db } from '@/lib/firebase';
+import { ref, update } from "firebase/database";
+import { useToast } from '@/hooks/use-toast';
 
 interface OnboardingTourProps {
   onComplete: () => void;
@@ -17,49 +22,89 @@ const steps = [
     icon: Flame,
     title: 'Bem-vindo ao Só Do Job!',
     description: 'Aqui você encontra a companhia perfeita para momentos inesquecíveis. Explore perfis e conecte-se com pessoas incríveis.',
+    type: 'info',
   },
   {
     icon: ShieldCheck,
     title: 'Segurança e Confiança',
     description: 'Todas as modelos são verificadas. Garantimos encontros reais e seguros, para que sua única preocupação seja aproveitar o momento.',
+    type: 'info',
   },
   {
     icon: CalendarCheck,
     title: 'Encontro 100% Garantido',
-    description: (
-        <ul className="space-y-4 text-primary-foreground/80 text-left w-full mt-4 text-base">
-            <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '400ms'} as React.CSSProperties}>
-                <div className="p-2 bg-background/20 rounded-full"><CalendarCheck className="h-6 w-6 text-white" /></div>
-                <div>
-                    <h4 className="font-bold text-white">1. Escolha a modelo e a data</h4>
-                    <p>Navegue pelos perfis e selecione a data ideal para o seu encontro.</p>
-                </div>
-            </li>
-            <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '600ms'} as React.CSSProperties}>
-                <div className="p-2 bg-background/20 rounded-full"><CreditCard className="h-6 w-6 text-white" /></div>
-                <div>
-                    <h4 className="font-bold text-white">2. Defina a duração</h4>
-                    <p>Escolha por quanto tempo deseja a companhia e veja os valores.</p>
-                </div>
-            </li>
-            <li className="flex items-start gap-4 animate-step-item" style={{'--delay': '800ms'} as React.CSSProperties}>
-                <div className="p-2 bg-background/20 rounded-full"><MessageCircle className="h-6 w-6 text-white" /></div>
-                <div>
-                    <h4 className="font-bold text-white">3. Comece a conversa</h4>
-                    <p>Use nosso assistente para combinar os detalhes e confirmar tudo. Seu encontro é 100% garantido!</p>
-                </div>
-            </li>
-        </ul>
-    ),
+    description: 'Nosso sistema simplifica tudo: escolha a modelo, a data, a duração e use nosso assistente para combinar os detalhes. Seu encontro é garantido!',
+    type: 'info',
   },
+  {
+    icon: User,
+    title: 'Como podemos te chamar?',
+    description: 'Seu nome será exibido em seu perfil. Você poderá alterá-lo depois se quiser.',
+    type: 'input',
+    field: 'name',
+  },
+  {
+    icon: Cake,
+    title: 'Qual a sua idade?',
+    description: 'Usamos sua idade para encontrar os melhores matches para você.',
+    type: 'input',
+    field: 'age',
+    inputType: 'number',
+  },
+   {
+    icon: Flame,
+    title: 'Tudo pronto!',
+    description: 'Seu perfil básico está criado. Agora é hora de explorar e encontrar a companhia perfeita.',
+    type: 'info',
+  }
 ];
 
 export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [isOpen, setIsOpen] = useState(true);
   const [animationDirection, setAnimationDirection] = useState<'forward' | 'backward'>('forward');
+  const { user } = useAuth();
+  const { toast } = useToast();
+  
+  const [profileData, setProfileData] = useState({
+      name: user?.displayName || '',
+      age: ''
+  });
 
-  const handleNext = () => {
+  const handleInputChange = (field: 'name' | 'age', value: string) => {
+    setProfileData(prev => ({...prev, [field]: value}));
+  };
+
+  const saveProfileData = async (field: 'name' | 'age') => {
+    if (user && profileData[field]) {
+        try {
+            const userRef = ref(db, `users/${user.uid}`);
+            await update(userRef, { [field]: profileData[field] });
+        } catch (error) {
+            toast({
+                title: "Erro ao salvar",
+                description: "Não foi possível salvar seu perfil. Tente novamente.",
+                variant: "destructive"
+            });
+            return false;
+        }
+    }
+    return true;
+  };
+
+
+  const handleNext = async () => {
+    const step = steps[currentStep];
+    if (step.type === 'input') {
+        if (!profileData[step.field as 'name' | 'age']) {
+            toast({ title: "Campo obrigatório", description: "Por favor, preencha a informação solicitada.", variant: "destructive" });
+            return;
+        }
+        const success = await saveProfileData(step.field as 'name' | 'age');
+        if (!success) return;
+    }
+
+
     if (currentStep < steps.length - 1) {
       setAnimationDirection('forward');
       setCurrentStep(currentStep + 1);
@@ -80,9 +125,31 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
     // The onComplete callback is called when the dialog's onOpenChange is triggered by the closing animation finishing
   };
   
-  // This is a trick to re-trigger animations when the step changes
   const animationKey = `${currentStep}-${animationDirection}`;
   const StepIcon = steps[currentStep].icon;
+  const step = steps[currentStep];
+
+  const renderDescription = () => {
+    if (step.type === 'input') {
+        const field = step.field as 'name' | 'age';
+        return (
+            <>
+                <p className="max-w-xl text-lg md:text-xl text-primary-foreground/80 animate-desc-in">{step.description}</p>
+                <Input
+                    type={step.inputType || 'text'}
+                    id={field}
+                    value={profileData[field]}
+                    onChange={(e) => handleInputChange(field, e.target.value)}
+                    placeholder={field === 'name' ? 'Digite seu nome...' : 'Digite sua idade...'}
+                    className="mt-6 max-w-sm bg-background/20 border-white/30 text-white placeholder:text-white/60 text-center text-lg h-12 animate-step-item"
+                    style={{'--delay': '400ms'} as React.CSSProperties}
+                    onKeyDown={(e) => {if(e.key === 'Enter') {e.preventDefault(); handleNext();}}}
+                />
+            </>
+        )
+    }
+    return <div className="max-w-xl text-lg md:text-xl text-primary-foreground/80 animate-desc-in">{step.description}</div>;
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onComplete()}>
@@ -99,9 +166,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
                 <StepIcon className="h-16 w-16 text-white" />
             </div>
             <DialogTitle className="text-4xl md:text-5xl font-bold font-headline mt-6 !mb-4 animate-title-in">{steps[currentStep].title}</DialogTitle>
-            <div className="max-w-xl text-lg md:text-xl text-primary-foreground/80 animate-desc-in">
-                {steps[currentStep].description}
-            </div>
+            {renderDescription()}
           </div>
         </div>
 
@@ -109,7 +174,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
             <Progress value={((currentStep + 1) / steps.length) * 100} className="h-2 bg-background/20 [&>div]:bg-white" />
             <div className="flex justify-between items-center h-12">
                 <div>
-                  {currentStep > 0 && (
+                  {currentStep > 0 && currentStep < steps.length -1 && (
                   <Button variant="ghost" onClick={handleBack} className="text-white hover:bg-white/10 hover:text-white">
                       <ArrowLeft className="mr-2 h-5 w-5" />
                       Voltar

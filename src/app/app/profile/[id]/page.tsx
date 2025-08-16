@@ -326,8 +326,8 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </CardContent>
                 </Card>
             </div>
-             <div className="fixed bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-background via-background/80 to-transparent p-4 pb-20 md:pb-6">
-                <div className="flex justify-center">
+             <div className="fixed bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-background via-background/80 to-transparent p-4 pb-6 md:pb-6">
+                <div className="flex justify-center pb-16 md:pb-0">
                     <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6 px-8 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
                         <CalendarIcon className="mr-2 h-5 w-5" />
                         Agendar Encontro com {selectedProfile.name}

@@ -44,6 +44,7 @@ export default function DiscoverPage() {
   const searchParams = useSearchParams();
   const [showOnboarding, setShowOnboarding] = useState(false);
   const { user } = useAuth();
+  const [userCity, setUserCity] = useState<string>('');
   const [cancelledAppointment, setCancelledAppointment] = useState<Appointment | null>(null);
   const [activityNotification, setActivityNotification] = useState<{profile: Profile, message: string} | null>(null);
 
@@ -59,6 +60,22 @@ export default function DiscoverPage() {
     const shuffledProfiles = shuffleArray([...mockProfiles]);
     setProfiles(shuffledProfiles);
   }, []);
+
+  // Fetch user's city
+  useEffect(() => {
+    if (user) {
+        const userRef = ref(db, `users/${user.uid}`);
+        const unsubscribe = onValue(userRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data && data.city) {
+                // Capitalize the first letter
+                const city = data.city.charAt(0).toUpperCase() + data.city.slice(1);
+                setUserCity(city);
+            }
+        });
+        return () => unsubscribe();
+    }
+  }, [user]);
 
   // Update online status periodically
   useEffect(() => {
@@ -197,7 +214,7 @@ export default function DiscoverPage() {
       <h1 className="text-3xl font-bold tracking-tight">Descobrir</h1>
         <div className="flex items-center gap-2 mt-2 text-muted-foreground">
           <MapPin className="h-4 w-4" />
-          <p>Disponível na sua região</p>
+          <p>{userCity ? `Disponível em ${userCity}` : 'Disponível na sua região'}</p>
         </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mt-6">
         {profiles.map((profile) => (

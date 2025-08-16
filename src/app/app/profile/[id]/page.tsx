@@ -31,10 +31,10 @@ const pricingOptions = [
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
-// Helper to get next 5 days for scheduling
+// Helper to get next 8 days for scheduling
 const getNextAvailableDays = (startDate: Date): Date[] => {
   const days = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 8; i++) {
     days.push(addDays(startDate, i));
   }
   return days;
@@ -118,7 +118,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         <p className="text-muted-foreground text-center mb-6">
                             Para garantir a melhor experiência, {selectedProfile.name} está disponível para encontros a partir de <strong>{format(firstAvailableDate, "dd 'de' MMMM", { locale: ptBR })}</strong>.
                         </p>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                             {availableDays.map(day => (
                                 <Button 
                                     key={day.toString()}

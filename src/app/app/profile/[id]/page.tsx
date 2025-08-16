@@ -31,10 +31,10 @@ const pricingOptions = [
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
-// Helper to get next 7 days for scheduling
+// Helper to get next 5 days for scheduling
 const getNextAvailableDays = (startDate: Date): Date[] => {
   const days = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 5; i++) {
     days.push(addDays(startDate, i));
   }
   return days;
@@ -99,8 +99,6 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
         setIsSending(false);
     }
   }
-
-  const sixDaysFromNow = addDays(new Date(), 6);
 
   if (!selectedProfile) {
     return (
@@ -361,5 +359,3 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
-
-    

@@ -297,7 +297,7 @@ export const mockProfiles: Profile[] = [
     specialties: ['Acompanhante para Baladas', 'Esquenta Divertido', 'Road Trip de Fim de Semana', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
     likes: ['Música eletrônica', 'Festivais', 'Nascer do sol', 'Decisões de última hora'],
     dislikes: ['Ficar em casa no sábado', 'Gente desanimada', 'Reclamar de som alto'],
-    faq: [{ question: "Qual seu tipo de balada preferida?", answer: "Gosto de tudo, mas meu forte é música eletrônica! Mas topo desde um barzinho com rock ao vivo até um festival de grande porte. O importante é a diversão." }]
+    faq: [{ question: "Qual seu tipo de balada preferida?", answer: "Gosto de tudo, mas meu forte é música eletrônica! Mas topo desde um barzinho com rock ao vivo até um festival de hip-hop. O importante é a diversão." }]
   },
   {
     id: 15,
@@ -502,11 +502,124 @@ export const mockProfiles: Profile[] = [
     likes: ['Pés descalços', 'Sol', 'Sal no corpo', 'Gente de bem com a vida'],
     dislikes: ['Tempo nublado', 'Mau humor', 'Gente complicada', 'Sapatos fechados'],
     faq: [{ question: "Você realmente surfa?", answer: "Arranho um pouco! O mais importante é o amor pelo mar. Se você surfa, ótimo. Se não, podemos curtir a praia, tomar uma água de coco e deixar o mar levar nossas preocupações." }]
+  },
+  {
+    id: 27,
+    name: 'Yasmin',
+    age: 25,
+    bio: 'Advogada durante o dia, mas à noite as regras são outras. Adoro um bom debate, uma conversa inteligente e um homem que sabe argumentar. Mas no final, na cama, a minha palavra é a lei.',
+    interests: ['Direito', 'Debates', 'Inteligência', 'Poder'],
+    photos: ['https://i.imgpost.net/2025/08/16/Cfhgu.png'],
+    distance: 3,
+    isOnline: true,
+    isHot: true,
+    reviews: [{ text: "Inteligente e afiada. A Yasmin é fascinante. A conversa é tão boa quanto o resto.", author: "Roberto F." }],
+    availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
+    specialties: ['Jantar com Debate', 'Aconselhamento Jurídico (não profissional)', 'Role-play de Tribunal', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Homens inteligentes', 'Argumentos bem construídos', 'Vencer um debate', 'Whisky'],
+    dislikes: ['Ignorância', 'Gente que fala sem pensar', 'Falta de lógica', 'Voz mansa demais'],
+    faq: [{ question: "Vamos mesmo discutir sobre leis?", answer: "Haha, só se você quiser! Adoro um bom papo sobre qualquer assunto. O importante é a troca de ideias e a profundidade da conversa." }]
+  },
+  {
+    id: 28,
+    name: 'Melissa',
+    age: 23,
+    bio: 'Estudante de artes cênicas. Adoro interpretar papéis, criar cenas e viver fantasias. Qual personagem você quer que eu seja hoje? A mocinha indefesa ou a vilã perigosa?',
+    interests: ['Teatro', 'Cinema', 'Fantasias', 'Role-play'],
+    photos: ['https://i.imgpost.net/2025/08/16/Cfhdv.png'],
+    distance: 7,
+    isOnline: false,
+    isHot: false,
+    reviews: [{ text: "A Melissa é uma atriz nata. A capacidade dela de entrar no personagem é impressionante e excitante.", author: "André S." }],
+    availability: { 'Segunda': 'Tarde', 'Terça': 'Tarde/Noite', 'Quarta': 'Tarde', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Dia todo', 'Domingo': 'Dia todo' },
+    specialties: ['Role-play Cênico', 'Noite de Cinema Temática', 'Criação de Personagens', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Roteiros criativos', 'Improvisação', 'Homens que entram na brincadeira', 'Filmes clássicos'],
+    dislikes: ['Falta de imaginação', 'Vergonha', 'Levar a vida a sério demais', 'Críticas não construtivas'],
+    faq: [{ question: "Preciso saber atuar?", answer: "De forma alguma! Eu conduzo a cena. Você só precisa se permitir entrar na fantasia e se divertir com o personagem. A entrega é a parte mais importante." }]
+  },
+  {
+    id: 29,
+    name: 'Juliana',
+    age: 29,
+    bio: 'Sou personal trainer e acredito que o corpo é nosso templo. Gosto de suor, de esforço e de ultrapassar limites. Vamos treinar juntos e depois... um treino mais íntimo?',
+    interests: ['Fitness', 'Musculação', 'Vida Saudável', 'Intensidade'],
+    photos: ['https://i.imgpost.net/2025/08/16/Cfh8d.png'],
+    distance: 2,
+    isOnline: true,
+    isHot: true,
+    reviews: [{ text: "A Juliana me deixou sem fôlego, na academia e fora dela. Que mulher!", author: "Marcos T." }],
+    availability: { 'Segunda': 'Manhã/Noite', 'Terça': 'Manhã', 'Quarta': 'Manhã/Noite', 'Quinta': 'Manhã', 'Sexta': 'Dia todo', 'Sábado': 'Dia todo', 'Domingo': 'Tarde' },
+    specialties: ['Treino Personalizado a Dois', 'Massagem Esportiva', 'Dieta Afrodisíaca', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Homens que treinam pesado', 'Disciplina', 'Músculos', 'Suor'],
+    dislikes: ['Preguiça', 'Desculpas para não treinar', 'Fast food', 'Gente fraca'],
+    faq: [{ question: "Você vai me julgar se eu não for tão forte?", answer: "Claro que não! O que me atrai é o esforço e a vontade de se superar, não a quantidade de peso que você levanta. A atitude é o mais importante." }]
+  },
+  {
+    id: 30,
+    name: 'Diana',
+    age: 27,
+    bio: 'Aventureira e amante da natureza. Adoro uma boa trilha, uma cachoeira gelada e uma noite sob as estrelas. Se você não tem medo de se sujar, vamos explorar juntos.',
+    interests: ['Trilhas', 'Acampamento', 'Natureza', 'Aventura'],
+    photos: ['https://i.imgpost.net/2025/08/16/Cf0cT.png'],
+    distance: 15,
+    isOnline: false,
+    isHot: false,
+    reviews: [{ text: "Uma experiência totalmente diferente e incrível. A Diana é a parceira de aventura perfeita.", author: "Caio R." }],
+    availability: { 'Segunda': 'Indisponível', 'Terça': 'Indisponível', 'Quarta': 'Indisponível', 'Quinta': 'Indisponível', 'Sexta': 'Dia todo', 'Sábado': 'Dia todo', 'Domingo': 'Dia todo' },
+    specialties: ['Trilha com Piquenique', 'Acampamento Selvagem', 'Banho de Cachoeira', 'Observação de Estrelas', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Mochileiros', 'Gente simples', 'Fogueira', 'Histórias de viagem'],
+    dislikes: ['Frescura', 'Medo de insetos', 'Reclamação', 'Luxo excessivo'],
+    faq: [{ question: "É seguro acampar?", answer: "Sim! Eu conheço locais seguros e tenho todo o equipamento necessário. A segurança vem sempre em primeiro lugar, para que a gente possa relaxar e curtir a natureza." }]
+  },
+  {
+    id: 31,
+    name: 'Ana',
+    age: 26,
+    bio: 'Musicista de coração e corpo. O som de um violão, uma voz suave e a luz de velas criam o ambiente perfeito. Qual música você quer que eu toque para você?',
+    interests: ['Música', 'Violão', 'Composição', 'Noites tranquilas'],
+    photos: ['https://i.imgpost.net/2025/08/16/Cf0uR.png'],
+    distance: 5,
+    isOnline: true,
+    isHot: false,
+    reviews: [{ text: "A Ana tem uma sensibilidade incrível. A noite foi poética, musical e muito especial.", author: "Bruno L." }],
+    availability: { 'Segunda': 'Tarde', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Noite' },
+    specialties: ['Sarau Particular', 'Composição a Dois', 'Jantar à Luz de Velas', 'Serenata', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Sensibilidade', 'Homens que apreciam arte', 'Voz e violão', 'Poesia'],
+    dislikes: ['Barulho', 'Gente sem profundidade', 'Música ruim', 'Pressa'],
+    faq: [{ question: "Você toca qualquer música?", answer: "Eu tenho meu repertório, focado em MPB e pop/rock acústico, mas adoro aprender músicas novas. Se você tiver uma música especial, me fale com antecedência que eu posso prepará-la." }]
+  },
+  {
+    id: 32,
+    name: 'Renata',
+    age: 30,
+    bio: 'Psicóloga com um fascínio pelo lado sombra da mente humana. Comigo, você não precisa ter máscaras. Conte-me seus desejos mais inconfessáveis, e talvez eu os realize.',
+    interests: ['Psicologia', 'Lado Sombra', 'Conversas Intimas', 'Segredos'],
+    photos: ['https://i.imgpost.net/2025/08/16/Cf0qD.png'],
+    distance: 4,
+    isOnline: false,
+    isHot: true,
+    reviews: [{ text: "Conversar com a Renata é uma terapia e uma tentação. Uma mulher extremamente inteligente e envolvente.", author: "Felipe M." }],
+    availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
+    specialties: ['Sessão de Confissões', 'Terapia de Casal (Role-play)', 'Análise de Fetiches', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Vulnerabilidade', 'Inteligência emocional', 'Segredos', 'Mentes complexas'],
+    dislikes: ['Superficialidade', 'Máscaras sociais', 'Gente que se leva a sério demais', 'Tabus'],
+    faq: [{ question: "É uma consulta de verdade?", answer: "Não, é uma experiência de troca e intimidade. Eu uso meu conhecimento para criar um espaço seguro onde você pode ser você mesmo, sem julgamentos, e onde podemos explorar fantasias juntos." }]
+  },
+  {
+    id: 33,
+    name: 'Tatiana',
+    age: 28,
+    bio: 'Gamer profissional, mas meu jogo favorito não tem joystick. As regras são simples: você tenta me vencer, falha, e aceita a punição. Está pronto para jogar?',
+    interests: ['Games', 'Competição', 'Dominação', 'E-sports'],
+    photos: ['https://i.imgpost.net/2025/08/16/CfA4I.png'],
+    distance: 9,
+    isOnline: true,
+    isHot: true,
+    reviews: [{ text: "Perdi em todos os jogos e adorei cada segundo da 'punição'. A Tatiana é demais!", author: "Vinicius G." }],
+    availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Dia todo', 'Domingo': 'Dia todo' },
+    specialties: ['Noite de Jogos Competitivos', 'Punições Criativas', 'Acompanhante para Eventos de E-sports', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Competitividade', 'Perdedores graciosos', 'Cerveja e pizza', 'Virar a noite jogando'],
+    dislikes: ['Gente que não sabe perder', 'Trapaça', 'Jogos fáceis', 'Interrupções'],
+    faq: [{ question: "E se eu ganhar?", answer: "Haha, boa sorte tentando! Se acontecer, você ganha o direito de escolher minha punição. Mas esteja avisado: eu não pego leve." }]
   }
 ];
-
-    
-
-    
-
-    

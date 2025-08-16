@@ -1,11 +1,11 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { mockProfiles } from '@/lib/data';
 import type { Profile } from '@/lib/data';
 import Image from 'next/image';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { MapPin, ShieldCheck, Lock, Flame } from 'lucide-react';
 import { use } from 'react';
@@ -19,6 +19,7 @@ import { format, isValid } from 'date-fns';
 import { CancellationAlert } from '@/components/cancellation-alert';
 import { ActivityNotification } from '@/components/activity-notification';
 import { cities } from '@/lib/cities';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface Appointment {
     id: string;
@@ -39,8 +40,14 @@ const shuffleArray = (array: any[]) => {
   return array;
 }
 
+const PAGE_SIZE = 10;
+
 export default function DiscoverPage() {
-  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
+  const [displayedProfiles, setDisplayedProfiles] = useState<Profile[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -48,6 +55,18 @@ export default function DiscoverPage() {
   const [userCity, setUserCity] = useState<string>('');
   const [cancelledAppointment, setCancelledAppointment] = useState<Appointment | null>(null);
   const [activityNotification, setActivityNotification] = useState<{profile: Profile, message: string} | null>(null);
+
+  const observer = useRef<IntersectionObserver>();
+  const lastProfileElementRef = useCallback((node: HTMLDivElement) => {
+    if (isLoading) return;
+    if (observer.current) observer.current.disconnect();
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasMore) {
+        setPage(prevPage => prevPage + 1);
+      }
+    });
+    if (node) observer.current.observe(node);
+  }, [isLoading, hasMore]);
 
   useEffect(() => {
     // Only show onboarding if the query param is present
@@ -59,8 +78,24 @@ export default function DiscoverPage() {
   // Shuffle profiles on initial load
   useEffect(() => {
     const shuffledProfiles = shuffleArray([...mockProfiles]);
-    setProfiles(shuffledProfiles);
+    setAllProfiles(shuffledProfiles);
+    setDisplayedProfiles(shuffledProfiles.slice(0, PAGE_SIZE));
+    setHasMore(shuffledProfiles.length > PAGE_SIZE);
   }, []);
+
+  // Load more profiles when page changes
+  useEffect(() => {
+    if (page > 1) {
+      setIsLoading(true);
+      const nextPageProfiles = allProfiles.slice(0, page * PAGE_SIZE);
+      // Simulate network delay
+      setTimeout(() => {
+        setDisplayedProfiles(nextPageProfiles);
+        setHasMore(nextPageProfiles.length < allProfiles.length);
+        setIsLoading(false);
+      }, 500);
+    }
+  }, [page, allProfiles]);
 
   // Fetch user's city
   useEffect(() => {
@@ -80,8 +115,8 @@ export default function DiscoverPage() {
   // Update online status periodically
   useEffect(() => {
     const updateOnlineStatus = () => {
-        setProfiles(prevProfiles => {
-            const maxOnline = 3; 
+        setAllProfiles(prevProfiles => {
+            const maxOnline = 5; 
             let onlineCount = 0;
 
             // First, count currently online profiles
@@ -228,65 +263,107 @@ export default function DiscoverPage() {
           )}
         </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mt-6">
-        {profiles.map((profile) => (
-          <Card 
-            key={profile.id} 
-            className={cn(
+        {displayedProfiles.map((profile, index) => {
+          const cardProps = {
+            key: profile.id, 
+            className: cn(
                 "group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl",
                 profile.isOnline ? 'shadow-primary/30' : 'shadow-black/30'
-            )}
-            onClick={() => router.push(`/app/profile/${profile.id}`)}
-          >
-            <Image
-              src={profile.photos[0]}
-              alt={profile.name}
-              width={300}
-              height={400}
-              className="object-cover w-full h-full"
-              data-ai-hint="woman portrait"
-            />
-             {profile.isOnline && (
-                <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm text-foreground py-1 px-2 rounded-full text-xs font-semibold border border-green-500/50">
-                    <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                    </span>
-                    Online
-                </div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent" />
-            <div className="absolute bottom-0 left-0 p-3 text-white w-full">
-                <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-lg">{profile.name}, {profile.age}</h3>
-                     {profile.isHot && <Flame className="h-5 w-5 text-red-500 animate-pulseFlame" style={{ animationDuration: '3s' }} />}
-                    <ShieldCheck className="h-5 w-5 text-green-400" />
-                </div>
-            </div>
+            ),
+            onClick: () => router.push(`/app/profile/${profile.id}`)
+          };
+          if (displayedProfiles.length === index + 1) {
+             return (
+               <Card {...cardProps} ref={lastProfileElementRef}>
+                 <Image
+                   src={profile.photos[0]}
+                   alt={profile.name}
+                   width={300}
+                   height={400}
+                   className="object-cover w-full h-full"
+                   data-ai-hint="woman portrait"
+                 />
+                 {profile.isOnline && (
+                     <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm text-foreground py-1 px-2 rounded-full text-xs font-semibold border border-green-500/50">
+                         <span className="relative flex h-2 w-2">
+                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                             <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                         </span>
+                         Online
+                     </div>
+                 )}
+                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent" />
+                 <div className="absolute bottom-0 left-0 p-3 text-white w-full">
+                     <div className="flex items-center gap-2">
+                         <h3 className="font-bold text-lg">{profile.name}, {profile.age}</h3>
+                          {profile.isHot && <Flame className="h-5 w-5 text-red-500 animate-pulseFlame" style={{ animationDuration: '3s' }} />}
+                         <ShieldCheck className="h-5 w-5 text-green-400" />
+                     </div>
+                 </div>
+               </Card>
+             );
+          }
+          return (
+             <Card {...cardProps}>
+               <Image
+                 src={profile.photos[0]}
+                 alt={profile.name}
+                 width={300}
+                 height={400}
+                 className="object-cover w-full h-full"
+                 data-ai-hint="woman portrait"
+               />
+                {profile.isOnline && (
+                   <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm text-foreground py-1 px-2 rounded-full text-xs font-semibold border border-green-500/50">
+                       <span className="relative flex h-2 w-2">
+                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                           <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                       </span>
+                       Online
+                   </div>
+               )}
+               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent" />
+               <div className="absolute bottom-0 left-0 p-3 text-white w-full">
+                   <div className="flex items-center gap-2">
+                       <h3 className="font-bold text-lg">{profile.name}, {profile.age}</h3>
+                        {profile.isHot && <Flame className="h-5 w-5 text-red-500 animate-pulseFlame" style={{ animationDuration: '3s' }} />}
+                       <ShieldCheck className="h-5 w-5 text-green-400" />
+                   </div>
+               </div>
+             </Card>
+           );
+        })}
+        {isLoading && Array.from({ length: 4 }).map((_, i) => (
+          <Card key={`skeleton-${i}`} className="overflow-hidden rounded-lg">
+            <Skeleton className="w-full h-[250px] sm:h-[300px]" />
           </Card>
         ))}
-         <Card 
-            className="group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 bg-secondary flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-accent/50 hover:border-accent"
-          >
-            <Image
-              src="https://i.imgpost.net/2025/08/14/CSrMT.png"
-              alt="Mulher desfocada"
-              width={300}
-              height={400}
-              className="object-cover w-full h-full absolute inset-0 filter blur-md scale-110"
-              data-ai-hint="woman portrait"
-            />
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-            <div className="relative z-10 flex flex-col items-center justify-center text-white h-full">
-                <div className="bg-accent/20 p-3 rounded-full mb-4 border border-accent">
-                    <Lock className="h-8 w-8 text-accent" />
-                </div>
-                <h3 className="font-bold text-lg">Desbloqueie +100 Perfis</h3>
-                <p className="text-sm text-muted-foreground mb-4">Acesso ilimitado e muito mais.</p>
-                <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold shadow-lg shadow-accent/20">
-                    Por R$ 97,90
-                </Button>
-            </div>
-          </Card>
+
+        {!hasMore && (
+           <Card 
+              className="group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 bg-secondary flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-accent/50 hover:border-accent"
+            >
+              <Image
+                src="https://i.imgpost.net/2025/08/14/CSrMT.png"
+                alt="Mulher desfocada"
+                width={300}
+                height={400}
+                className="object-cover w-full h-full absolute inset-0 filter blur-md scale-110"
+                data-ai-hint="woman portrait"
+              />
+              <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+              <div className="relative z-10 flex flex-col items-center justify-center text-white h-full">
+                  <div className="bg-accent/20 p-3 rounded-full mb-4 border border-accent">
+                      <Lock className="h-8 w-8 text-accent" />
+                  </div>
+                  <h3 className="font-bold text-lg">Desbloqueie +100 Perfis</h3>
+                  <p className="text-sm text-muted-foreground mb-4">Acesso ilimitado e muito mais.</p>
+                  <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold shadow-lg shadow-accent/20">
+                      Por R$ 97,90
+                  </Button>
+              </div>
+            </Card>
+        )}
       </div>
     </main>
   );

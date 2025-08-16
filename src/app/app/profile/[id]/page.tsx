@@ -58,57 +58,32 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   }
 
   const handlePricingConfirm = async () => {
-    if (selectedPricingId && user && selectedProfile) {
+    if (selectedPricingId && user && selectedProfile && selectedDate) {
         setIsSending(true);
-        try {
-             // 1. Create appointment for the current user
-            const appointmentRef = ref(db, `appointments/${user.uid}/${selectedProfile.id}`);
-            const firstBotMessage = conversationScript.start.text;
-            
-            await set(appointmentRef, {
-                id: selectedProfile.id.toString(),
-                profileId: selectedProfile.id.toString(),
-                profileName: selectedProfile.name,
-                profilePhoto: selectedProfile.photos[0],
-                date: format(selectedDate!, "yyyy-MM-dd"),
-                pricingId: selectedPricingId,
-                lastMessage: 'Encontro agendado!',
-                conversationStep: 'start'
-            });
 
-            // 2. Create appointment for the other user (the profile)
-            const userProfileRef = ref(db, `users/${user.uid}`);
-            const userProfileSnapshot = await get(userProfileRef);
-            const userProfile = userProfileSnapshot.val() || { displayName: "Novo Match", photoURL: `https://placehold.co/100x100.png`};
-            
-            const otherUserAppointmentRef = ref(db, `appointments/${selectedProfile.id}/${user.uid}`);
-            await set(otherUserAppointmentRef, {
-                id: user.uid,
-                profileId: user.uid,
-                profileName: userProfile.name || user.displayName || "Novo Match",
-                profilePhoto: userProfile.photoURL || user.photoURL || `https://placehold.co/100x100.png`,
-                date: format(selectedDate!, "yyyy-MM-dd"),
-                pricingId: selectedPricingId,
-                lastMessage: 'Encontro agendado!',
-                conversationStep: 'start'
-            });
+        const checkoutUrl = 'https://checkout.placeholder.com'; // FICTITIOUS URL
+        const successUrl = `${window.location.origin}/app/payment/success`;
 
-             toast({
-                title: "Encontro Agendado!",
-                description: `Sua conversa com ${selectedProfile.name} começou.`,
-            });
-            router.push('/app/messages');
+        const params = new URLSearchParams({
+            profileId: selectedProfile.id.toString(),
+            userId: user.uid,
+            date: format(selectedDate, "yyyy-MM-dd"),
+            pricingId: selectedPricingId,
+            redirectUrl: successUrl,
+        });
 
-        } catch(error) {
-            console.error(error);
-            toast({
-                title: "Erro",
-                description: "Não foi possível agendar o encontro.",
-                variant: "destructive",
-            })
-        } finally {
-            setIsSending(false);
-        }
+        // Open checkout in a new tab
+        window.open(`${checkoutUrl}?${params.toString()}`, '_blank');
+        
+        toast({
+            title: "Abrindo o checkout...",
+            description: "Continue o pagamento na nova aba que foi aberta.",
+        });
+
+        // We could also redirect the user to a "waiting for payment" page here
+        // or simply let them wait on the current page.
+        // For now, just set loading state off.
+        setIsSending(false);
     }
   }
 
@@ -174,7 +149,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 mt-6">
                         <Button variant="ghost" onClick={() => setCurrentStep('calendar')} className="w-full sm:w-auto">Voltar</Button>
                         <Button onClick={handlePricingConfirm} disabled={!selectedPricingId || isSending} variant="accent" className="w-full sm:w-auto">
-                            {isSending ? 'Agendando...' : 'Confirmar e Iniciar'}
+                            {isSending ? 'Aguardando...' : 'Confirmar e Pagar'}
                         </Button>
                     </div>
                     </CardContent>
@@ -351,8 +326,8 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </CardContent>
                 </Card>
             </div>
-            <div className="fixed bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-background via-background/80 to-transparent">
-                <div className="p-4 md:pb-4 flex justify-center pb-20 md:pb-6">
+             <div className="fixed bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-background via-background/80 to-transparent p-4 pb-20 md:pb-6">
+                <div className="flex justify-center">
                     <Button onClick={handleScheduleClick} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6 px-8 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
                         <CalendarIcon className="mr-2 h-5 w-5" />
                         Agendar Encontro com {selectedProfile.name}

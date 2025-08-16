@@ -1,0 +1,122 @@
+
+'use client';
+
+import { useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useToast } from "@/hooks/use-toast";
+import { db } from '@/lib/firebase';
+import { ref, set, get } from "firebase/database";
+import { mockProfiles } from '@/lib/data';
+import { CheckCircle } from 'lucide-react';
+
+function PaymentSuccessContent() {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const { toast } = useToast();
+
+    useEffect(() => {
+        const processAppointment = async () => {
+            const profileId = searchParams.get('profileId');
+            const userId = searchParams.get('userId');
+            const date = searchParams.get('date');
+            const pricingId = searchParams.get('pricingId');
+
+            if (!profileId || !userId || !date || !pricingId) {
+                toast({
+                    title: "Erro de Confirmação",
+                    description: "Dados do agendamento incompletos. Por favor, tente novamente.",
+                    variant: "destructive",
+                });
+                router.push('/app');
+                return;
+            }
+
+            const selectedProfile = mockProfiles.find(p => p.id.toString() === profileId);
+
+            if (!selectedProfile) {
+                toast({
+                    title: "Erro de Confirmação",
+                    description: "Perfil não encontrado.",
+                    variant: "destructive",
+                });
+                router.push('/app');
+                return;
+            }
+
+            try {
+                // 1. Create appointment for the current user
+                const appointmentRef = ref(db, `appointments/${userId}/${selectedProfile.id}`);
+                await set(appointmentRef, {
+                    id: selectedProfile.id.toString(),
+                    profileId: selectedProfile.id.toString(),
+                    profileName: selectedProfile.name,
+                    profilePhoto: selectedProfile.photos[0],
+                    date: date,
+                    pricingId: pricingId,
+                    lastMessage: 'Encontro agendado!',
+                    conversationStep: 'start'
+                });
+
+                // 2. Create appointment for the other user (the profile)
+                const userProfileRef = ref(db, `users/${userId}`);
+                const userProfileSnapshot = await get(userProfileRef);
+                const userProfile = userProfileSnapshot.val() || { name: "Novo Match", photoURL: `https://placehold.co/100x100.png`};
+                
+                const otherUserAppointmentRef = ref(db, `appointments/${selectedProfile.id}/${userId}`);
+                await set(otherUserAppointmentRef, {
+                    id: userId,
+                    profileId: userId,
+                    profileName: userProfile.name || "Novo Match",
+                    profilePhoto: userProfile.photoURL || `https://placehold.co/100x100.png`,
+                    date: date,
+                    pricingId: pricingId,
+                    lastMessage: 'Encontro agendado!',
+                    conversationStep: 'start'
+                });
+
+                toast({
+                    title: "Pagamento Confirmado!",
+                    description: `Sua conversa com ${selectedProfile.name} começou.`,
+                    variant: "default"
+                });
+
+                // Redirect to messages page after a short delay
+                setTimeout(() => {
+                    router.push('/app/messages');
+                }, 2000);
+
+
+            } catch (error) {
+                console.error("Failed to create appointment:", error);
+                toast({
+                    title: "Erro ao Agendar",
+                    description: "Não foi possível registrar seu encontro. Contate o suporte.",
+                    variant: "destructive",
+                });
+                router.push('/app');
+            }
+        };
+
+        processAppointment();
+
+    }, [router, searchParams, toast]);
+
+    return (
+        <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
+            <CheckCircle className="h-16 w-16 text-green-500 mb-4 animate-pulse" />
+            <h1 className="text-2xl font-bold mb-2">Confirmando seu agendamento...</h1>
+            <p className="text-muted-foreground">Seu pagamento foi aprovado! Estamos preparando tudo para você.</p>
+            <p className="text-muted-foreground mt-1">Você será redirecionado em instantes.</p>
+        </div>
+    );
+}
+
+
+export default function PaymentSuccessPage() {
+    return (
+        <Suspense fallback={<div>Carregando...</div>}>
+            <PaymentSuccessContent />
+        </Suspense>
+    );
+}
+

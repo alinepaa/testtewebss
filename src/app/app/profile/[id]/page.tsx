@@ -31,6 +31,8 @@ const pricingOptions = [
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
+const availableTimes = ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00', '23:00'];
+
 // Helper to get next 8 days for scheduling
 const getNextAvailableDays = (startDate: Date): Date[] => {
   const days = [];
@@ -45,8 +47,9 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const profileId = use(params).id ? parseInt(use(params).id, 10) : 0;
   const selectedProfile = mockProfiles.find(p => p.id === profileId);
 
-  const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'pricing' | 'messaging'>('details');
+  const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'timing' | 'pricing'>('details');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const [selectedTime, setSelectedTime] = useState<string | undefined>();
   const [selectedPricingId, setSelectedPricingId] = useState<string | undefined>();
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
@@ -66,8 +69,18 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
 
   const handleDateConfirm = () => {
       if(selectedDate) {
-        setCurrentStep('pricing');
+        setCurrentStep('timing');
       }
+  }
+
+  const handleTimeSelect = (time: string) => {
+    setSelectedTime(time);
+  }
+
+  const handleTimeConfirm = () => {
+    if(selectedTime) {
+      setCurrentStep('pricing');
+    }
   }
 
   const handlePricingConfirm = async () => {
@@ -77,10 +90,12 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
         const checkoutUrl = 'https://checkout.placeholder.com'; // FICTITIOUS URL
         const successUrl = `${window.location.origin}/app/payment/success`;
 
+        const finalDate = format(selectedDate, "yyyy-MM-dd") + `T${selectedTime}`;
+
         const params = new URLSearchParams({
             profileId: selectedProfile.id.toString(),
             userId: user.uid,
-            date: format(selectedDate, "yyyy-MM-dd"),
+            date: finalDate, // Now includes time
             pricingId: selectedPricingId,
             redirectUrl: successUrl,
         });
@@ -93,9 +108,6 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             description: "Continue o pagamento na nova aba que foi aberta.",
         });
 
-        // We could also redirect the user to a "waiting for payment" page here
-        // or simply let them wait on the current page.
-        // For now, just set loading state off.
         setIsSending(false);
     }
   }
@@ -140,6 +152,35 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                      </CardContent>
                  </Card>
             );
+        case 'timing':
+            return (
+                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
+                     <CardContent className="p-6">
+                        <h2 className="text-2xl font-bold text-center mb-2">Escolha um horário</h2>
+                        <p className="text-muted-foreground text-center mb-6">
+                            Para o dia {selectedDate && format(selectedDate, "dd/MM/yyyy", { locale: ptBR })}, qual horário prefere?
+                        </p>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            {availableTimes.map(time => (
+                                <Button 
+                                    key={time}
+                                    variant={selectedTime === time ? 'accent' : 'outline'}
+                                    className="flex flex-col h-auto py-3"
+                                    onClick={() => handleTimeSelect(time)}
+                                >
+                                    <span className="font-bold text-lg">{time}</span>
+                                </Button>
+                            ))}
+                        </div>
+                        <div className="flex justify-between mt-6">
+                            <Button variant="ghost" onClick={() => setCurrentStep('calendar')}>Voltar</Button>
+                            <Button onClick={handleTimeConfirm} disabled={!selectedTime} variant="accent">
+                                Confirmar Horário
+                            </Button>
+                        </div>
+                     </CardContent>
+                 </Card>
+            );
         case 'pricing':
             return (
                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
@@ -163,7 +204,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             </div>
                         </RadioGroup>
                     <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 mt-6">
-                        <Button variant="ghost" onClick={() => setCurrentStep('calendar')} className="w-full sm:w-auto">Voltar</Button>
+                        <Button variant="ghost" onClick={() => setCurrentStep('timing')} className="w-full sm:w-auto">Voltar</Button>
                         <Button onClick={handlePricingConfirm} disabled={!selectedPricingId || isSending} variant="accent" className="w-full sm:w-auto">
                             {isSending ? 'Aguardando...' : 'Confirmar e Pagar'}
                         </Button>
@@ -359,3 +400,5 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
+
+    

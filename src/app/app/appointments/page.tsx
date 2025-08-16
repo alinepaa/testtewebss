@@ -8,7 +8,7 @@ import { ref, onValue } from 'firebase/database';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Calendar, User } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 interface Appointment {
@@ -16,7 +16,7 @@ interface Appointment {
     profileId: string;
     profileName: string;
     profilePhoto: string;
-    date: string;
+    date: string; // ISO string format e.g. "2024-09-21T19:00"
     conversationStep?: string;
 }
 
@@ -51,10 +51,19 @@ export default function AppointmentsPage() {
     }, [user]);
 
     const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        // Add one day to the date because of timezone issues
-        date.setDate(date.getDate() + 1);
-        return format(date, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+        try {
+            const date = parseISO(dateString);
+            return format(date, "EEEE, dd 'de' MMMM 'de' yyyy 'às' HH:mm'h'", { locale: ptBR });
+        } catch (error) {
+            console.error("Error formatting date:", dateString, error);
+            // Fallback for old date format
+            const date = new Date(dateString);
+            if (!isNaN(date.getTime())) {
+                date.setDate(date.getDate() + 1);
+                return format(date, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+            }
+            return "Data inválida";
+        }
     };
 
     return (
@@ -92,7 +101,7 @@ export default function AppointmentsPage() {
                                     </div>
                                 </div>
                                
-                                <div className="flex items-center gap-3 text-lg font-semibold text-primary bg-primary/10 p-3 rounded-md">
+                                <div className="flex items-center gap-3 text-sm font-semibold text-primary bg-primary/10 p-3 rounded-md">
                                     <Calendar className="h-5 w-5" />
                                     <span>{formatDate(appt.date)}</span>
                                 </div>
@@ -114,3 +123,5 @@ export default function AppointmentsPage() {
         </main>
     );
 }
+
+    

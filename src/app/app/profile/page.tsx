@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 interface UserProfile {
     name: string;
     age: string;
+    city: string;
     email: string;
     bio: string;
     interests: { [key: string]: string };
@@ -33,6 +34,7 @@ export default function ProfilePage() {
     const [profile, setProfile] = useState<Partial<UserProfile>>({
         name: '',
         age: '',
+        city: '',
         email: '',
         bio: '',
         interests: {},
@@ -171,9 +173,15 @@ export default function ProfilePage() {
                                     <Input id="age" type="number" value={profile.age || ''} onChange={handleInputChange} />
                                 </div>
                             </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="email">Email</Label>
-                                <Input id="email" type="email" value={profile.email || ''} disabled />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="city">Cidade</Label>
+                                    <Input id="city" value={profile.city || ''} onChange={handleInputChange} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="email">Email</Label>
+                                    <Input id="email" type="email" value={profile.email || ''} disabled />
+                                </div>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="bio">Sua bio</Label>

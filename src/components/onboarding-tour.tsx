@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Dialog, DialogTitle, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Flame, ShieldCheck, CalendarCheck, User, Cake, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Flame, ShieldCheck, CalendarCheck, User, Cake, MapPin, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,8 @@ import { useAuth } from '@/components/auth-provider';
 import { db } from '@/lib/firebase';
 import { ref, update } from "firebase/database";
 import { useToast } from '@/hooks/use-toast';
+import { Combobox } from '@/components/ui/combobox';
+import { cities } from '@/lib/cities';
 
 interface OnboardingTourProps {
   onComplete: () => void;
@@ -52,6 +54,13 @@ const steps = [
     inputType: 'number',
   },
    {
+    icon: MapPin,
+    title: 'Onde você mora?',
+    description: 'Saber sua cidade nos ajuda a mostrar os perfis mais próximos de você.',
+    type: 'combobox',
+    field: 'city',
+  },
+   {
     icon: Flame,
     title: 'Tudo pronto!',
     description: 'Seu perfil básico está criado. Agora é hora de explorar e encontrar a companhia perfeita.',
@@ -68,14 +77,15 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   
   const [profileData, setProfileData] = useState({
       name: user?.displayName || '',
-      age: ''
+      age: '',
+      city: ''
   });
 
-  const handleInputChange = (field: 'name' | 'age', value: string) => {
+  const handleInputChange = (field: 'name' | 'age' | 'city', value: string) => {
     setProfileData(prev => ({...prev, [field]: value}));
   };
 
-  const saveProfileData = async (field: 'name' | 'age') => {
+  const saveProfileData = async (field: 'name' | 'age' | 'city') => {
     if (user && profileData[field]) {
         try {
             const userRef = ref(db, `users/${user.uid}`);
@@ -95,12 +105,13 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
 
   const handleNext = async () => {
     const step = steps[currentStep];
-    if (step.type === 'input') {
-        if (!profileData[step.field as 'name' | 'age']) {
+    if (step.type === 'input' || step.type === 'combobox') {
+        const field = step.field as 'name' | 'age' | 'city';
+        if (!profileData[field]) {
             toast({ title: "Campo obrigatório", description: "Por favor, preencha a informação solicitada.", variant: "destructive" });
             return;
         }
-        const success = await saveProfileData(step.field as 'name' | 'age');
+        const success = await saveProfileData(field);
         if (!success) return;
     }
 
@@ -130,8 +141,9 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   const step = steps[currentStep];
 
   const renderDescription = () => {
+    const field = step.field as 'name' | 'age' | 'city';
+    
     if (step.type === 'input') {
-        const field = step.field as 'name' | 'age';
         return (
             <>
                 <p className="max-w-xl text-lg md:text-xl text-primary-foreground/80 animate-desc-in">{step.description}</p>
@@ -145,6 +157,21 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
                     style={{'--delay': '400ms'} as React.CSSProperties}
                     onKeyDown={(e) => {if(e.key === 'Enter') {e.preventDefault(); handleNext();}}}
                 />
+            </>
+        )
+    }
+     if (step.type === 'combobox') {
+        return (
+             <>
+                <p className="max-w-xl text-lg md:text-xl text-primary-foreground/80 animate-desc-in">{step.description}</p>
+                <Combobox
+                    items={cities}
+                    value={profileData.city}
+                    onChange={(value) => handleInputChange('city', value)}
+                    placeholder="Selecione sua cidade"
+                    className="mt-6 max-w-sm w-full animate-step-item"
+                    style={{'--delay': '400ms'} as React.CSSProperties}
+                 />
             </>
         )
     }

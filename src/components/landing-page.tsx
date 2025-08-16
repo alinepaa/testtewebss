@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -43,11 +44,11 @@ export function LandingPage() {
             </header>
           <div className="animate-fadeIn" style={{animationDelay: '0.5s'}}>
             <h2 className="text-5xl md:text-7xl font-bold font-headline tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-primary via-accent to-red-400">
-              A chama do encontro <br /> começa aqui.
+              Conexões de alto nível. <br /> Momentos inesquecíveis.
             </h2>
           </div>
           <p className="max-w-2xl text-lg text-muted-foreground animate-fadeIn" style={{animationDelay: '0.8s'}}>
-            Cansado de conversas que não levam a lugar nenhum? O Só Do Job conecta você com pessoas incríveis na sua região para encontros reais e picantes. Sem enrolação.
+            Otimize seu tempo. Conecte-se com perfis verificados para experiências memoráveis, com discrição e segurança. Agende encontros reais, sem conversas intermináveis.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 mt-4 animate-fadeIn" style={{animationDelay: '1.1s'}}>
             <Link href="/signup" passHref>

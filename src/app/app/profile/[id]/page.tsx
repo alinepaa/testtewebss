@@ -84,33 +84,31 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   }
 
   const handlePricingConfirm = async () => {
-    if (selectedPricingId && user && selectedProfile && selectedDate) {
-        setIsSending(true);
-
-        const checkoutUrl = 'https://checkout.placeholder.com'; // FICTITIOUS URL
-        const successUrl = `${window.location.origin}/app/payment/success`;
-
-        const finalDate = format(selectedDate, "yyyy-MM-dd") + `T${selectedTime}`;
-
-        const params = new URLSearchParams({
-            profileId: selectedProfile.id.toString(),
-            userId: user.uid,
-            date: finalDate, // Now includes time
-            pricingId: selectedPricingId,
-            redirectUrl: successUrl,
-        });
-
-        // Open checkout in a new tab
-        window.open(`${checkoutUrl}?${params.toString()}`, '_blank');
-        
-        toast({
-            title: "Abrindo o checkout...",
-            description: "Continue o pagamento na nova aba que foi aberta.",
-        });
-
-        setIsSending(false);
+    if (selectedPricingId && user && selectedProfile && selectedDate && selectedTime) {
+      setIsSending(true);
+  
+      const successUrl = '/app/payment/success';
+      const finalDate = format(selectedDate, "yyyy-MM-dd") + `T${selectedTime}`;
+  
+      const params = new URLSearchParams({
+        profileId: selectedProfile.id.toString(),
+        userId: user.uid,
+        date: finalDate,
+        pricingId: selectedPricingId,
+      });
+  
+      // Redirect directly to the success page with parameters
+      router.push(`${successUrl}?${params.toString()}`);
+  
+      toast({
+        title: "Processando agendamento...",
+        description: "Simulando pagamento e confirmando seu encontro.",
+      });
+  
+      // No need to set isSending to false as we are navigating away
     }
-  }
+  };
+  
 
   if (!selectedProfile) {
     return (
@@ -400,5 +398,3 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
-
-    

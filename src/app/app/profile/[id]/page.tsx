@@ -8,7 +8,6 @@ import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { Calendar } from '@/components/ui/calendar';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -22,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { conversationScript } from '@/lib/conversation-script';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { cn } from '@/lib/utils';
 
 const pricingOptions = [
     { hours: 1, price: 50, id: '1' },
@@ -30,6 +30,16 @@ const pricingOptions = [
 ];
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+// Helper to get next 7 days for scheduling
+const getNextAvailableDays = (startDate: Date): Date[] => {
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    days.push(addDays(startDate, i));
+  }
+  return days;
+};
+
 
 export default function ProfileDetailPage({ params }: { params: { id: string } }) {
   const profileId = use(params).id ? parseInt(use(params).id, 10) : 0;
@@ -42,6 +52,9 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const { toast } = useToast();
   const { user } = useAuth();
   const router = useRouter();
+  
+  const firstAvailableDate = addDays(new Date(), 1);
+  const availableDays = getNextAvailableDays(firstAvailableDate);
 
   const handleScheduleClick = () => {
     setCurrentStep('calendar');
@@ -104,16 +117,21 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                  <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                      <CardContent className="p-6">
                         <h2 className="text-2xl font-bold text-center mb-2">Escolha uma data</h2>
-                        <p className="text-muted-foreground text-center mb-4">Selecione o melhor dia para encontrar {selectedProfile.name}.</p>
-                        <div className="flex justify-center p-4 border rounded-md bg-background">
-                            <Calendar
-                                mode="single"
-                                selected={selectedDate}
-                                onSelect={handleDateSelect}
-                                disabled={{ before: sixDaysFromNow }}
-                                locale={ptBR}
-                                initialFocus
-                            />
+                        <p className="text-muted-foreground text-center mb-6">
+                            Para garantir a melhor experiência, {selectedProfile.name} está disponível para encontros a partir de <strong>{format(firstAvailableDate, "dd 'de' MMMM", { locale: ptBR })}</strong>.
+                        </p>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            {availableDays.map(day => (
+                                <Button 
+                                    key={day.toString()}
+                                    variant={selectedDate && format(day, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd') ? 'accent' : 'outline'}
+                                    className="flex flex-col h-auto py-3"
+                                    onClick={() => handleDateSelect(day)}
+                                >
+                                    <span className="font-bold text-lg capitalize">{format(day, 'eee', { locale: ptBR })}</span>
+                                    <span className="text-sm">{format(day, 'dd/MM')}</span>
+                                </Button>
+                            ))}
                         </div>
                         <div className="flex justify-between mt-6">
                             <Button variant="ghost" onClick={() => setCurrentStep('details')}>Voltar</Button>
@@ -343,3 +361,5 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
+
+    

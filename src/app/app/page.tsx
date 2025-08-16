@@ -18,6 +18,7 @@ import { ref, onValue, remove } from 'firebase/database';
 import { format, isValid } from 'date-fns';
 import { CancellationAlert } from '@/components/cancellation-alert';
 import { ActivityNotification } from '@/components/activity-notification';
+import { cities } from '@/lib/cities';
 
 interface Appointment {
     id: string;
@@ -68,9 +69,8 @@ export default function DiscoverPage() {
         const unsubscribe = onValue(userRef, (snapshot) => {
             const data = snapshot.val();
             if (data && data.city) {
-                // Capitalize the first letter
-                const city = data.city.charAt(0).toUpperCase() + data.city.slice(1);
-                setUserCity(city);
+                const cityLabel = cities.find(c => c.value === data.city)?.label || data.city;
+                setUserCity(cityLabel);
             }
         });
         return () => unsubscribe();
@@ -214,7 +214,18 @@ export default function DiscoverPage() {
       <h1 className="text-3xl font-bold tracking-tight">Descobrir</h1>
         <div className="flex items-center gap-2 mt-2 text-muted-foreground">
           <MapPin className="h-4 w-4" />
-          <p>{userCity ? `Disponível em ${userCity}` : 'Disponível na sua região'}</p>
+          <p>Disponível em</p>
+          {userCity ? (
+             <span className="flex items-center gap-1.5 font-semibold text-primary">
+                <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/75 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                {userCity}
+            </span>
+          ) : (
+             'sua região'
+          )}
         </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mt-6">
         {profiles.map((profile) => (

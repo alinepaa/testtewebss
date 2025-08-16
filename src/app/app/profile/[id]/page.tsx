@@ -180,7 +180,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent z-10" />
             </div>
-            <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6 pb-28 md:pb-8">
+            <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6 pb-28 md:pb-16">
                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
                     <CardContent className="p-6">
                          <div className="flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">

@@ -15,7 +15,7 @@ import { OnboardingTour } from '@/components/onboarding-tour';
 import { useAuth } from '@/components/auth-provider';
 import { db } from '@/lib/firebase';
 import { ref, onValue, remove } from 'firebase/database';
-import { format } from 'date-fns';
+import { format, isValid } from 'date-fns';
 import { CancellationAlert } from '@/components/cancellation-alert';
 import { ActivityNotification } from '@/components/activity-notification';
 
@@ -103,15 +103,20 @@ export default function DiscoverPage() {
                 const today = format(new Date(), 'yyyy-MM-dd');
                 for (const key in data) {
                     const appointment = { ...data[key], id: key };
-                    // The date in Firebase is yyyy-MM-dd, and we add a day in the appointments page for display
-                    // Here we need to compare directly.
-                    const appointmentDate = new Date(appointment.date);
-                    appointmentDate.setDate(appointmentDate.getDate() + 1);
-                    const formattedAppointmentDate = format(appointmentDate, 'yyyy-MM-dd');
-                    
-                    if (formattedAppointmentDate === today) {
-                        setCancelledAppointment(appointment);
-                        break; 
+
+                    if (appointment.date) {
+                        const appointmentDate = new Date(appointment.date);
+                        
+                        if (isValid(appointmentDate)) {
+                            // The date in Firebase is yyyy-MM-dd. We add a day for timezone consistency.
+                            appointmentDate.setDate(appointmentDate.getDate() + 1);
+                            const formattedAppointmentDate = format(appointmentDate, 'yyyy-MM-dd');
+                            
+                            if (formattedAppointmentDate === today) {
+                                setCancelledAppointment(appointment);
+                                break; 
+                            }
+                        }
                     }
                 }
             }

@@ -53,7 +53,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const { user } = useAuth();
   const router = useRouter();
   
-  const firstAvailableDate = addDays(new Date(), 1);
+  const firstAvailableDate = addDays(new Date(), 5);
   const availableDays = getNextAvailableDays(firstAvailableDate);
 
   const handleScheduleClick = () => {

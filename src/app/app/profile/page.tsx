@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -7,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Camera, PlusCircle } from "lucide-react";
+import { Camera, PlusCircle, Wallet } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { db } from "@/lib/firebase";
 import { ref, onValue, update, remove } from "firebase/database";
@@ -22,6 +23,7 @@ interface UserProfile {
     bio: string;
     interests: { [key: string]: string };
     photoURL?: string;
+    balance?: number;
 }
 
 const suggestedInterests = [
@@ -38,6 +40,7 @@ export default function ProfilePage() {
         email: '',
         bio: '',
         interests: {},
+        balance: 0,
     });
     const [newInterest, setNewInterest] = useState('');
     const [ephemeralPhotoUrl, setEphemeralPhotoUrl] = useState<string | null>(null);
@@ -53,10 +56,11 @@ export default function ProfilePage() {
                     setProfile({ 
                         ...data, 
                         email: user.email || '', 
-                        interests: data.interests || {} 
+                        interests: data.interests || {},
+                        balance: data.balance || 0,
                     });
                 } else {
-                    setProfile({ name: user.displayName || '', email: user.email || '', interests: {} });
+                    setProfile({ name: user.displayName || '', email: user.email || '', interests: {}, balance: 0 });
                 }
             });
             return () => unsubscribe();
@@ -99,7 +103,7 @@ export default function ProfilePage() {
             const userRef = ref(db, 'users/' + user.uid);
             try {
                 // Exclude email from the profile data being saved
-                const { email, photoURL, interests, ...profileData } = profile;
+                const { email, photoURL, interests, balance, ...profileData } = profile;
                 await update(userRef, profileData);
                 toast({
                     title: "Sucesso!",
@@ -127,7 +131,7 @@ export default function ProfilePage() {
     <main className="flex-1 p-4 sm:p-6 lg:p-8">
         <h1 className="text-3xl font-bold tracking-tight mb-6">Gerenciar Perfil</h1>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-1 space-y-8">
                 <Card>
                     <CardHeader>
                         <CardTitle>Foto de Perfil</CardTitle>
@@ -152,6 +156,20 @@ export default function ProfilePage() {
                             </Button>
                         </div>
                          <Button variant="outline" className="w-full">Ver outras fotos</Button>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Wallet className="text-primary"/>
+                            Seu Saldo
+                        </CardTitle>
+                        <CardDescription>Use seu saldo para agendar novos encontros.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-3xl font-bold text-center text-primary">
+                            R$ {profile.balance?.toFixed(2).replace('.', ',') || '0,00'}
+                        </p>
                     </CardContent>
                 </Card>
             </div>

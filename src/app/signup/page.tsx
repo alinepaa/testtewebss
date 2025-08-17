@@ -33,6 +33,7 @@ export default function SignupPage() {
         age: '',
         bio: '',
         interests: {},
+        balance: 0,
       });
 
       router.push('/app?onboarding=true');

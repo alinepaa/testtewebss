@@ -5,7 +5,7 @@ import { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 import { db } from '@/lib/firebase';
-import { ref, set, get } from "firebase/database";
+import { ref, set, get, update, runTransaction } from "firebase/database";
 import { mockProfiles, pricingOptions } from '@/lib/data';
 import { CheckCircle } from 'lucide-react';
 import { locationOptions } from '../../profile/[id]/page';
@@ -24,7 +24,7 @@ function PaymentSuccessContent() {
             const locationId = searchParams.get('location');
             const intentionId = searchParams.get('intention');
             const fantasies = searchParams.get('fantasies');
-
+            const useBalance = searchParams.get('useBalance') === 'true';
 
             if (!profileId || !userId || !date || !pricingId || !locationId || !intentionId) {
                 toast({
@@ -51,6 +51,35 @@ function PaymentSuccessContent() {
                 return;
             }
 
+            const price = selectedPricing.price;
+
+            // Handle payment with balance
+            if (useBalance) {
+                const userRef = ref(db, `users/${userId}`);
+                try {
+                    await runTransaction(userRef, (currentUser) => {
+                        if (currentUser) {
+                            if (currentUser.balance >= price) {
+                                currentUser.balance -= price;
+                            } else {
+                                // Not enough balance, abort transaction
+                                return; 
+                            }
+                        }
+                        return currentUser;
+                    });
+                } catch (error) {
+                     toast({
+                        title: "Erro no Pagamento com Saldo",
+                        description: "Não foi possível usar seu saldo. Tente novamente.",
+                        variant: "destructive",
+                    });
+                    router.push(`/app/profile/${profileId}`);
+                    return;
+                }
+            }
+
+
              // Format the confirmation message for the chat
             const confirmationText = `Vi que você agendou nosso encontro! 😍 Já anotei aqui: dia ${date.split('T')[0]} às ${date.split('T')[1]}, para passarmos ${selectedPricing.hours}h juntos em um(a) ${selectedLocation.label.toLowerCase()}. Mal posso esperar!`;
 
@@ -62,6 +91,7 @@ function PaymentSuccessContent() {
                     profileName: selectedProfile.name,
                     profilePhoto: selectedProfile.photos[0],
                     date: date,
+                    price: price, // Store the price paid
                     pricingId: pricingId,
                     location: locationId,
                     intention: intentionId,
@@ -83,6 +113,7 @@ function PaymentSuccessContent() {
                     profileName: userProfile.name || "Novo Match",
                     profilePhoto: userProfile.photoURL || `https://placehold.co/100x100.png`,
                     date: date,
+                    price: price, // Store the price paid
                     pricingId: pricingId,
                     location: locationId,
                     intention: intentionId,

@@ -7,7 +7,7 @@ import type { Profile } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon, BedDouble, HeartPulse, Sparkles, Wand2, Eye } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon, BedDouble, HeartPulse, Sparkles, Wand2, Eye, Wallet } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -15,7 +15,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/components/auth-provider';
 import { db } from '@/lib/firebase';
-import { push, set, get, update, serverTimestamp } from "firebase/database";
+import { get, ref, runTransaction } from "firebase/database";
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
@@ -133,6 +133,18 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const { user } = useAuth();
   const router = useRouter();
   const [viewCount, setViewCount] = useState<number | null>(null);
+  const [userBalance, setUserBalance] = useState(0);
+
+  useEffect(() => {
+    if (user) {
+        const userRef = ref(db, `users/${user.uid}/balance`);
+        get(userRef).then((snapshot) => {
+            if (snapshot.exists()) {
+                setUserBalance(snapshot.val());
+            }
+        });
+    }
+  }, [user]);
 
   useEffect(() => {
     // This runs only on the client, preventing hydration mismatch
@@ -196,34 +208,45 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     }
   };
 
-  const handlePricingConfirm = async () => {
-    if (selectedPricingId && user && selectedProfile && selectedDate && selectedTime && selectedLocation && selectedIntention) {
-      setIsSending(true);
-  
-      const successUrl = '/app/payment/success';
-      const finalDate = format(selectedDate, "yyyy-MM-dd") + `T${selectedTime}`;
-  
-      const params = new URLSearchParams({
-        profileId: selectedProfile.id.toString(),
-        userId: user.uid,
-        date: finalDate,
-        pricingId: selectedPricingId,
-        location: selectedLocation,
-        intention: selectedIntention,
-        fantasies: selectedFantasies.join(',')
-      });
-  
-      // Redirect directly to the success page with parameters
-      router.push(`${successUrl}?${params.toString()}`);
-  
-      toast({
-        title: "Processando agendamento...",
-        description: "Simulando pagamento e confirmando seu encontro.",
-      });
-  
-      // No need to set isSending to false as we are navigating away
+  const handlePricingConfirm = async (useBalance = false) => {
+    if (user && selectedProfile && selectedDate && selectedTime && selectedLocation && selectedIntention && selectedPricingId) {
+        setIsSending(true);
+
+        const selectedPricing = pricingOptions.find(p => p.id === selectedPricingId);
+        if (!selectedPricing) {
+            toast({ title: "Erro", description: "Opção de preço inválida." });
+            setIsSending(false);
+            return;
+        }
+
+        if (useBalance && userBalance < selectedPricing.price) {
+             toast({ title: "Saldo Insuficiente", description: "Você não tem saldo suficiente para este agendamento." });
+             setIsSending(false);
+             return;
+        }
+
+        const successUrl = '/app/payment/success';
+        const finalDate = format(selectedDate, "yyyy-MM-dd") + `T${selectedTime}`;
+
+        const params = new URLSearchParams({
+            profileId: selectedProfile.id.toString(),
+            userId: user.uid,
+            date: finalDate,
+            pricingId: selectedPricingId,
+            location: selectedLocation,
+            intention: selectedIntention,
+            fantasies: selectedFantasies.join(','),
+            useBalance: useBalance.toString()
+        });
+
+        router.push(`${successUrl}?${params.toString()}`);
+
+        toast({
+            title: useBalance ? "Confirmando com saldo..." : "Processando agendamento...",
+            description: "Estamos confirmando seu encontro.",
+        });
     }
-  };
+};
   
 
   if (!selectedProfile) {
@@ -236,6 +259,8 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   
   const renderContent = () => {
     const hasFantasyStep = selectedIntention === 'sexo';
+    const selectedPricing = pricingOptions.find(p => p.id === selectedPricingId);
+    const canUseBalance = selectedPricing ? userBalance >= selectedPricing.price : false;
 
     switch (currentStep) {
         case 'calendar':
@@ -423,9 +448,17 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </RadioGroup>
                     <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 mt-6">
                         <Button variant="ghost" onClick={() => setCurrentStep(selectedIntention === 'sexo' ? 'fantasy' : 'intention')} className="w-full sm:w-auto">Voltar</Button>
-                        <Button onClick={handlePricingConfirm} disabled={!selectedPricingId || isSending} variant="accent" className="w-full sm:w-auto">
-                            {isSending ? 'Aguardando...' : 'Confirmar e Pagar'}
-                        </Button>
+                        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                            {userBalance > 0 && canUseBalance && (
+                                <Button onClick={() => handlePricingConfirm(true)} disabled={!selectedPricingId || isSending} variant="outline" className="w-full sm:w-auto border-primary text-primary hover:bg-primary/10">
+                                    <Wallet className="mr-2 h-4 w-4" />
+                                    Usar Saldo (R$ {userBalance.toFixed(2).replace('.',',')})
+                                </Button>
+                            )}
+                            <Button onClick={() => handlePricingConfirm(false)} disabled={!selectedPricingId || isSending} variant="accent" className="w-full sm:w-auto">
+                                {isSending ? 'Aguardando...' : 'Confirmar e Pagar'}
+                            </Button>
+                        </div>
                     </div>
                     </CardContent>
                 </Card>
@@ -624,5 +657,3 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
-
-    

@@ -14,10 +14,11 @@ import { CalendarX2 } from "lucide-react";
 
 interface CancellationAlertProps {
   profileName: string;
+  refundAmount: number;
   onClose: () => void;
 }
 
-export function CancellationAlert({ profileName, onClose }: CancellationAlertProps) {
+export function CancellationAlert({ profileName, refundAmount, onClose }: CancellationAlertProps) {
   return (
     <AlertDialog open={true} onOpenChange={(open) => !open && onClose()}>
       <AlertDialogContent>
@@ -29,9 +30,9 @@ export function CancellationAlert({ profileName, onClose }: CancellationAlertPro
             </div>
           <AlertDialogTitle className="text-center text-2xl">Encontro Cancelado</AlertDialogTitle>
           <AlertDialogDescription className="text-center text-muted-foreground">
-            Tivemos um imprevisto. O seu encontro de hoje com <strong>{profileName}</strong> foi cancelado.
-            <br />
-            Não se preocupe, o valor foi totalmente reembolsado e já está disponível para você agendar um novo encontro.
+            Tivemos um imprevisto. O seu encontro com <strong>{profileName}</strong> foi cancelado.
+            <br /><br />
+            Não se preocupe, o valor de <strong>R$ {refundAmount.toFixed(2).replace('.',',')}</strong> foi totalmente reembolsado como saldo na sua conta. Você já pode usá-lo para agendar um novo encontro com qualquer outra modelo.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-center">

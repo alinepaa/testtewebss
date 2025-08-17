@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { mockProfiles } from '@/lib/data';
+import { mockProfiles, pricingOptions } from '@/lib/data';
 import type { Profile } from '@/lib/data';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { OnboardingTour } from '@/components/onboarding-tour';
 import { useAuth } from '@/components/auth-provider';
 import { db } from '@/lib/firebase';
-import { ref, onValue, remove } from 'firebase/database';
+import { ref, onValue, remove, runTransaction, get } from 'firebase/database';
 import { format, isValid } from 'date-fns';
 import { CancellationAlert } from '@/components/cancellation-alert';
 import { ActivityNotification } from '@/components/activity-notification';
@@ -26,6 +26,7 @@ interface Appointment {
     profileId: string;
     profileName: string;
     date: string;
+    price: number;
 }
 
 // Fisher-Yates shuffle algorithm
@@ -157,7 +158,7 @@ export default function DiscoverPage() {
                     const appointment = { ...data[key], id: key };
 
                     if (appointment.date) {
-                        const appointmentDate = new Date(appointment.date);
+                         const appointmentDate = new Date(appointment.date.split('T')[0]); // Consider only the date part
                         
                         if (isValid(appointmentDate)) {
                             // The date in Firebase is yyyy-MM-dd. We add a day for timezone consistency.
@@ -220,13 +221,24 @@ export default function DiscoverPage() {
     router.push('/app/profile');
   };
 
-  const handleCancellationAlertClose = () => {
+  const handleCancellationAlertClose = async () => {
     if (user && cancelledAppointment) {
-        const appointmentRef = ref(db, `appointments/${user.uid}/${cancelledAppointment.profileId}`);
-        remove(appointmentRef);
-        const otherUserAppointmentRef = ref(db, `appointments/${cancelledAppointment.profileId}/${user.uid}`);
-        remove(otherUserAppointmentRef);
-        setCancelledAppointment(null);
+      const userRef = ref(db, `users/${user.uid}`);
+      // Use a transaction to safely update the balance
+      await runTransaction(userRef, (currentUser) => {
+        if (currentUser) {
+          currentUser.balance = (currentUser.balance || 0) + cancelledAppointment.price;
+        }
+        return currentUser;
+      });
+
+      // Remove appointment from both users' trees
+      const appointmentRef = ref(db, `appointments/${user.uid}/${cancelledAppointment.profileId}`);
+      remove(appointmentRef);
+      const otherUserAppointmentRef = ref(db, `appointments/${cancelledAppointment.profileId}/${user.uid}`);
+      remove(otherUserAppointmentRef);
+      
+      setCancelledAppointment(null);
     }
   };
 
@@ -237,6 +249,7 @@ export default function DiscoverPage() {
       {cancelledAppointment && (
         <CancellationAlert
           profileName={cancelledAppointment.profileName}
+          refundAmount={cancelledAppointment.price}
           onClose={handleCancellationAlertClose}
         />
       )}

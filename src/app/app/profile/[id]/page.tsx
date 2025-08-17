@@ -1,14 +1,13 @@
 
-
 'use client';
 
-import { useState, use } from 'react';
+import { useState, use, useEffect } from 'react';
 import { mockProfiles } from '@/lib/data';
 import type { Profile } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon, BedDouble, HeartPulse, Sparkles, Wand2 } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon, BedDouble, HeartPulse, Sparkles, Wand2, Eye } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -25,6 +24,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { pricingOptions } from '@/lib/data';
+import { Progress } from '@/components/ui/progress';
 
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -62,6 +62,60 @@ const getNextAvailableDays = (startDate: Date): Date[] => {
   return days;
 };
 
+const STEPS = ['details', 'calendar', 'timing', 'location', 'intention', 'fantasy', 'pricing'];
+
+const getStepIndex = (step: string, hasFantasyStep: boolean) => {
+    if (!hasFantasyStep && step === 'pricing') {
+        return STEPS.indexOf('fantasy'); // Return index of fantasy if it's skipped
+    }
+    return STEPS.indexOf(step);
+};
+
+const getTotalSteps = (hasFantasyStep: boolean) => {
+    return hasFantasyStep ? STEPS.length - 1 : STEPS.length - 2;
+};
+
+const getStepLabel = (step: string) => {
+    const labels: { [key: string]: string } = {
+        calendar: "Data",
+        timing: "Horário",
+        location: "Local",
+        intention: "Intenção",
+        fantasy: "Fantasias",
+        pricing: "Duração"
+    };
+    return labels[step];
+}
+
+const ProgressBar = ({ currentStep, hasFantasyStep }: { currentStep: string, hasFantasyStep: boolean }) => {
+    const totalSteps = getTotalSteps(hasFantasyStep);
+    const currentIndex = getStepIndex(currentStep, hasFantasyStep);
+    const progressPercentage = (currentIndex / totalSteps) * 100;
+    
+    const relevantSteps = STEPS.filter(step => {
+        if (step === 'details') return false;
+        if (!hasFantasyStep && step === 'fantasy') return false;
+        return true;
+    });
+
+    return (
+        <div className="w-full max-w-md mx-auto mb-6">
+            <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                {relevantSteps.map((step, index) => (
+                    <span key={step} className={cn(
+                        "transition-colors",
+                        index + 1 < currentIndex ? 'text-primary font-semibold' : '',
+                        index + 1 === currentIndex ? 'text-accent font-bold' : ''
+                    )}>
+                        {getStepLabel(step)}
+                    </span>
+                ))}
+            </div>
+            <Progress value={progressPercentage} className="h-2" />
+        </div>
+    );
+};
+
 
 export default function ProfileDetailPage({ params }: { params: { id: string } }) {
   const profileId = use(params).id ? parseInt(use(params).id, 10) : 0;
@@ -78,6 +132,12 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const { toast } = useToast();
   const { user } = useAuth();
   const router = useRouter();
+  const [viewCount, setViewCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    // This runs only on the client, preventing hydration mismatch
+    setViewCount(Math.floor(Math.random() * 50) + 10); // Random number between 10 and 59
+  }, []);
   
   const firstAvailableDate = addDays(new Date(), 5);
   const availableDays = getNextAvailableDays(firstAvailableDate);
@@ -175,11 +235,14 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   }
   
   const renderContent = () => {
+    const hasFantasyStep = selectedIntention === 'sexo';
+
     switch (currentStep) {
         case 'calendar':
             return (
                  <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                      <CardContent className="p-6">
+                        <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">Escolha uma data</h2>
                         <p className="text-muted-foreground text-center mb-6">
                             Para garantir a melhor experiência, {selectedProfile.name} está disponível para encontros a partir de <strong>{format(firstAvailableDate, "dd 'de' MMMM", { locale: ptBR })}</strong>.
@@ -210,6 +273,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             return (
                  <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                      <CardContent className="p-6">
+                        <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">Escolha um horário</h2>
                         <p className="text-muted-foreground text-center mb-6">
                             Para o dia {selectedDate && format(selectedDate, "dd/MM/yyyy", { locale: ptBR })}, qual horário prefere?
@@ -239,6 +303,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             return (
                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                     <CardContent className="p-6">
+                        <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">Onde será o encontro?</h2>
                         <p className="text-muted-foreground text-center mb-6">Escolha o local que mais lhe agrada para a ocasião.</p>
                         <RadioGroup value={selectedLocation} onValueChange={setSelectedLocation}>
@@ -270,6 +335,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             return (
                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                     <CardContent className="p-6">
+                        <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">Qual a sua intenção?</h2>
                         <p className="text-muted-foreground text-center mb-6">Nos conte o que você busca para que a experiência seja perfeita.</p>
                         <RadioGroup value={selectedIntention} onValueChange={setSelectedIntention}>
@@ -301,6 +367,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             return (
                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                     <CardContent className="p-6">
+                        <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">O que você tem em mente?</h2>
                         <p className="text-muted-foreground text-center mb-6">Selecione tudo o que te agrada. Esta noite, suas vontades são ordens.</p>
                         <div className="space-y-4">
@@ -331,6 +398,10 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             return (
                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
                     <CardContent className="p-6">
+                        <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
+                        <div className="text-center mb-4 p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                           <p className="font-bold text-green-400">Parabéns! Você ganhou 50% de desconto no seu primeiro agendamento.</p> 
+                        </div>
                         <h2 className="text-2xl font-bold text-center mb-2">Qual será a duração?</h2>
                         <p className="text-muted-foreground text-center mb-6">Estamos quase lá! Escolha quanto tempo deseja reservar para esta experiência incrível.</p>
                         <RadioGroup value={selectedPricingId} onValueChange={setSelectedPricingId}>
@@ -342,7 +413,8 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                             <span className="font-bold">{option.hours} {option.hours > 1 ? 'horas' : 'hora'}</span>
                                         </div>
                                         <div className="flex items-center gap-4">
-                                            <span className="font-semibold text-lg">R$ {option.price.toFixed(2).replace('.', ',')}</span>
+                                             <span className="font-semibold text-lg text-green-400">R$ {option.price.toFixed(2).replace('.', ',')}</span>
+                                             <span className="text-sm text-muted-foreground line-through">R$ {(option.price * 2).toFixed(2).replace('.', ',')}</span>
                                             <RadioGroupItem value={option.id} id={option.id} />
                                         </div>
                                     </Label>
@@ -400,6 +472,12 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                     <MapPin className="h-4 w-4" />
                                     A {selectedProfile.distance} km de distância
                                 </div>
+                                {viewCount !== null && (
+                                  <div className="flex items-center gap-2 mt-2 text-amber-400 font-semibold animate-pulse">
+                                      <Eye className="h-4 w-4" />
+                                      {viewCount} pessoas viram este perfil hoje
+                                  </div>
+                                )}
                             </div>
                             {selectedProfile.isOnline && (
                                 <div className="flex-shrink-0 flex items-center gap-2 bg-background/80 backdrop-blur-sm text-foreground py-1 px-3 rounded-full text-sm font-semibold border border-green-500/50">

@@ -2,7 +2,7 @@
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { pricingOptions } from './data';
-import { locationOptions } from '@/app/app/profile/[id]/page';
+import { locationOptions, intentionOptions } from '@/app/app/profile/[id]/page';
 
 export interface ConversationStep {
     text: string;
@@ -16,6 +16,7 @@ interface AppointmentDetails {
     date: string; // ISO string e.g. "2024-09-21T19:00"
     pricingId: string;
     location: string;
+    intention: string;
 }
 
 // This function generates the conversation script dynamically based on the appointment details.
@@ -40,7 +41,12 @@ export const getConversationScript = (appointment: AppointmentDetails): Record<s
         return location ? location.label.toLowerCase() : 'local a definir';
     };
 
-    const confirmationMessage = `Oii, tudo bem? Vi que você agendou nosso encontro, que demais! 😍\n\nJá anotei tudo aqui na minha agenda:\n🗓️ **${formatDate()}**\n📍 **${getLocation()}**\n⏳ **${getDuration()}**\n\nEstou super ansiosa! Confirma que está tudo certinho pra você?`;
+    const getIntention = () => {
+        const intention = intentionOptions.find(i => i.id === appointment.intention);
+        return intention ? intention.label.toLowerCase() : 'uma ótima experiência';
+    }
+
+    const confirmationMessage = `Oii, tudo bem? Vi que você agendou nosso encontro, que demais! 😍\n\nAnalisei suas escolhas e já anotei tudo na minha agenda:\n🗓️ **Data e Hora:** ${formatDate()}\n📍 **Local:** ${getLocation()}\n⏳ **Duração:** ${getDuration()}\n✨ **Intenção:** ${getIntention()}\n\nEstou super ansiosa! Confirma que está tudo certinho pra você?`;
     
     return {
         start_confirmation: {
@@ -61,3 +67,5 @@ export const getConversationScript = (appointment: AppointmentDetails): Record<s
         }
     };
 };
+
+    

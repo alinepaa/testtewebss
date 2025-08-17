@@ -22,8 +22,9 @@ function PaymentSuccessContent() {
             const date = searchParams.get('date');
             const pricingId = searchParams.get('pricingId');
             const locationId = searchParams.get('location');
+            const intentionId = searchParams.get('intention');
 
-            if (!profileId || !userId || !date || !pricingId || !locationId) {
+            if (!profileId || !userId || !date || !pricingId || !locationId || !intentionId) {
                 toast({
                     title: "Erro de Confirmação",
                     description: "Dados do agendamento incompletos. Por favor, tente novamente.",
@@ -62,6 +63,7 @@ function PaymentSuccessContent() {
                     date: date,
                     pricingId: pricingId,
                     location: locationId,
+                    intention: intentionId,
                     lastMessage: confirmationText,
                     conversationStep: 'start_confirmation'
                 });
@@ -80,6 +82,7 @@ function PaymentSuccessContent() {
                     date: date,
                     pricingId: pricingId,
                     location: locationId,
+                    intention: intentionId,
                     lastMessage: confirmationText,
                     conversationStep: 'start_confirmation'
                 });
@@ -129,3 +132,5 @@ export default function PaymentSuccessPage() {
         </Suspense>
     );
 }
+
+    

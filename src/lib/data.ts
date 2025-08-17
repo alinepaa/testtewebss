@@ -1,4 +1,5 @@
 
+
 export interface Profile {
   id: number;
   name: string;
@@ -16,6 +17,13 @@ export interface Profile {
   dislikes: string[];
   faq: { question: string; answer: string }[];
 }
+
+export const pricingOptions = [
+    { id: '1', hours: 1, price: 350 },
+    { id: '2', hours: 2, price: 600 },
+    { id: '3', hours: 4, price: 1000 },
+    { id: '4', hours: 8, price: 1800 }
+];
 
 export const mockProfiles: Profile[] = [
   {
@@ -191,7 +199,7 @@ export const mockProfiles: Profile[] = [
     id: 9,
     name: 'Beatriz',
     age: 30,
-    bio: 'Gosto de estar no controle. Um homem de joelhos, seguindo cada ordem minha, é a visão que me agrada. Se você for um bom garoto, talvez eu te recompense.',
+    bio: 'Gosto de estar no controle. Un homem de joelhos, seguindo cada ordem minha, é a visão que me agrada. Se você for um bom garoto, talvez eu te recompense.',
     interests: ['Dominar', 'Velas', 'Vinho', 'Inteligência'],
     photos: ['https://i.imgpost.net/2025/08/14/CSGne.png'],
     distance: 7,
@@ -623,3 +631,5 @@ export const mockProfiles: Profile[] = [
     faq: [{ question: "E se eu ganhar?", answer: "Haha, boa sorte tentando! Se acontecer, você ganha o direito de escolher minha punição. Mas esteja avisado: eu não pego leve." }]
   }
 ];
+
+    

@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, use } from 'react';
-import { mockProfiles } from '@/lib/data';
+import { mockProfiles, pricingOptions } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -14,7 +14,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/components/auth-provider';
 import { db } from '@/lib/firebase';
-import { ref, push, set, get, update, serverTimestamp } from "firebase/database";
+import { push, set, get, update, serverTimestamp } from "firebase/database";
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
@@ -23,17 +23,12 @@ import { conversationScript } from '@/lib/conversation-script';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
 
-const pricingOptions = [
-    { hours: 1, price: 50, id: '1' },
-    { hours: 2, price: 100, id: '2' },
-    { hours: 5, price: 150, id: '3' },
-];
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 const availableTimes = ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00', '23:00'];
 
-const locationOptions = [
+export const locationOptions = [
     { id: 'bar', label: 'Barzinho ou Restaurante', icon: Map },
     { id: 'festa', label: 'Festa ou Balada', icon: PartyPopper },
     { id: 'minha-casa', label: 'Na minha casa', icon: Home },
@@ -98,7 +93,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   }
 
   const handlePricingConfirm = async () => {
-    if (selectedPricingId && user && selectedProfile && selectedDate && selectedTime) {
+    if (selectedPricingId && user && selectedProfile && selectedDate && selectedTime && selectedLocation) {
       setIsSending(true);
   
       const successUrl = '/app/payment/success';
@@ -109,6 +104,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
         userId: user.uid,
         date: finalDate,
         pricingId: selectedPricingId,
+        location: selectedLocation,
       });
   
       // Redirect directly to the success page with parameters

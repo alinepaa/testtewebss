@@ -1,41 +1,63 @@
 
+import { format, parseISO } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { pricingOptions } from './data';
+import { locationOptions } from '@/app/app/profile/[id]/page';
+
 export interface ConversationStep {
     text: string;
     options?: {
         text: string;
-        nextStep: keyof typeof conversationScript;
+        nextStep: string;
     }[];
 }
 
-export const conversationScript: Record<string, ConversationStep> = {
-    start: {
-        text: "Oii, tudo bem? Vi que você agendou nosso encontro, que demais! 😍\nEstou bem ansiosa. Já deixei o dia e horário que você escolheu reservadinhos na minha agenda.",
-        options: [
-            { text: "Perfeito! Mal posso esperar.", nextStep: 'confirm_details' },
-            { text: "Na verdade, preciso reagendar.", nextStep: 'reschedule' }
-        ]
-    },
-    confirm_details: {
-        text: "Eu também! ✨\nE sobre o local, o que você tem em mente? Eu sou bem tranquila, topo o que for melhor pra você.",
-        options: [
-            { text: "Um barzinho legal", nextStep: 'location_choice' },
-            { text: "Na sua casa", nextStep: 'location_choice' },
-            { text: "Na minha casa", nextStep: 'location_choice' },
-            { text: "Um motel 🤫", nextStep: 'location_choice' },
-        ]
-    },
-    location_choice: {
-        text: "Ótima escolha! 😉\nTudo certo então. No dia do nosso encontro te mando uma mensagem por aqui com os últimos detalhes. Mal posso esperar!",
-        options: []
-    },
-    reschedule: {
-        text: "Ah, que pena. Sem problemas, acontece. Se precisar alterar, peço que entre em contato com o suporte para eles te ajudarem com o reagendamento, ok?",
-        options: [
-            { text: "Ok, obrigado por avisar!", nextStep: 'reschedule_later' },
-        ]
-    },
-    reschedule_later: {
-        text: "Imagina! Fico no aguardo. 😊",
-        options: []
-    }
+interface AppointmentDetails {
+    date: string; // ISO string e.g. "2024-09-21T19:00"
+    pricingId: string;
+    location: string;
+}
+
+// This function generates the conversation script dynamically based on the appointment details.
+export const getConversationScript = (appointment: AppointmentDetails): Record<string, ConversationStep> => {
+    // Helper function to format details
+    const formatDate = () => {
+        try {
+            const dateObj = parseISO(appointment.date);
+            return format(dateObj, "EEEE, dd 'de' MMMM 'às' HH:mm'h'", { locale: ptBR });
+        } catch {
+            return "data inválida";
+        }
+    };
+
+    const getDuration = () => {
+        const pricing = pricingOptions.find(p => p.id === appointment.pricingId);
+        return pricing ? `${pricing.hours} ${pricing.hours > 1 ? 'horas' : 'hora'}` : 'duração indefinida';
+    };
+
+    const getLocation = () => {
+        const location = locationOptions.find(l => l.id === appointment.location);
+        return location ? location.label.toLowerCase() : 'local a definir';
+    };
+
+    const confirmationMessage = `Oii, tudo bem? Vi que você agendou nosso encontro, que demais! 😍\n\nJá anotei tudo aqui na minha agenda:\n🗓️ **${formatDate()}**\n📍 **${getLocation()}**\n⏳ **${getDuration()}**\n\nEstou super ansiosa! Confirma que está tudo certinho pra você?`;
+    
+    return {
+        start_confirmation: {
+            text: confirmationMessage,
+            options: [
+                { text: "Perfeito! Confirmadíssimo! 🔥", nextStep: 'confirmation_response' },
+                { text: "Isso mesmo! Mal posso esperar.", nextStep: 'confirmation_response' }
+            ]
+        },
+        confirmation_response: {
+            text: "Maravilha! Fico muito feliz. 😊\n\nPode ficar tranquilo, nosso encontro está 100% garantido. No dia, te mando uma mensagem por aqui para acertarmos os últimos detalhes. Até lá! Beijos.",
+            options: [] // End of automated conversation
+        },
+        // Fallback steps from the old script, just in case.
+        start: {
+            text: "Oii, tudo bem? Vi que agendou nosso encontro. Para qual dia e horário?",
+            options: [{ text: "Confirmar detalhes.", nextStep: 'confirmation_response' }]
+        }
+    };
 };

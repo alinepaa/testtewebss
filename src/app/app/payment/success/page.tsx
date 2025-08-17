@@ -6,8 +6,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 import { db } from '@/lib/firebase';
 import { ref, set, get } from "firebase/database";
-import { mockProfiles } from '@/lib/data';
+import { mockProfiles, pricingOptions } from '@/lib/data';
 import { CheckCircle } from 'lucide-react';
+import { locationOptions } from '../../profile/[id]/page';
 
 function PaymentSuccessContent() {
     const router = useRouter();
@@ -20,8 +21,9 @@ function PaymentSuccessContent() {
             const userId = searchParams.get('userId');
             const date = searchParams.get('date');
             const pricingId = searchParams.get('pricingId');
+            const locationId = searchParams.get('location');
 
-            if (!profileId || !userId || !date || !pricingId) {
+            if (!profileId || !userId || !date || !pricingId || !locationId) {
                 toast({
                     title: "Erro de Confirmação",
                     description: "Dados do agendamento incompletos. Por favor, tente novamente.",
@@ -32,16 +34,22 @@ function PaymentSuccessContent() {
             }
 
             const selectedProfile = mockProfiles.find(p => p.id.toString() === profileId);
+            const selectedLocation = locationOptions.find(l => l.id === locationId);
+            const selectedPricing = pricingOptions.find(p => p.id === pricingId);
 
-            if (!selectedProfile) {
+
+            if (!selectedProfile || !selectedLocation || !selectedPricing) {
                 toast({
                     title: "Erro de Confirmação",
-                    description: "Perfil não encontrado.",
+                    description: "Detalhes do agendamento inválidos.",
                     variant: "destructive",
                 });
                 router.push('/app');
                 return;
             }
+
+             // Format the confirmation message for the chat
+            const confirmationText = `Vi que você agendou nosso encontro! 😍 Já anotei aqui: dia ${date.split('T')[0]} às ${date.split('T')[1]}, para passarmos ${selectedPricing.hours}h juntos em um(a) ${selectedLocation.label.toLowerCase()}. Mal posso esperar!`;
 
             try {
                 // 1. Create appointment for the current user
@@ -53,8 +61,9 @@ function PaymentSuccessContent() {
                     profilePhoto: selectedProfile.photos[0],
                     date: date,
                     pricingId: pricingId,
-                    lastMessage: 'Encontro agendado!',
-                    conversationStep: 'start'
+                    location: locationId,
+                    lastMessage: confirmationText,
+                    conversationStep: 'start_confirmation'
                 });
 
                 // 2. Create appointment for the other user (the profile)
@@ -70,8 +79,9 @@ function PaymentSuccessContent() {
                     profilePhoto: userProfile.photoURL || `https://placehold.co/100x100.png`,
                     date: date,
                     pricingId: pricingId,
-                    lastMessage: 'Encontro agendado!',
-                    conversationStep: 'start'
+                    location: locationId,
+                    lastMessage: confirmationText,
+                    conversationStep: 'start_confirmation'
                 });
 
                 toast({
@@ -119,5 +129,3 @@ export default function PaymentSuccessPage() {
         </Suspense>
     );
 }
-
-    

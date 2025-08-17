@@ -11,9 +11,14 @@ import { db } from "@/lib/firebase";
 import { ref, onValue, off, push, set, serverTimestamp, update, get } from "firebase/database";
 import { useEffect, useState, useRef } from "react";
 import Link from 'next/link';
-import { conversationScript, type ConversationStep } from '@/lib/conversation-script';
+import { getConversationScript } from '@/lib/conversation-script';
+import type { ConversationStep } from '@/lib/conversation-script';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
+import { format, parseISO } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { locationOptions } from "../profile/[id]/page";
+import { pricingOptions } from "@/lib/data";
 
 interface Appointment {
     id: string;
@@ -22,6 +27,9 @@ interface Appointment {
     profilePhoto: string;
     lastMessage: string;
     conversationStep?: string;
+    date: string;
+    location: string;
+    pricingId: string;
 }
 
 interface Message {
@@ -66,7 +74,7 @@ export default function MessagesPage() {
             });
             return () => unsubscribe();
         }
-    }, [user]); // Removed selectedChat.id from dependencies to avoid re-fetching on every message
+    }, [user]);
     
     // Start conversation if needed
     useEffect(() => {
@@ -76,7 +84,7 @@ export default function MessagesPage() {
                 conversationInitializedRef.current.add(chatId);
                 // Use a short timeout to prevent race conditions with message fetching
                 setTimeout(() => {
-                    handleUserChoice('start', 'start');
+                    handleUserChoice('start_confirmation', 'start_confirmation');
                 }, 100);
             }
         }
@@ -126,15 +134,15 @@ export default function MessagesPage() {
         }
     }
 
-    const handleUserChoice = async (choiceText: string, nextStep: string) => {
-        if (!user || !selectedChat || (isReplying && choiceText !== 'start')) return;
+    const handleUserChoice = async (choiceText: string, nextStepKey: string) => {
+        if (!user || !selectedChat || (isReplying && nextStepKey !== 'start_confirmation')) return;
         setIsReplying(true);
-
+    
         const chatId = [user.uid, selectedChat.profileId].sort().join('_');
         const messagesRef = ref(db, `messages/${chatId}`);
-
+    
         // 1. Add user's message (if not the initial trigger)
-        if (choiceText !== 'start') {
+        if (nextStepKey !== 'start_confirmation') {
             const userMessageData = {
                 text: choiceText,
                 senderId: user.uid,
@@ -142,11 +150,13 @@ export default function MessagesPage() {
             };
             const userMessageRef = push(messagesRef);
             await set(userMessageRef, userMessageData);
-             await updateLastMessageAndStep(user.uid, selectedChat.profileId, choiceText, nextStep);
+            await updateLastMessageAndStep(user.uid, selectedChat.profileId, choiceText, nextStepKey);
         }
-
-        // 2. Process bot's response
-        const stepDefinition = conversationScript[nextStep];
+    
+        // 2. Get the dynamic conversation script
+        const conversationScript = getConversationScript(selectedChat);
+        const stepDefinition = conversationScript[nextStepKey as keyof typeof conversationScript];
+    
         if (stepDefinition) {
             // Delay for realistic response time
             setTimeout(async () => {
@@ -158,18 +168,22 @@ export default function MessagesPage() {
                 };
                 const botMessageRef = push(messagesRef);
                 await set(botMessageRef, botMessageData);
-
-                await updateLastMessageAndStep(user.uid, selectedChat.profileId, stepDefinition.text, nextStep);
+    
+                // Update the last message and conversation step in the appointment object
+                await updateLastMessageAndStep(user.uid, selectedChat.profileId, stepDefinition.text, nextStepKey);
+    
                 setIsReplying(false);
-            }, choiceText === 'start' ? 500 : 1500); // Add small delay for initial to avoid flicker
+            }, nextStepKey === 'start_confirmation' ? 500 : 1500); // Shorter delay for the initial message
         } else {
-             setIsReplying(false);
+            setIsReplying(false);
         }
     };
 
     const handleSelectChat = (chat: Appointment) => {
         setMessages([]); // Clear previous messages
-        conversationInitializedRef.current.delete([user!.uid, chat.profileId].sort().join('_'));
+        if (user) {
+          conversationInitializedRef.current.delete([user.uid, chat.profileId].sort().join('_'));
+        }
         setSelectedChat(chat);
     };
 
@@ -316,5 +330,3 @@ export default function MessagesPage() {
         </main>
     )
 }
-
-    

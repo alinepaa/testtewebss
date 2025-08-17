@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, use } from 'react';
@@ -41,7 +40,6 @@ export const locationOptions = [
 export const intentionOptions = [
     { id: 'jantar', label: 'Um jantar e uma boa conversa', icon: GlassWater },
     { id: 'festa', label: 'Uma noite mais agitada', icon: PartyPopper },
-    { id: 'intimo', label: 'Algo mais íntimo e privado', icon: Moon },
     { id: 'sexo', label: 'Momento íntimo (sexo)', icon: BedDouble },
     { id: 'evento', label: 'Apenas uma companhia para um evento', icon: Handshake },
 ];
@@ -547,3 +545,5 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
+
+    

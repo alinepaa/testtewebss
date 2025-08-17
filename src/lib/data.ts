@@ -19,9 +19,9 @@ export interface Profile {
 }
 
 export const pricingOptions = [
-    { id: '1', hours: 1, price: 50 },
-    { id: '2', hours: 2, price: 100 },
-    { id: '3', hours: 5, price: 150 }
+    { id: '1', hours: 1, price: 49.90 },
+    { id: '2', hours: 2, price: 99.90 },
+    { id: '3', hours: 5, price: 149.90 }
 ];
 
 export const mockProfiles: Profile[] = [
@@ -457,7 +457,7 @@ export const mockProfiles: Profile[] = [
     specialties: ['Companhia para Festivais', 'Rainha do Camarote', 'Esquenta VIP', 'After Party', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
     likes: ['Gente animada', 'DJs internacionais', 'Ver o sol nascer', 'Não ter hora pra acabar'],
     dislikes: ['Ficar parado', 'Música ruim', 'Gente que bebe demais e não se garante', 'Ir embora cedo'],
-    faq: [{ question: "Você só vai para festas de música eletrônica?", answer: "É o meu forte, mas sou bem eclética! Se a energia for boa, topo desde um show de rock ao vivo até uma festa de hip-hop. O importante é a diversão." }]
+    faq: [{ question: "Você só vai para festas de música eletrônica?", answer: "É o meu forte, mas sou bem eclética! Se a energia for boa, topo desde um barzinho com rock ao vivo até uma festa de hip-hop. O importante é a diversão." }]
   },
   {
     id: 24,

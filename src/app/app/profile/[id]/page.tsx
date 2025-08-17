@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, use } from 'react';
@@ -341,7 +342,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                             <span className="font-bold">{option.hours} {option.hours > 1 ? 'horas' : 'hora'}</span>
                                         </div>
                                         <div className="flex items-center gap-4">
-                                            <span className="font-semibold text-lg">R$ {option.price},00</span>
+                                            <span className="font-semibold text-lg">R$ {option.price.toFixed(2).replace('.', ',')}</span>
                                             <RadioGroupItem value={option.id} id={option.id} />
                                         </div>
                                     </Label>

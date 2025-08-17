@@ -3,11 +3,11 @@
 'use client';
 
 import { useState, use } from 'react';
-import { mockProfiles } from '@/lib/data';
+import { mockProfiles, pricingOptions } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon, BedDouble } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -20,10 +20,8 @@ import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { conversationScript } from '@/lib/conversation-script';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
-import { pricingOptions } from '@/lib/data';
 
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -41,8 +39,10 @@ export const intentionOptions = [
     { id: 'jantar', label: 'Um jantar e uma boa conversa', icon: GlassWater, description: 'Para uma noite relaxante e cheia de cumplicidade.' },
     { id: 'festa', label: 'Uma noite mais agitada', icon: PartyPopper, description: 'Para curtir uma festa, bar ou balada com a companhia perfeita.' },
     { id: 'intimo', label: 'Algo mais íntimo e privado', icon: Moon, description: 'Para uma experiência mais reservada e pessoal.' },
+    { id: 'sexo', label: 'Momento íntimo (sexo)', icon: BedDouble, description: 'Para uma experiência focada no prazer.' },
     { id: 'evento', label: 'Apenas uma companhia para um evento', icon: Handshake, description: 'Para ter uma presença marcante ao seu lado em uma ocasião especial.' },
 ];
+
 
 // Helper to get next 8 days for scheduling
 const getNextAvailableDays = (startDate: Date): Date[] => {
@@ -109,7 +109,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   }
 
   const handlePricingConfirm = async () => {
-    if (selectedPricingId && user && selectedProfile && selectedDate && selectedTime && selectedLocation) {
+    if (selectedPricingId && user && selectedProfile && selectedDate && selectedTime && selectedLocation && selectedIntention) {
       setIsSending(true);
   
       const successUrl = '/app/payment/success';
@@ -121,7 +121,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
         date: finalDate,
         pricingId: selectedPricingId,
         location: selectedLocation,
-        intention: selectedIntention || '',
+        intention: selectedIntention,
       });
   
       // Redirect directly to the success page with parameters
@@ -252,7 +252,6 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                             <Icon className="h-6 w-6 text-accent" />
                                             <div className="flex-1">
                                                 <p className="font-bold">{option.label}</p>
-                                                <p className="text-xs text-muted-foreground">{option.description}</p>
                                             </div>
                                             <RadioGroupItem value={option.id} id={option.id} />
                                         </Label>
@@ -488,5 +487,6 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
+
 
     

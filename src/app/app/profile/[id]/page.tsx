@@ -3,7 +3,8 @@
 'use client';
 
 import { useState, use } from 'react';
-import { mockProfiles, pricingOptions } from '@/lib/data';
+import { mockProfiles } from '@/lib/data';
+import type { Profile } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
+import { pricingOptions } from '@/lib/data';
 
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -45,10 +47,10 @@ export const intentionOptions = [
 ];
 
 export const fantasyOptions = [
-    { id: 'oral', label: 'Oral completo, do jeito que você gosta.', icon: HeartPulse },
-    { id: 'anal', label: 'Uma experiência anal sem tabus.', icon: Sparkles },
-    { id: 'completo', label: 'A noite toda, em todas as posições.', icon: BedDouble },
-    { id: 'fetiche', label: 'Realizar um fetiche específico seu.', icon: Wand2 },
+    { id: 'oral', label: 'Um oral delicioso, para você se perder em cada detalhe da minha intimidade.', icon: HeartPulse },
+    { id: 'anal', label: 'A entrega total para uma experiência anal sem tabus.', icon: Sparkles },
+    { id: 'completo', label: 'A noite toda, em todas as posições que sua imaginação permitir.', icon: BedDouble },
+    { id: 'fetiche', label: 'Sussurrar seu fetiche mais secreto no meu ouvido e vê-lo se tornar realidade.', icon: Wand2 },
 ];
 
 

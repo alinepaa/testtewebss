@@ -1,8 +1,9 @@
 
+
 'use client';
 
 import { useState, use } from 'react';
-import { mockProfiles, pricingOptions } from '@/lib/data';
+import { mockProfiles } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { conversationScript } from '@/lib/conversation-script';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
+import { pricingOptions } from '@/lib/data';
 
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];

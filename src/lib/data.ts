@@ -19,10 +19,9 @@ export interface Profile {
 }
 
 export const pricingOptions = [
-    { id: '1', hours: 1, price: 350 },
-    { id: '2', hours: 2, price: 600 },
-    { id: '3', hours: 4, price: 1000 },
-    { id: '4', hours: 8, price: 1800 }
+    { id: '1', hours: 1, price: 50 },
+    { id: '2', hours: 2, price: 100 },
+    { id: '3', hours: 5, price: 150 }
 ];
 
 export const mockProfiles: Profile[] = [

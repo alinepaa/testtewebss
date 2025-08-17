@@ -23,6 +23,8 @@ function PaymentSuccessContent() {
             const pricingId = searchParams.get('pricingId');
             const locationId = searchParams.get('location');
             const intentionId = searchParams.get('intention');
+            const fantasies = searchParams.get('fantasies');
+
 
             if (!profileId || !userId || !date || !pricingId || !locationId || !intentionId) {
                 toast({
@@ -54,8 +56,7 @@ function PaymentSuccessContent() {
 
             try {
                 // 1. Create appointment for the current user
-                const appointmentRef = ref(db, `appointments/${userId}/${selectedProfile.id}`);
-                await set(appointmentRef, {
+                const appointmentData = {
                     id: selectedProfile.id.toString(),
                     profileId: selectedProfile.id.toString(),
                     profileName: selectedProfile.name,
@@ -64,17 +65,19 @@ function PaymentSuccessContent() {
                     pricingId: pricingId,
                     location: locationId,
                     intention: intentionId,
+                    fantasies: fantasies || '',
                     lastMessage: confirmationText,
                     conversationStep: 'start_confirmation'
-                });
+                };
+                const appointmentRef = ref(db, `appointments/${userId}/${selectedProfile.id}`);
+                await set(appointmentRef, appointmentData);
 
                 // 2. Create appointment for the other user (the profile)
                 const userProfileRef = ref(db, `users/${userId}`);
                 const userProfileSnapshot = await get(userProfileRef);
                 const userProfile = userProfileSnapshot.val() || { name: "Novo Match", photoURL: `https://placehold.co/100x100.png`};
                 
-                const otherUserAppointmentRef = ref(db, `appointments/${selectedProfile.id}/${userId}`);
-                await set(otherUserAppointmentRef, {
+                const otherUserAppointmentData = {
                     id: userId,
                     profileId: userId,
                     profileName: userProfile.name || "Novo Match",
@@ -83,9 +86,12 @@ function PaymentSuccessContent() {
                     pricingId: pricingId,
                     location: locationId,
                     intention: intentionId,
+                    fantasies: fantasies || '',
                     lastMessage: confirmationText,
                     conversationStep: 'start_confirmation'
-                });
+                };
+                const otherUserAppointmentRef = ref(db, `appointments/${selectedProfile.id}/${userId}`);
+                await set(otherUserAppointmentRef, otherUserAppointmentData);
 
                 toast({
                     title: "Pagamento Confirmado!",
@@ -132,5 +138,3 @@ export default function PaymentSuccessPage() {
         </Suspense>
     );
 }
-
-    

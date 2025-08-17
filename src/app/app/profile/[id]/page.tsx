@@ -7,7 +7,7 @@ import { mockProfiles, pricingOptions } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon, BedDouble } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon, BedDouble, HeartPulse, Sparkles, Wand2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
 
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -36,11 +37,18 @@ export const locationOptions = [
 ];
 
 export const intentionOptions = [
-    { id: 'jantar', label: 'Um jantar e uma boa conversa', icon: GlassWater, description: 'Para uma noite relaxante e cheia de cumplicidade.' },
-    { id: 'festa', label: 'Uma noite mais agitada', icon: PartyPopper, description: 'Para curtir uma festa, bar ou balada com a companhia perfeita.' },
-    { id: 'intimo', label: 'Algo mais íntimo e privado', icon: Moon, description: 'Para uma experiência mais reservada e pessoal.' },
-    { id: 'sexo', label: 'Momento íntimo (sexo)', icon: BedDouble, description: 'Para uma experiência focada no prazer.' },
-    { id: 'evento', label: 'Apenas uma companhia para um evento', icon: Handshake, description: 'Para ter uma presença marcante ao seu lado em uma ocasião especial.' },
+    { id: 'jantar', label: 'Um jantar e uma boa conversa', icon: GlassWater },
+    { id: 'festa', label: 'Uma noite mais agitada', icon: PartyPopper },
+    { id: 'intimo', label: 'Algo mais íntimo e privado', icon: Moon },
+    { id: 'sexo', label: 'Momento íntimo (sexo)', icon: BedDouble },
+    { id: 'evento', label: 'Apenas uma companhia para um evento', icon: Handshake },
+];
+
+export const fantasyOptions = [
+    { id: 'oral', label: 'Oral completo, do jeito que você gosta.', icon: HeartPulse },
+    { id: 'anal', label: 'Uma experiência anal sem tabus.', icon: Sparkles },
+    { id: 'completo', label: 'A noite toda, em todas as posições.', icon: BedDouble },
+    { id: 'fetiche', label: 'Realizar um fetiche específico seu.', icon: Wand2 },
 ];
 
 
@@ -58,11 +66,12 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const profileId = use(params).id ? parseInt(use(params).id, 10) : 0;
   const selectedProfile = mockProfiles.find(p => p.id === profileId);
 
-  const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'timing' | 'location' | 'intention' | 'pricing'>('details');
+  const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'timing' | 'location' | 'intention' | 'fantasy' | 'pricing'>('details');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string | undefined>();
   const [selectedLocation, setSelectedLocation] = useState<string | undefined>();
   const [selectedIntention, setSelectedIntention] = useState<string | undefined>();
+  const [selectedFantasies, setSelectedFantasies] = useState<string[]>([]);
   const [selectedPricingId, setSelectedPricingId] = useState<string | undefined>();
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
@@ -104,9 +113,27 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
 
   const handleIntentionConfirm = () => {
     if(selectedIntention) {
-      setCurrentStep('pricing');
+        if(selectedIntention === 'sexo') {
+            setCurrentStep('fantasy');
+        } else {
+            setCurrentStep('pricing');
+        }
     }
   }
+  
+  const handleFantasyToggle = (fantasyId: string) => {
+    setSelectedFantasies(prev => 
+        prev.includes(fantasyId) 
+            ? prev.filter(id => id !== fantasyId)
+            : [...prev, fantasyId]
+    );
+  };
+
+  const handleFantasyConfirm = () => {
+    if(selectedFantasies.length > 0) {
+        setCurrentStep('pricing');
+    }
+  };
 
   const handlePricingConfirm = async () => {
     if (selectedPricingId && user && selectedProfile && selectedDate && selectedTime && selectedLocation && selectedIntention) {
@@ -122,6 +149,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
         pricingId: selectedPricingId,
         location: selectedLocation,
         intention: selectedIntention,
+        fantasies: selectedFantasies.join(',')
       });
   
       // Redirect directly to the success page with parameters
@@ -268,6 +296,36 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </CardContent>
                 </Card>
             );
+        case 'fantasy':
+            return (
+                <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
+                    <CardContent className="p-6">
+                        <h2 className="text-2xl font-bold text-center mb-2">O que você tem em mente?</h2>
+                        <p className="text-muted-foreground text-center mb-6">Selecione tudo o que te agrada. Esta noite, suas vontades são ordens.</p>
+                        <div className="space-y-4">
+                            {fantasyOptions.map((option) => {
+                                const Icon = option.icon;
+                                const isChecked = selectedFantasies.includes(option.id);
+                                return (
+                                    <Label key={option.id} htmlFor={option.id} className={cn("flex items-center gap-4 rounded-md border-2 bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground transition-all", isChecked ? "border-accent bg-accent/10" : "border-muted")}>
+                                        <Icon className="h-6 w-6 text-accent" />
+                                        <div className="flex-1">
+                                            <p className="font-bold">{option.label}</p>
+                                        </div>
+                                        <Checkbox id={option.id} checked={isChecked} onCheckedChange={() => handleFantasyToggle(option.id)} />
+                                    </Label>
+                                );
+                            })}
+                        </div>
+                        <div className="flex justify-between items-center gap-4 mt-6">
+                            <Button variant="ghost" onClick={() => setCurrentStep('intention')}>Voltar</Button>
+                            <Button onClick={handleFantasyConfirm} disabled={selectedFantasies.length === 0} variant="accent">
+                                Próximo Passo
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            );
         case 'pricing':
             return (
                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
@@ -291,7 +349,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             </div>
                         </RadioGroup>
                     <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 mt-6">
-                        <Button variant="ghost" onClick={() => setCurrentStep('intention')} className="w-full sm:w-auto">Voltar</Button>
+                        <Button variant="ghost" onClick={() => setCurrentStep(selectedIntention === 'sexo' ? 'fantasy' : 'intention')} className="w-full sm:w-auto">Voltar</Button>
                         <Button onClick={handlePricingConfirm} disabled={!selectedPricingId || isSending} variant="accent" className="w-full sm:w-auto">
                             {isSending ? 'Aguardando...' : 'Confirmar e Pagar'}
                         </Button>
@@ -487,6 +545,3 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
-
-
-    

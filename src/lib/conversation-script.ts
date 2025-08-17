@@ -3,7 +3,7 @@
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { pricingOptions } from './data';
-import { locationOptions, intentionOptions } from '@/app/app/profile/[id]/page';
+import { locationOptions, intentionOptions, fantasyOptions } from '@/app/app/profile/[id]/page';
 
 export interface ConversationStep {
     text: string;
@@ -18,6 +18,7 @@ interface AppointmentDetails {
     pricingId: string;
     location: string;
     intention: string;
+    fantasies?: string;
 }
 
 // This function generates the conversation script dynamically based on the appointment details.
@@ -47,7 +48,16 @@ export const getConversationScript = (appointment: AppointmentDetails): Record<s
         return intention ? intention.label.toLowerCase() : 'uma ótima experiência';
     }
 
-    const confirmationMessage = `Oii, tudo bem? Vi que você agendou nosso encontro, que demais! 😍\n\nAnalisei suas escolhas e já anotei tudo na minha agenda:\n🗓️ **Data e Hora:** ${formatDate()}\n📍 **Local:** ${getLocation()}\n⏳ **Duração:** ${getDuration()}\n✨ **Intenção:** ${getIntention()}\n\nEstou super ansiosa! Confirma que está tudo certinho pra você?`;
+    const getFantasies = () => {
+        if (!appointment.fantasies) return "";
+        const fantasyIds = appointment.fantasies.split(',');
+        const selectedFantasies = fantasyIds.map(id => fantasyOptions.find(f => f.id === id)?.label).filter(Boolean);
+        if (selectedFantasies.length === 0) return "";
+
+        return `\n🤫 **Suas escolhas:** _${selectedFantasies.join(', ')}_`;
+    }
+
+    const confirmationMessage = `Oii, tudo bem? Vi que você agendou nosso encontro, que demais! 😍\n\nAnalisei suas escolhas e já anotei tudo na minha agenda:\n🗓️ **Data e Hora:** ${formatDate()}\n📍 **Local:** ${getLocation()}\n⏳ **Duração:** ${getDuration()}\n✨ **Intenção:** ${getIntention()}${getFantasies()}\n\nEstou super ansiosa! Confirma que está tudo certinho pra você?`;
     
     return {
         start_confirmation: {
@@ -68,5 +78,3 @@ export const getConversationScript = (appointment: AppointmentDetails): Record<s
         }
     };
 };
-
-    

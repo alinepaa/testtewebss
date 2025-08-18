@@ -52,6 +52,12 @@ export const fantasyOptions = [
     { id: 'fetiche', label: 'Sussurrar seu fetiche mais secreto no meu ouvido e vê-lo se tornar realidade.', icon: Wand2 },
 ];
 
+const checkoutLinks: { [key: string]: string } = {
+    '1': 'https://checkout.finalizaaqui.shop/VCCL1O8SC661',
+    '2': 'https://checkout.finalizaaqui.shop/VCCL1O8SC662',
+    '3': 'https://checkout.finalizaaqui.shop/VCCL1O8SC663',
+};
+
 
 // Helper to get next 8 days for scheduling
 const getNextAvailableDays = (startDate: Date): Date[] => {
@@ -256,12 +262,20 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             
             try {
                 await set(pendingCheckoutRef, pendingData);
+                
+                const checkoutUrl = checkoutLinks[selectedPricingId];
+
+                if (!checkoutUrl) {
+                    toast({ title: "Erro", description: "Link de pagamento não encontrado.", variant: 'destructive' });
+                    setIsSending(false);
+                    return;
+                }
+
                 toast({
                     title: "Redirecionando para o pagamento...",
                     description: "Você será levado para um ambiente seguro para finalizar a compra.",
                 });
-                // TODO: Replace with your actual checkout URL
-                const checkoutUrl = 'https://seusite.com/checkout'; // <<-- CONFIGURE SUA URL DE CHECKOUT AQUI
+
                 window.location.href = checkoutUrl;
             } catch (error) {
                 console.error("Failed to save pending checkout:", error);

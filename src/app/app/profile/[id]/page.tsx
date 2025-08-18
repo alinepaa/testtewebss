@@ -15,7 +15,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/components/auth-provider';
 import { db } from '@/lib/firebase';
-import { get, ref, runTransaction } from "firebase/database";
+import { get, ref, runTransaction, set, serverTimestamp } from "firebase/database";
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
@@ -214,37 +214,61 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
 
         const selectedPricing = pricingOptions.find(p => p.id === selectedPricingId);
         if (!selectedPricing) {
-            toast({ title: "Erro", description: "Opção de preço inválida." });
+            toast({ title: "Erro", description: "Opção de preço inválida.", variant: 'destructive' });
             setIsSending(false);
             return;
         }
 
         if (useBalance && userBalance < selectedPricing.price) {
-             toast({ title: "Saldo Insuficiente", description: "Você não tem saldo suficiente para este agendamento." });
+             toast({ title: "Saldo Insuficiente", description: "Você não tem saldo suficiente para este agendamento.", variant: 'destructive' });
              setIsSending(false);
              return;
         }
 
-        const successUrl = '/app/payment/success';
         const finalDate = format(selectedDate, "yyyy-MM-dd") + `T${selectedTime}`;
 
-        const params = new URLSearchParams({
-            profileId: selectedProfile.id.toString(),
-            userId: user.uid,
-            date: finalDate,
-            pricingId: selectedPricingId,
-            location: selectedLocation,
-            intention: selectedIntention,
-            fantasies: selectedFantasies.join(','),
-            useBalance: useBalance.toString()
-        });
-
-        router.push(`${successUrl}?${params.toString()}`);
-
-        toast({
-            title: useBalance ? "Confirmando com saldo..." : "Processando agendamento...",
-            description: "Estamos confirmando seu encontro.",
-        });
+        // If using balance, process directly. Otherwise, save pending checkout and redirect.
+        if (useBalance) {
+             const params = new URLSearchParams({
+                profileId: selectedProfile.id.toString(),
+                userId: user.uid,
+                date: finalDate,
+                pricingId: selectedPricingId,
+                location: selectedLocation,
+                intention: selectedIntention,
+                fantasies: selectedFantasies.join(','),
+                useBalance: useBalance.toString()
+            });
+            router.push(`/app/payment/success?${params.toString()}`);
+        } else {
+            // Save pending checkout data to Firebase
+            const pendingCheckoutRef = ref(db, `pending_checkouts/${user.uid}`);
+            const pendingData = {
+                profileId: selectedProfile.id.toString(),
+                date: finalDate,
+                pricingId: selectedPricingId,
+                location: selectedLocation,
+                intention: selectedIntention,
+                fantasies: selectedFantasies.join(','),
+                useBalance: 'false',
+                createdAt: serverTimestamp()
+            };
+            
+            try {
+                await set(pendingCheckoutRef, pendingData);
+                toast({
+                    title: "Redirecionando para o pagamento...",
+                    description: "Você será levado para um ambiente seguro para finalizar a compra.",
+                });
+                // TODO: Replace with your actual checkout URL
+                const checkoutUrl = 'https://seusite.com/checkout'; // <<-- CONFIGURE SUA URL DE CHECKOUT AQUI
+                window.location.href = checkoutUrl;
+            } catch (error) {
+                console.error("Failed to save pending checkout:", error);
+                toast({ title: "Erro", description: "Não foi possível iniciar o pagamento. Tente novamente.", variant: 'destructive' });
+                setIsSending(false);
+            }
+        }
     }
 };
   

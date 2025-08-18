@@ -23,48 +23,48 @@ const steps = [
   {
     icon: Flame,
     title: 'Cansado de Conversa Fiada?',
-    description: 'Você passa horas em outros apps, trocando mensagens que não levam a lugar nenhum. Sabemos que seu tempo é valioso demais para isso.',
-    type: 'info', // Atenção (AIDA)
+    description: 'Você passa horas em outros apps, trocando mensagens que não levam a lugar nenhum. Seu tempo é valioso demais para isso.',
+    type: 'info',
   },
   {
     icon: ShieldCheck,
-    title: 'Aqui, a Conexão é Real e Verificada.',
-    description: 'Imagine um lugar onde cada perfil é 100% verificado. Zero fakes, zero perda de tempo. Apenas mulheres reais, interessantes e prontas para um encontro de alto nível.',
-    type: 'info', // Interesse (AIDA)
+    title: 'Imagine um Catálogo de Elite',
+    description: 'Aqui, cada perfil é 100% verificado. Zero fakes, zero perda de tempo. Apenas mulheres reais e interessantes, prontas para um encontro de alto nível.',
+    type: 'info',
   },
   {
     icon: CalendarCheck,
-    title: 'Agende Encontros, Não Bate-papos.',
-    description: 'Nosso sistema foi desenhado para ir direto ao ponto. Escolha a companhia, a data, o local e confirme. Simples, discreto e garantido. O objetivo é o encontro, não a conversa interminável.',
-    type: 'info', // Desejo (AIDA)
+    title: 'O Poder de Escolher e Acontecer',
+    description: 'Este é o seu clube privado. Aponte para qualquer perfil, escolha a data, o horário e confirme. O encontro não é uma possibilidade, é uma certeza. Simples, direto e garantido.',
+    type: 'info',
   },
   {
     icon: User,
-    title: 'Para Começar, Como Podemos te Chamar?',
-    description: 'Este nome será visto pelas modelos. Escolha um que represente você.',
+    title: 'Primeiro, Como as Modelos te Chamarão?',
+    description: 'Seu nome é a chave para o clube. Escolha o nome pelo qual você quer ser conhecido nesta experiência exclusiva.',
     type: 'input',
-    field: 'name', // Ação (AIDA) - Parte 1
+    field: 'name', 
   },
   {
     icon: Cake,
     title: 'Qual a sua Idade?',
-    description: 'A idade nos ajuda a garantir a compatibilidade e a segurança da plataforma.',
+    description: 'A idade garante a compatibilidade e a segurança de todos os membros do nosso clube.',
     type: 'input',
     field: 'age',
-    inputType: 'number', // Ação (AIDA) - Parte 2
+    inputType: 'number',
   },
    {
     icon: MapPin,
-    title: 'Onde Você Está?',
-    description: 'Saber sua cidade é crucial para mostrar os perfis mais próximos e relevantes para você.',
+    title: 'Onde Você Quer Encontrar?',
+    description: 'Sua cidade nos permite apresentar os perfis mais próximos e relevantes para você assumir o controle.',
     type: 'combobox',
-    field: 'city', // Ação (AIDA) - Parte 3
+    field: 'city',
   },
    {
     icon: Flame,
     title: 'Tudo Pronto. A Experiência Começa Agora.',
-    description: 'Seu perfil foi criado. Prepare-se para descobrir um novo universo de possibilidades.',
-    type: 'info', // Confirmação da Ação
+    description: 'Seu perfil foi criado. Prepare-se para descobrir um novo universo de possibilidades onde você está no comando.',
+    type: 'info',
   }
 ];
 
@@ -184,14 +184,15 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
         className="w-screen h-screen max-w-full bg-background text-foreground p-8 sm:p-12 border-none flex flex-col justify-between animate-dialog-in"
         hideCloseButton={true}
       >
-        <DialogHeader className="sr-only">
-          <DialogTitle>Onboarding</DialogTitle>
-          <DialogDescription>Um tour para te guiar nos primeiros passos.</DialogDescription>
-        </DialogHeader>
-        <header className="relative z-10 flex items-center justify-center">
+        <div className="absolute inset-0 z-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at center, hsl(var(--primary)) 0%, transparent 40%)' }}></div>
+        <DialogHeader className="relative z-10">
+          <DialogTitle className="sr-only">Bem-vindo ao Só Do Job</DialogTitle>
+          <DialogDescription className="sr-only">Um tour para te guiar nos primeiros passos.</DialogDescription>
+          <div className="flex items-center justify-center">
             <Flame className="h-8 w-8 text-primary" />
             <h1 className="text-2xl font-bold font-headline ml-2">Só Do Job</h1>
-        </header>
+          </div>
+        </DialogHeader>
 
         <div className="relative flex-1 flex flex-col items-center justify-center text-center overflow-hidden z-10">
           <div key={animationKey} className={cn(

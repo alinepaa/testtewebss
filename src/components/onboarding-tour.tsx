@@ -22,20 +22,20 @@ interface OnboardingTourProps {
 const steps = [
   {
     icon: Flame,
-    title: 'Bem-vindo ao Só Do Job!',
-    description: 'Aqui você encontra a companhia perfeita para momentos inesquecíveis. Explore perfis e conecte-se com pessoas incríveis.',
+    title: 'Chega de Enrolação',
+    description: 'Sabemos que seu tempo é valioso. O Só Do Job foi criado para ir direto ao ponto: agendar encontros reais com acompanhantes de alto nível, sem conversas intermináveis.',
     type: 'info',
   },
   {
     icon: ShieldCheck,
-    title: 'Segurança e Confiança',
-    description: 'Todas as modelos são verificadas. Garantimos encontros reais e seguros, para que sua única preocupação seja aproveitar o momento.',
+    title: 'Perfis Verificados, Zero Dor de Cabeça',
+    description: 'Sua segurança é nossa prioridade. Todas as modelos da plataforma passam por um rigoroso processo de verificação para garantir que você está se conectando com pessoas reais e comprometidas.',
     type: 'info',
   },
   {
     icon: CalendarCheck,
-    title: 'Encontro 100% Garantido',
-    description: 'Nosso sistema simplifica tudo: escolha a modelo, a data, a duração e use nosso assistente para combinar os detalhes. Seu encontro é garantido!',
+    title: 'Agendamento em Poucos Cliques',
+    description: 'Navegue pelos perfis, escolha a data, a duração e o local. Nosso sistema de agendamento e assistente de conversas cuidam de tudo para você. Simples e garantido.',
     type: 'info',
   },
   {
@@ -189,7 +189,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
               "flex flex-col items-center justify-center",
                animationDirection === 'forward' ? 'animate-slide-in-right' : 'animate-slide-in-left'
           )}>
-            <div className="p-5 rounded-full border-4 border-background/20 animate-icon-in">
+            <div className="p-5 rounded-full border-4 border-background/20 bg-primary-foreground/10 animate-icon-in">
                 <StepIcon className="h-16 w-16 text-white" />
             </div>
             <DialogTitle className="text-4xl md:text-5xl font-bold font-headline mt-6 !mb-4 animate-title-in">{steps[currentStep].title}</DialogTitle>
@@ -198,7 +198,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
         </div>
 
         <div className="flex flex-col gap-4 animate-fadeIn" style={{ animationDelay: '500ms'}}>
-            <Progress value={((currentStep + 1) / steps.length) * 100} className="h-2 bg-background/20 [&>div]:bg-white" />
+            <Progress value={((currentStep + 1) / steps.length) * 100} className="h-2 bg-background/20 [&>div]:bg-accent" />
             <div className="flex justify-between items-center h-12">
                 <div>
                   {currentStep > 0 && currentStep < steps.length -1 && (
@@ -208,7 +208,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
                   </Button>
                   )}
                 </div>
-                <Button onClick={handleNext} className="bg-white text-primary hover:bg-white/90 font-bold text-base px-8 py-6 rounded-full shadow-lg">
+                <Button onClick={handleNext} className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base px-8 py-6 rounded-full shadow-lg shadow-accent/20">
                   {currentStep === steps.length - 1 ? 'Vamos Começar!' : 'Avançar'}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>

@@ -1,3 +1,4 @@
+
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
@@ -5,12 +6,12 @@ import { getDatabase } from "firebase/database";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyDr66wG7IuYvP4u-lRAP3QCZ57K1Iad3Cc",
-  authDomain: "so-do-9b650.firebaseapp.com",
-  projectId: "so-do-9b650",
-  storageBucket: "so-do-9b650.firebasestorage.app",
-  messagingSenderId: "675048162399",
-  appId: "1:675048162399:web:7c0862d9a8a739c14a47ea"
+  apiKey: "AIzaSyADrNsp8xHGTYK10FeuoV-9_4J7G2eZSvk",
+  authDomain: "test-utm-91821.firebaseapp.com",
+  projectId: "test-utm-91821",
+  storageBucket: "test-utm-91821.firebasestorage.app",
+  messagingSenderId: "772189620191",
+  appId: "1:772189620191:web:14bd5b98965e3b65ca266a"
 };
 
 // Initialize Firebase

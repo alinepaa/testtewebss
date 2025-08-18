@@ -215,6 +215,9 @@ export default function DiscoverPage() {
 
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
+    // Remove query param from URL without reloading the page
+    const newUrl = window.location.pathname;
+    window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, '', newUrl);
   };
 
   const handleCancellationAlertClose = async () => {

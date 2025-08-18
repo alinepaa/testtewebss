@@ -105,12 +105,10 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   };
 
   const handleComplete = () => {
-    setIsOpen(false);
-    // Remove query param from URL without reloading the page
-    const newUrl = window.location.pathname;
-    window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, '', newUrl);
-    // Then navigate to the profile page
-    router.push('/app/profile');
+    // Call the parent onComplete to hide the component
+    onComplete(); 
+    // Then navigate to the discover page
+    router.push('/app');
   };
 
 
@@ -185,19 +183,19 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onComplete()}>
+    <Dialog open={isOpen}>
       <DialogContent 
         className="w-screen h-screen max-w-full bg-background text-foreground p-8 sm:p-12 border-none flex flex-col justify-between animate-dialog-in"
         hideCloseButton={true}
       >
         <div className="absolute inset-0 z-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at center, hsl(var(--primary)) 0%, transparent 40%)' }}></div>
         <DialogHeader className="relative z-10">
-            <DialogTitle className="sr-only">Bem-vindo ao Só Do Job</DialogTitle>
-            <DialogDescription className="sr-only">Um tour para te guiar nos primeiros passos.</DialogDescription>
-            <div className="flex items-center justify-center">
-                <Flame className="h-8 w-8 text-primary" />
-                <h1 className="text-2xl font-bold font-headline ml-2">Só Do Job</h1>
-            </div>
+          <DialogTitle className="sr-only">Bem-vindo ao Só Do Job</DialogTitle>
+          <DialogDescription className="sr-only">Um tour para te guiar nos primeiros passos.</DialogDescription>
+          <div className="flex items-center justify-center">
+              <Flame className="h-8 w-8 text-primary" />
+              <h1 className="text-2xl font-bold font-headline ml-2">Só Do Job</h1>
+          </div>
         </DialogHeader>
 
         <div className="relative flex-1 flex flex-col items-center justify-center text-center overflow-hidden z-10">

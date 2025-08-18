@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Flame, ShieldCheck, CalendarCheck, User, Cake, MapPin, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
@@ -184,7 +184,10 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
         className="w-screen h-screen max-w-full bg-background text-foreground p-8 sm:p-12 border-none flex flex-col justify-between animate-dialog-in"
         hideCloseButton={true}
       >
-        <div className="absolute inset-0 z-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at center, hsl(var(--primary)) 0%, transparent 40%)' }}></div>
+        <DialogHeader className="sr-only">
+          <DialogTitle>Onboarding</DialogTitle>
+          <DialogDescription>Um tour para te guiar nos primeiros passos.</DialogDescription>
+        </DialogHeader>
         <header className="relative z-10 flex items-center justify-center">
             <Flame className="h-8 w-8 text-primary" />
             <h1 className="text-2xl font-bold font-headline ml-2">Só Do Job</h1>
@@ -224,5 +227,3 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
     </Dialog>
   );
 }
-
-    

@@ -313,9 +313,8 @@ export default function DiscoverPage() {
               <Image
                 src="https://i.imgpost.net/2025/08/14/CSrMT.png"
                 alt="Mulher desfocada"
-                width={300}
-                height={400}
-                className="object-cover w-full h-full absolute inset-0 filter blur-md scale-110"
+                fill
+                className="object-cover absolute inset-0 filter blur-md scale-110"
                 data-ai-hint="woman portrait"
               />
               <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />

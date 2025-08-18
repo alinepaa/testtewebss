@@ -37,7 +37,7 @@ export function LandingPage() {
       <div className="absolute inset-0 z-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at center, hsl(var(--primary)) 0%, transparent 40%)' }}></div>
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <main className="text-center flex flex-col items-center gap-8 pt-32 sm:pt-40">
+        <main className="text-center flex flex-col items-center gap-8 pt-16 sm:pt-24">
             <header className="flex flex-col items-center gap-2 animate-fadeIn" style={{animationDelay: '0.2s'}}>
                 <Flame className="h-12 w-12 text-primary" />
                 <h1 className="text-4xl font-bold font-headline">Só Do Job</h1>

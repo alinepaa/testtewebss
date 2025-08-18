@@ -130,6 +130,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const selectedProfile = mockProfiles.find(p => p.id === profileId);
 
   const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'timing' | 'location' | 'intention' | 'fantasy' | 'pricing'>('details');
+  const [animationDirection, setAnimationDirection] = useState<'forward' | 'backward'>('forward');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string | undefined>();
   const [selectedLocation, setSelectedLocation] = useState<string | undefined>();
@@ -162,8 +163,16 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const firstAvailableDate = addDays(new Date(), 5);
   const availableDays = getNextAvailableDays(firstAvailableDate);
 
+  const goToStep = (step: 'details' | 'calendar' | 'timing' | 'location' | 'intention' | 'fantasy' | 'pricing') => {
+    const currentIndex = STEPS.indexOf(currentStep);
+    const nextIndex = STEPS.indexOf(step);
+    setAnimationDirection(nextIndex > currentIndex ? 'forward' : 'backward');
+    setCurrentStep(step);
+  };
+
+
   const handleScheduleClick = () => {
-    setCurrentStep('calendar');
+    goToStep('calendar');
   };
 
   const handleDateSelect = (date: Date | undefined) => {
@@ -172,7 +181,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
 
   const handleDateConfirm = () => {
       if(selectedDate) {
-        setCurrentStep('timing');
+        goToStep('timing');
       }
   }
 
@@ -182,22 +191,22 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
 
   const handleTimeConfirm = () => {
     if(selectedTime) {
-      setCurrentStep('location');
+      goToStep('location');
     }
   }
 
   const handleLocationConfirm = () => {
     if(selectedLocation) {
-        setCurrentStep('intention');
+        goToStep('intention');
     }
   }
 
   const handleIntentionConfirm = () => {
     if(selectedIntention) {
         if(selectedIntention === 'sexo') {
-            setCurrentStep('fantasy');
+            goToStep('fantasy');
         } else {
-            setCurrentStep('pricing');
+            goToStep('pricing');
         }
     }
   }
@@ -212,7 +221,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
 
   const handleFantasyConfirm = () => {
     if(selectedFantasies.length > 0) {
-        setCurrentStep('pricing');
+        goToStep('pricing');
     }
   };
 
@@ -301,11 +310,12 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     const hasFantasyStep = selectedIntention === 'sexo';
     const selectedPricing = pricingOptions.find(p => p.id === selectedPricingId);
     const canUseBalance = selectedPricing ? userBalance >= selectedPricing.price : false;
+    const animationClass = animationDirection === 'forward' ? 'animate-slide-in-from-right' : 'animate-slide-in-from-left';
 
     switch (currentStep) {
         case 'calendar':
             return (
-                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
+                 <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                      <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">Escolha uma data</h2>
@@ -326,7 +336,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             ))}
                         </div>
                         <div className="flex justify-between mt-6">
-                            <Button variant="ghost" onClick={() => setCurrentStep('details')}>Voltar</Button>
+                            <Button variant="ghost" onClick={() => goToStep('details')}>Voltar</Button>
                             <Button onClick={handleDateConfirm} disabled={!selectedDate} variant="accent">
                                 Confirmar Data
                             </Button>
@@ -336,7 +346,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             );
         case 'timing':
             return (
-                 <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
+                 <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                      <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">Escolha um horário</h2>
@@ -356,7 +366,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             ))}
                         </div>
                         <div className="flex justify-between mt-6">
-                            <Button variant="ghost" onClick={() => setCurrentStep('calendar')}>Voltar</Button>
+                            <Button variant="ghost" onClick={() => goToStep('calendar')}>Voltar</Button>
                             <Button onClick={handleTimeConfirm} disabled={!selectedTime} variant="accent">
                                 Confirmar Horário
                             </Button>
@@ -366,7 +376,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             );
         case 'location':
             return (
-                <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
+                <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                     <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">Onde será o encontro?</h2>
@@ -388,7 +398,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             </div>
                         </RadioGroup>
                     <div className="flex justify-between items-center gap-4 mt-6">
-                        <Button variant="ghost" onClick={() => setCurrentStep('timing')}>Voltar</Button>
+                        <Button variant="ghost" onClick={() => goToStep('timing')}>Voltar</Button>
                         <Button onClick={handleLocationConfirm} disabled={!selectedLocation} variant="accent">
                            Confirmar Local
                         </Button>
@@ -398,7 +408,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             );
         case 'intention':
             return (
-                <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
+                <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                     <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">Qual a sua intenção?</h2>
@@ -420,7 +430,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             </div>
                         </RadioGroup>
                     <div className="flex justify-between items-center gap-4 mt-6">
-                        <Button variant="ghost" onClick={() => setCurrentStep('location')}>Voltar</Button>
+                        <Button variant="ghost" onClick={() => goToStep('location')}>Voltar</Button>
                         <Button onClick={handleIntentionConfirm} disabled={!selectedIntention} variant="accent">
                            Próximo Passo
                         </Button>
@@ -430,7 +440,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             );
         case 'fantasy':
             return (
-                <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
+                <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                     <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <h2 className="text-2xl font-bold text-center mb-2">O que você tem em mente?</h2>
@@ -451,7 +461,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             })}
                         </div>
                         <div className="flex justify-between items-center gap-4 mt-6">
-                            <Button variant="ghost" onClick={() => setCurrentStep('intention')}>Voltar</Button>
+                            <Button variant="ghost" onClick={() => goToStep('intention')}>Voltar</Button>
                             <Button onClick={handleFantasyConfirm} disabled={selectedFantasies.length === 0} variant="accent">
                                 Próximo Passo
                             </Button>
@@ -461,7 +471,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             );
         case 'pricing':
             return (
-                <Card className="w-full max-w-md mx-auto mt-8 border-none bg-secondary/50">
+                <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                     <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
                         <div className="text-center mb-4 p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
@@ -487,7 +497,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             </div>
                         </RadioGroup>
                     <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 mt-6">
-                        <Button variant="ghost" onClick={() => setCurrentStep(selectedIntention === 'sexo' ? 'fantasy' : 'intention')} className="w-full sm:w-auto">Voltar</Button>
+                        <Button variant="ghost" onClick={() => goToStep(selectedIntention === 'sexo' ? 'fantasy' : 'intention')} className="w-full sm:w-auto">Voltar</Button>
                         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                             {userBalance > 0 && canUseBalance && (
                                 <Button onClick={() => handlePricingConfirm(true)} disabled={!selectedPricingId || isSending} variant="outline" className="w-full sm:w-auto border-primary text-primary hover:bg-primary/10">
@@ -509,7 +519,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   }
 
   return (
-    <main className="flex-1">
+    <main className="flex-1 animate-fadeIn">
       {currentStep === 'details' ? (
         <>
             <div className="fixed top-4 left-4 z-20">
@@ -544,7 +554,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </DialogContent>
             </Dialog>
             <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6 pb-28 md:pb-16">
-                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in">
                     <CardContent className="p-6">
                          <div className="flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">
                             <div className="flex-1">
@@ -593,7 +603,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </Card>
 
                 {/* Specialties */}
-                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '100ms' } as React.CSSProperties}>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Star className="text-accent" /> Especialidades</CardTitle>
                         <CardDescription>Tipos de encontros e o que eu ofereço.</CardDescription>
@@ -608,7 +618,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </Card>
                 
                 {/* Availability */}
-                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '200ms' } as React.CSSProperties}>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><CalendarIcon className="text-accent" /> Disponibilidade</CardTitle>
                         <CardDescription>Meus horários mais comuns para encontros.</CardDescription>
@@ -629,7 +639,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
 
                  {/* Likes and Dislikes */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                    <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '300ms' } as React.CSSProperties}>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-green-400"><ThumbsUp /> O que eu gosto</CardTitle>
                         </CardHeader>
@@ -643,7 +653,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             </ul>
                         </CardContent>
                     </Card>
-                     <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                     <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '300ms' } as React.CSSProperties}>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-destructive"><ThumbsDown /> O que eu não gosto</CardTitle>
                         </CardHeader>
@@ -660,7 +670,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </div>
 
                  {/* Reviews */}
-                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '400ms' } as React.CSSProperties}>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><MessageSquare className="text-accent" /> Depoimentos</CardTitle>
                         <CardDescription>O que dizem sobre meus encontros.</CardDescription>
@@ -676,7 +686,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </Card>
 
                  {/* FAQ */}
-                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '500ms' } as React.CSSProperties}>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><HelpCircle className="text-accent" /> Perguntas Frequentes</CardTitle>
                         <CardDescription>Tire suas últimas dúvidas antes de marcar.</CardDescription>

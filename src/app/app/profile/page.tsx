@@ -128,11 +128,11 @@ export default function ProfilePage() {
     };
   
     return (
-    <main className="flex-1 p-4 sm:p-6 lg:p-8">
+    <main className="flex-1 p-4 sm:p-6 lg:p-8 animate-fadeIn">
         <h1 className="text-3xl font-bold tracking-tight mb-6">Gerenciar Perfil</h1>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1 space-y-8">
-                <Card>
+                <Card className="animate-card-in">
                     <CardHeader>
                         <CardTitle>Foto de Perfil</CardTitle>
                         <CardDescription>Sua foto principal. Capriche!</CardDescription>
@@ -158,7 +158,7 @@ export default function ProfilePage() {
                          <Button variant="outline" className="w-full">Ver outras fotos</Button>
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="animate-card-in" style={{ '--delay': '100ms' } as React.CSSProperties}>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <Wallet className="text-primary"/>
@@ -174,7 +174,7 @@ export default function ProfilePage() {
                 </Card>
             </div>
             <div className="lg:col-span-2">
-                <Card>
+                <Card className="animate-card-in" style={{ '--delay': '200ms' } as React.CSSProperties}>
                     <CardHeader>
                         <CardTitle>Seus Detalhes</CardTitle>
                         <CardDescription>Conte um pouco sobre você para o mundo.</CardDescription>

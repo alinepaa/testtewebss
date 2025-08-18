@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -183,9 +184,12 @@ export default function DiscoverPage() {
     }
   }, [user]);
 
-  const handleOnboardingComplete = () => {
+   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
+    // Clean up the URL
+    router.replace('/app', { scroll: false });
   };
+
 
   const handleCancellationAlertClose = async () => {
     if (user && cancelledAppointment) {
@@ -210,7 +214,7 @@ export default function DiscoverPage() {
 
 
   return (
-    <main className="flex-1 p-4 sm:p-6 lg:p-8">
+    <main className="flex-1 p-4 sm:p-6 lg:p-8 animate-fadeIn">
       {showOnboarding && <OnboardingTour onComplete={handleOnboardingComplete} />}
       {cancelledAppointment && (
         <CancellationAlert
@@ -219,30 +223,33 @@ export default function DiscoverPage() {
           onClose={handleCancellationAlertClose}
         />
       )}
-      <h1 className="text-3xl font-bold tracking-tight">Descobrir</h1>
+      <div className="animate-card-in">
+        <h1 className="text-3xl font-bold tracking-tight">Descobrir</h1>
         <div className="flex items-center gap-2 mt-2 text-muted-foreground">
-          <MapPin className="h-4 w-4" />
-          <p>Disponível em</p>
-          {userCity ? (
-             <span className="flex items-center gap-1.5 font-semibold text-primary">
-                <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/75 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+            <MapPin className="h-4 w-4" />
+            <p>Disponível em</p>
+            {userCity ? (
+                <span className="flex items-center gap-1.5 font-semibold text-primary">
+                    <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/75 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                    </span>
+                    {userCity}
                 </span>
-                {userCity}
-            </span>
-          ) : (
-             'sua região'
-          )}
-        </div>
+            ) : (
+                'sua região'
+            )}
+            </div>
+      </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mt-6">
         {displayedProfiles.map((profile, index) => {
           const isOnline = onlineStatus[profile.id];
           const cardProps = {
             className: cn(
-                "group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl",
+                "group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl animate-card-in",
                 isOnline ? 'shadow-primary/30' : 'shadow-black/30'
             ),
+            style: { '--delay': `${index * 50}ms` } as React.CSSProperties,
             onClick: () => router.push(`/app/profile/${profile.id}`)
           };
           if (displayedProfiles.length === index + 1) {
@@ -314,7 +321,8 @@ export default function DiscoverPage() {
 
         {!hasMore && (
            <Card 
-              className="group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 bg-secondary flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-accent/50 hover:border-accent"
+              className="group col-span-2 sm:col-span-1 relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 bg-secondary flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-accent/50 hover:border-accent animate-card-in"
+              style={{ '--delay': `${displayedProfiles.length * 50}ms` } as React.CSSProperties}
             >
               <Image
                 src="https://i.imgpost.net/2025/08/14/CSrMT.png"

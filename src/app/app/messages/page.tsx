@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -192,7 +193,7 @@ export default function MessagesPage() {
     };
     
     return (
-        <main className="flex-1 grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-full overflow-hidden relative">
+        <main className="flex-1 grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-full overflow-hidden relative animate-fadeIn">
             {/* Chat List - Mobile & Desktop */}
             <div className={cn(
                 "flex flex-col border-r bg-secondary/50 h-full",

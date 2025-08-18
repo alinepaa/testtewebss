@@ -67,7 +67,7 @@ export default function AppointmentsPage() {
     };
 
     return (
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 animate-fadeIn">
             <h1 className="text-3xl font-bold tracking-tight">Seus Agendamentos</h1>
             <p className="text-muted-foreground mt-2">Aqui estão seus encontros confirmados.</p>
             
@@ -87,8 +87,8 @@ export default function AppointmentsPage() {
                 </div>
             ) : confirmedAppointments.length > 0 ? (
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {confirmedAppointments.map(appt => (
-                        <Card key={appt.id} className="bg-secondary/50 hover:bg-secondary/80 transition-colors">
+                    {confirmedAppointments.map((appt, index) => (
+                        <Card key={appt.id} className="bg-secondary/50 hover:bg-secondary/80 transition-colors animate-card-in" style={{ '--delay': `${index * 100}ms` } as React.CSSProperties}>
                             <CardHeader>
                                 <div className="flex items-center gap-4 mb-4">
                                     <Avatar className="h-16 w-16 border-2 border-primary">

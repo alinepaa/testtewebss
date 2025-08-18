@@ -14,6 +14,7 @@ import { ref, update } from "firebase/database";
 import { useToast } from '@/hooks/use-toast';
 import { Combobox } from '@/components/ui/combobox';
 import { cities } from '@/lib/cities';
+import { useRouter } from 'next/navigation';
 
 interface OnboardingTourProps {
   onComplete: () => void;
@@ -74,6 +75,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   const [animationDirection, setAnimationDirection] = useState<'forward' | 'backward'>('forward');
   const { user } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
   
   const [profileData, setProfileData] = useState({
       name: user?.displayName || '',
@@ -100,6 +102,15 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
         }
     }
     return true;
+  };
+
+  const handleComplete = () => {
+    setIsOpen(false);
+    // Remove query param from URL without reloading the page
+    const newUrl = window.location.pathname;
+    window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, '', newUrl);
+    // Then navigate to the profile page
+    router.push('/app/profile');
   };
 
 
@@ -129,11 +140,6 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
       setAnimationDirection('backward');
       setCurrentStep(currentStep - 1);
     }
-  };
-  
-  const handleComplete = () => {
-    setIsOpen(false);
-    // The onComplete callback is called when the dialog's onOpenChange is triggered by the closing animation finishing
   };
   
   const animationKey = `${currentStep}-${animationDirection}`;
@@ -186,12 +192,12 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
       >
         <div className="absolute inset-0 z-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at center, hsl(var(--primary)) 0%, transparent 40%)' }}></div>
         <DialogHeader className="relative z-10">
-          <DialogTitle className="sr-only">Bem-vindo ao Só Do Job</DialogTitle>
-          <DialogDescription className="sr-only">Um tour para te guiar nos primeiros passos.</DialogDescription>
-          <div className="flex items-center justify-center">
-            <Flame className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl font-bold font-headline ml-2">Só Do Job</h1>
-          </div>
+            <DialogTitle className="sr-only">Bem-vindo ao Só Do Job</DialogTitle>
+            <DialogDescription className="sr-only">Um tour para te guiar nos primeiros passos.</DialogDescription>
+            <div className="flex items-center justify-center">
+                <Flame className="h-8 w-8 text-primary" />
+                <h1 className="text-2xl font-bold font-headline ml-2">Só Do Job</h1>
+            </div>
         </DialogHeader>
 
         <div className="relative flex-1 flex flex-col items-center justify-center text-center overflow-hidden z-10">

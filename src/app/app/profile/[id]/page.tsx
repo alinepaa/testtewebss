@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { pricingOptions } from '@/lib/data';
 import { Progress } from '@/components/ui/progress';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -515,17 +516,31 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
             </div>
-            <div className="relative w-full h-[60vh] md:h-[70vh]">
-              <Image
-                src={selectedProfile.photos[0]}
-                alt={selectedProfile.name}
-                fill
-                className="object-cover"
-                data-ai-hint="woman portrait"
-                priority
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent z-10" />
-            </div>
+             <Dialog>
+                <DialogTrigger asChild>
+                    <div className="relative w-full h-[60vh] md:h-[70vh] cursor-pointer">
+                      <Image
+                        src={selectedProfile.photos[0]}
+                        alt={selectedProfile.name}
+                        fill
+                        className="object-cover"
+                        data-ai-hint="woman portrait"
+                        priority
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent z-10" />
+                    </div>
+                </DialogTrigger>
+                <DialogContent className="p-0 border-none bg-transparent shadow-none max-w-4xl h-auto">
+                    <Image
+                        src={selectedProfile.photos[0]}
+                        alt={selectedProfile.name}
+                        width={800}
+                        height={1200}
+                        className="object-contain rounded-lg w-full h-full"
+                        data-ai-hint="woman portrait"
+                    />
+                </DialogContent>
+            </Dialog>
             <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6 pb-28 md:pb-16">
                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10">
                     <CardContent className="p-6">

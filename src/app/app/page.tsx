@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { mockProfiles, pricingOptions } from '@/lib/data';
 import type { Profile } from '@/lib/data';
 import Image from 'next/image';
@@ -44,7 +44,7 @@ const PAGE_SIZE = 10;
 
 export default function DiscoverPage() {
   const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
-  const [displayedProfiles, setDisplayedProfiles] = useState<Profile[]>([]);
+  const [onlineStatus, setOnlineStatus] = useState<Record<number, boolean>>({});
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -78,23 +78,35 @@ export default function DiscoverPage() {
   useEffect(() => {
     const shuffledProfiles = shuffleArray([...mockProfiles]);
     setAllProfiles(shuffledProfiles);
-    setDisplayedProfiles(shuffledProfiles.slice(0, PAGE_SIZE));
-    setHasMore(shuffledProfiles.length > PAGE_SIZE);
+    
+    // Initialize online status
+    const initialStatus: Record<number, boolean> = {};
+    shuffledProfiles.forEach(p => {
+        initialStatus[p.id] = p.isOnline;
+    });
+    setOnlineStatus(initialStatus);
+
   }, []);
+
+  const displayedProfiles = useMemo(() => {
+    return allProfiles.slice(0, page * PAGE_SIZE);
+  }, [allProfiles, page]);
+
+  useEffect(() => {
+      setHasMore(displayedProfiles.length < allProfiles.length);
+  }, [displayedProfiles, allProfiles]);
+
 
   // Load more profiles when page changes
   useEffect(() => {
     if (page > 1) {
       setIsLoading(true);
-      const nextPageProfiles = allProfiles.slice(0, page * PAGE_SIZE);
       // Simulate network delay
       setTimeout(() => {
-        setDisplayedProfiles(nextPageProfiles);
-        setHasMore(nextPageProfiles.length < allProfiles.length);
         setIsLoading(false);
       }, 500);
     }
-  }, [page, allProfiles]);
+  }, [page]);
 
   // Fetch user's city
   useEffect(() => {
@@ -113,36 +125,32 @@ export default function DiscoverPage() {
 
   // Update online status periodically
   useEffect(() => {
-    const updateOnlineStatus = () => {
-        setAllProfiles(prevProfiles => {
+    const updateOnlineStatusInterval = () => {
+        setOnlineStatus(prevStatus => {
+            const newStatus = {...prevStatus};
             const maxOnline = 5; 
-            let onlineCount = 0;
+            let onlineCount = Object.values(newStatus).filter(Boolean).length;
 
-            // First, count currently online profiles
-            prevProfiles.forEach(p => {
-                if(p.isOnline) onlineCount++;
-            });
-
-            return prevProfiles.map(profile => {
-                let isOnline = profile.isOnline;
-                // Randomly toggle status
+            allProfiles.forEach(profile => {
+                 let isOnline = newStatus[profile.id];
+                 // Randomly toggle status
                 if (Math.random() < 0.2) { // 20% chance to toggle
                     if (isOnline) {
-                        isOnline = false;
+                        newStatus[profile.id] = false;
                         onlineCount--;
                     } else if (onlineCount < maxOnline) {
-                        isOnline = true;
+                        newStatus[profile.id] = true;
                         onlineCount++;
                     }
                 }
-                return { ...profile, isOnline };
             });
+            return newStatus;
         });
     };
 
-    const intervalId = setInterval(updateOnlineStatus, 5000); // Update every 5 seconds
+    const intervalId = setInterval(updateOnlineStatusInterval, 5000); // Update every 5 seconds
     return () => clearInterval(intervalId);
-  }, []);
+  }, [allProfiles]);
 
 
   useEffect(() => {
@@ -177,9 +185,6 @@ export default function DiscoverPage() {
 
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
-    // Remove query param from URL without reloading the page
-    const newUrl = window.location.pathname;
-    window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, '', newUrl);
   };
 
   const handleCancellationAlertClose = async () => {
@@ -232,10 +237,11 @@ export default function DiscoverPage() {
         </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mt-6">
         {displayedProfiles.map((profile, index) => {
+          const isOnline = onlineStatus[profile.id];
           const cardProps = {
             className: cn(
                 "group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl",
-                profile.isOnline ? 'shadow-primary/30' : 'shadow-black/30'
+                isOnline ? 'shadow-primary/30' : 'shadow-black/30'
             ),
             onClick: () => router.push(`/app/profile/${profile.id}`)
           };
@@ -250,7 +256,7 @@ export default function DiscoverPage() {
                    className="object-cover w-full h-full"
                    data-ai-hint="woman portrait"
                  />
-                 {profile.isOnline && (
+                 {isOnline && (
                      <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm text-foreground py-1 px-2 rounded-full text-xs font-semibold border border-green-500/50">
                          <span className="relative flex h-2 w-2">
                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
@@ -280,7 +286,7 @@ export default function DiscoverPage() {
                  className="object-cover w-full h-full"
                  data-ai-hint="woman portrait"
                />
-                {profile.isOnline && (
+                {isOnline && (
                    <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm text-foreground py-1 px-2 rounded-full text-xs font-semibold border border-green-500/50">
                        <span className="relative flex h-2 w-2">
                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
@@ -334,3 +340,5 @@ export default function DiscoverPage() {
     </main>
   );
 }
+
+    

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, use, useEffect } from 'react';
@@ -25,7 +26,7 @@ import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { pricingOptions } from '@/lib/data';
 import { Progress } from '@/components/ui/progress';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -531,6 +532,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </div>
                 </DialogTrigger>
                 <DialogContent className="p-0 border-none bg-transparent shadow-none max-w-4xl h-auto">
+                    <DialogTitle className="sr-only">Foto de {selectedProfile.name}</DialogTitle>
                     <Image
                         src={selectedProfile.photos[0]}
                         alt={selectedProfile.name}
@@ -710,3 +712,5 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
+
+    

@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Flame, ShieldCheck, CalendarCheck, User, Cake, MapPin, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Flame, ShieldCheck, CalendarCheck, User, Cake, MapPin, ArrowRight, ArrowLeft, MousePointerClick } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
@@ -25,48 +25,53 @@ interface OnboardingTourProps {
 const steps = [
   {
     icon: Flame,
-    title: 'Cansado de Conversa Fiada?',
-    description: 'Você passa horas em outros apps, trocando mensagens que não levam a lugar nenhum. Seu tempo é valioso demais para isso.',
+    title: 'Seu Tempo é Precioso.',
+    description: 'Chega de conversas intermináveis em outros apps. Aqui, você vai direto ao ponto: encontros reais com perfis verificados.',
     type: 'info',
   },
   {
     icon: ShieldCheck,
-    title: 'Imagine um Catálogo de Elite',
-    description: 'Aqui, cada perfil é 100% verificado. Zero fakes, zero perda de tempo. Apenas mulheres reais e interessantes, prontas para um encontro de alto nível.',
+    title: 'Um Catálogo de Perfis Reais',
+    description: 'Navegue por um catálogo exclusivo com perfis 100% verificados. Sem fakes, sem perda de tempo. Apenas mulheres incríveis prontas para um encontro.',
     type: 'info_with_cards',
   },
-  {
-    icon: CalendarCheck,
-    title: 'O Poder de Escolher e Acontecer',
-    description: 'Este é o seu clube privado. Aponte para qualquer perfil, escolha a data, o horário e confirme. O encontro não é uma possibilidade, é uma certeza. Simples, direto e garantido.',
-    type: 'info',
+   {
+    icon: MousePointerClick,
+    title: 'Como Funciona?',
+    description: 'É simples e direto. Siga estes 3 passos para marcar seu encontro:',
+    tutorial: [
+        { step: "1. Escolha o Perfil", description: "Explore e encontre a companhia ideal para a ocasião." },
+        { step: "2. Defina o Encontro", description: "Selecione data, hora e os detalhes da sua preferência." },
+        { step: "3. Confirme e Converse", description: "Após a confirmação, um chat é aberto para acertar os detalhes finais." }
+    ],
+    type: 'tutorial',
   },
   {
     icon: User,
-    title: 'Primeiro, Como as Modelos te Chamarão?',
-    description: 'Seu nome é a chave para o clube. Escolha o nome pelo qual você quer ser conhecido nesta experiência exclusiva.',
+    title: 'Como Podemos te Chamar?',
+    description: 'Para começar, precisamos do seu nome. Ele será usado para te identificar nos agendamentos.',
     type: 'input',
     field: 'name', 
   },
   {
     icon: Cake,
     title: 'Qual a sua Idade?',
-    description: 'A idade garante a compatibilidade e a segurança de todos os membros do nosso clube.',
+    description: 'Sua idade nos ajuda a garantir a segurança e a compatibilidade entre os membros da nossa comunidade.',
     type: 'input',
     field: 'age',
     inputType: 'number',
   },
    {
     icon: MapPin,
-    title: 'Onde Você Quer Encontrar?',
-    description: 'Sua cidade nos permite apresentar os perfis mais próximos e relevantes para você assumir o controle.',
+    title: 'Onde Você Está?',
+    description: 'Sua cidade nos permite mostrar os perfis mais próximos e relevantes para você.',
     type: 'combobox',
     field: 'city',
   },
    {
     icon: Flame,
-    title: 'Tudo Pronto. A Experiência Começa Agora.',
-    description: 'Seu perfil foi criado. Prepare-se para descobrir um novo universo de possibilidades onde você está no comando.',
+    title: 'Tudo Pronto. Assuma o Controle.',
+    description: 'Seu perfil foi criado. Agora você tem o poder de escolher, agendar e acontecer. Explore os perfis e marque seu primeiro encontro.',
     type: 'info',
   }
 ];
@@ -74,7 +79,7 @@ const steps = [
 const PreviewCard = ({ imageSrc, name, age, className }: { imageSrc: string, name: string, age: number, className?: string }) => {
     return (
         <Card className={cn("relative w-40 h-52 md:w-48 md:h-64 rounded-xl overflow-hidden shadow-2xl transform-gpu", className)}>
-            <Image src={imageSrc} alt={name} layout="fill" objectFit="cover" />
+            <Image src={imageSrc} alt={name} layout="fill" objectFit="cover" data-ai-hint="woman portrait" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             <div className="absolute bottom-0 p-3 text-white">
                 <h3 className="font-bold text-lg">{name}, {age}</h3>
@@ -156,7 +161,7 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   const StepIcon = steps[currentStep].icon;
   const step = steps[currentStep];
 
-  const renderDescription = () => {
+  const renderContent = () => {
     const field = step.field as 'name' | 'age' | 'city';
     
     if (step.type === 'input') {
@@ -202,7 +207,25 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
             </div>
         )
     }
-
+     if (step.type === 'tutorial') {
+        return (
+            <>
+                <p className="max-w-xl text-lg md:text-xl text-muted-foreground animate-desc-in">{step.description}</p>
+                <div className="mt-6 space-y-4 max-w-md w-full">
+                    {step.tutorial?.map((item, index) => (
+                        <div 
+                            key={item.step}
+                            className="text-left p-4 rounded-lg bg-secondary/80 border border-white/20 animate-step-item"
+                            style={{'--delay': `${400 + index * 100}ms`} as React.CSSProperties}
+                        >
+                            <h3 className="font-bold text-accent">{item.step}</h3>
+                            <p className="text-muted-foreground text-sm">{item.description}</p>
+                        </div>
+                    ))}
+                </div>
+            </>
+        )
+    }
     return <div className="max-w-xl text-lg md:text-xl text-muted-foreground animate-desc-in">{step.description}</div>;
   };
 
@@ -227,11 +250,13 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
               "flex flex-col items-center justify-center w-full",
                animationDirection === 'forward' ? 'animate-slide-in-right' : 'animate-slide-in-left'
           )}>
-            <div className={cn("p-4 rounded-full border-4 border-primary/20 bg-secondary/50 animate-icon-in", step.type === 'info_with_cards' && 'hidden')}>
+            <div className={cn("p-4 rounded-full border-4 border-primary/20 bg-secondary/50 animate-icon-in", (step.type === 'info_with_cards' || step.type === 'tutorial') && 'hidden lg:block')}>
                 <StepIcon className="h-12 w-12 text-primary" />
             </div>
-            <h2 className={cn("text-4xl md:text-5xl font-bold font-headline mt-6 mb-4 animate-title-in", step.type === 'info_with_cards' && 'lg:hidden')}>{steps[currentStep].title}</h2>
-            {renderDescription()}
+            <h2 className="text-4xl md:text-5xl font-bold font-headline mt-6 mb-4 animate-title-in">{steps[currentStep].title}</h2>
+            <div className="flex flex-col items-center w-full">
+              {renderContent()}
+            </div>
           </div>
         </div>
 
@@ -256,3 +281,5 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
     </Dialog>
   );
 }
+
+    

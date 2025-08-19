@@ -189,9 +189,10 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
                     items={cities}
                     value={profileData.city}
                     onChange={(value) => handleInputChange('city', value)}
-                    placeholder="Selecione sua cidade"
-                    className="mt-6 max-w-sm w-full animate-step-item bg-secondary/80 border-white/20 text-foreground placeholder:text-muted-foreground hover:bg-secondary/90 hover:text-foreground"
+                    placeholder="Comece a digitar o nome da sua cidade..."
+                    className="mt-6 max-w-sm w-full animate-step-item"
                     style={{'--delay': '400ms'} as React.CSSProperties}
+                    onKeyDown={(e) => {if(e.key === 'Enter') {e.preventDefault(); handleNext();}}}
                  />
             </>
         )
@@ -281,5 +282,3 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
     </Dialog>
   );
 }
-
-    

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -246,10 +245,10 @@ export default function DiscoverPage() {
           const isOnline = onlineStatus[profile.id];
           const cardProps = {
             className: cn(
-                "group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl animate-card-in",
+                "group relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl animate-card-in active:scale-95",
                 isOnline ? 'shadow-primary/30' : 'shadow-black/30'
             ),
-            style: { '--delay': `${index * 50}ms` } as React.CSSProperties,
+            style: { '--delay': `${index * 80}ms` } as React.CSSProperties,
             onClick: () => router.push(`/app/profile/${profile.id}`)
           };
           if (displayedProfiles.length === index + 1) {
@@ -322,7 +321,7 @@ export default function DiscoverPage() {
         {!hasMore && (
            <Card 
               className="group col-span-2 sm:col-span-1 relative overflow-hidden rounded-lg cursor-pointer transform transition-transform duration-300 hover:scale-105 bg-secondary flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-accent/50 hover:border-accent animate-card-in"
-              style={{ '--delay': `${displayedProfiles.length * 50}ms` } as React.CSSProperties}
+              style={{ '--delay': `${displayedProfiles.length * 80}ms` } as React.CSSProperties}
             >
               <Image
                 src="https://i.imgpost.net/2025/08/14/CSrMT.png"
@@ -348,5 +347,7 @@ export default function DiscoverPage() {
     </main>
   );
 }
+
+    
 
     

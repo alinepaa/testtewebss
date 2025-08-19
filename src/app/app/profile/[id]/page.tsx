@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, use, useEffect } from 'react';
@@ -327,7 +326,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 <Button 
                                     key={day.toString()}
                                     variant={selectedDate && format(day, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd') ? 'accent' : 'outline'}
-                                    className="flex flex-col h-auto py-3"
+                                    className="flex flex-col h-auto py-3 transition-transform active:scale-95"
                                     onClick={() => handleDateSelect(day)}
                                 >
                                     <span className="font-bold text-lg capitalize">{format(day, 'eee', { locale: ptBR })}</span>
@@ -337,7 +336,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </div>
                         <div className="flex justify-between mt-6">
                             <Button variant="ghost" onClick={() => goToStep('details')}>Voltar</Button>
-                            <Button onClick={handleDateConfirm} disabled={!selectedDate} variant="accent">
+                            <Button onClick={handleDateConfirm} disabled={!selectedDate} variant="accent" className="transition-transform active:scale-95">
                                 Confirmar Data
                             </Button>
                         </div>
@@ -358,7 +357,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 <Button 
                                     key={time}
                                     variant={selectedTime === time ? 'accent' : 'outline'}
-                                    className="flex flex-col h-auto py-3"
+                                    className="flex flex-col h-auto py-3 transition-transform active:scale-95"
                                     onClick={() => handleTimeSelect(time)}
                                 >
                                     <span className="font-bold text-lg">{time}</span>
@@ -367,7 +366,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </div>
                         <div className="flex justify-between mt-6">
                             <Button variant="ghost" onClick={() => goToStep('calendar')}>Voltar</Button>
-                            <Button onClick={handleTimeConfirm} disabled={!selectedTime} variant="accent">
+                            <Button onClick={handleTimeConfirm} disabled={!selectedTime} variant="accent" className="transition-transform active:scale-95">
                                 Confirmar Horário
                             </Button>
                         </div>
@@ -386,7 +385,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 {locationOptions.map((option) => {
                                     const Icon = option.icon;
                                     return (
-                                        <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10">
+                                        <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95">
                                             <div className="flex items-center gap-3">
                                                 <Icon className="h-5 w-5" />
                                                 <span className="font-bold">{option.label}</span>
@@ -399,7 +398,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </RadioGroup>
                     <div className="flex justify-between items-center gap-4 mt-6">
                         <Button variant="ghost" onClick={() => goToStep('timing')}>Voltar</Button>
-                        <Button onClick={handleLocationConfirm} disabled={!selectedLocation} variant="accent">
+                        <Button onClick={handleLocationConfirm} disabled={!selectedLocation} variant="accent" className="transition-transform active:scale-95">
                            Confirmar Local
                         </Button>
                     </div>
@@ -418,7 +417,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 {intentionOptions.map((option) => {
                                     const Icon = option.icon;
                                     return (
-                                        <Label key={option.id} htmlFor={option.id} className="flex items-center gap-4 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10">
+                                        <Label key={option.id} htmlFor={option.id} className="flex items-center gap-4 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95">
                                             <Icon className="h-6 w-6 text-accent" />
                                             <div className="flex-1">
                                                 <p className="font-bold">{option.label}</p>
@@ -431,7 +430,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </RadioGroup>
                     <div className="flex justify-between items-center gap-4 mt-6">
                         <Button variant="ghost" onClick={() => goToStep('location')}>Voltar</Button>
-                        <Button onClick={handleIntentionConfirm} disabled={!selectedIntention} variant="accent">
+                        <Button onClick={handleIntentionConfirm} disabled={!selectedIntention} variant="accent" className="transition-transform active:scale-95">
                            Próximo Passo
                         </Button>
                     </div>
@@ -450,7 +449,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 const Icon = option.icon;
                                 const isChecked = selectedFantasies.includes(option.id);
                                 return (
-                                    <Label key={option.id} htmlFor={option.id} className={cn("flex items-center gap-4 rounded-md border-2 bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground transition-all", isChecked ? "border-accent bg-accent/10" : "border-muted")}>
+                                    <Label key={option.id} htmlFor={option.id} className={cn("flex items-center gap-4 rounded-md border-2 bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground transition-all active:scale-95", isChecked ? "border-accent bg-accent/10" : "border-muted")}>
                                         <Icon className="h-6 w-6 text-accent" />
                                         <div className="flex-1">
                                             <p className="font-bold">{option.label}</p>
@@ -462,7 +461,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         </div>
                         <div className="flex justify-between items-center gap-4 mt-6">
                             <Button variant="ghost" onClick={() => goToStep('intention')}>Voltar</Button>
-                            <Button onClick={handleFantasyConfirm} disabled={selectedFantasies.length === 0} variant="accent">
+                            <Button onClick={handleFantasyConfirm} disabled={selectedFantasies.length === 0} variant="accent" className="transition-transform active:scale-95">
                                 Próximo Passo
                             </Button>
                         </div>
@@ -482,7 +481,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         <RadioGroup value={selectedPricingId} onValueChange={setSelectedPricingId}>
                             <div className="space-y-4">
                                 {pricingOptions.map((option) => (
-                                    <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10">
+                                    <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95">
                                         <div className="flex items-center gap-3">
                                             <Clock className="h-5 w-5" />
                                             <span className="font-bold">{option.hours} {option.hours > 1 ? 'horas' : 'hora'}</span>
@@ -500,12 +499,12 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         <Button variant="ghost" onClick={() => goToStep(selectedIntention === 'sexo' ? 'fantasy' : 'intention')} className="w-full sm:w-auto">Voltar</Button>
                         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                             {userBalance > 0 && canUseBalance && (
-                                <Button onClick={() => handlePricingConfirm(true)} disabled={!selectedPricingId || isSending} variant="outline" className="w-full sm:w-auto border-primary text-primary hover:bg-primary/10">
+                                <Button onClick={() => handlePricingConfirm(true)} disabled={!selectedPricingId || isSending} variant="outline" className="w-full sm:w-auto border-primary text-primary hover:bg-primary/10 transition-transform active:scale-95">
                                     <Wallet className="mr-2 h-4 w-4" />
                                     Usar Saldo (R$ {userBalance.toFixed(2).replace('.',',')})
                                 </Button>
                             )}
-                            <Button onClick={() => handlePricingConfirm(false)} disabled={!selectedPricingId || isSending} variant="accent" className="w-full sm:w-auto">
+                            <Button onClick={() => handlePricingConfirm(false)} disabled={!selectedPricingId || isSending} variant="accent" className="w-full sm:w-auto transition-transform active:scale-95">
                                 {isSending ? 'Aguardando...' : 'Confirmar e Pagar'}
                             </Button>
                         </div>
@@ -523,18 +522,18 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
       {currentStep === 'details' ? (
         <>
             <div className="fixed top-4 left-4 z-20">
-                <Button onClick={() => router.back()} size="icon" variant="secondary" className="rounded-full bg-background/50 hover:bg-background/80 backdrop-blur-sm">
+                <Button onClick={() => router.back()} size="icon" variant="secondary" className="rounded-full bg-background/50 hover:bg-background/80 backdrop-blur-sm transition-transform active:scale-95">
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
             </div>
              <Dialog>
                 <DialogTrigger asChild>
-                    <div className="relative w-full h-[60vh] md:h-[70vh] cursor-pointer">
+                    <div className="relative w-full h-[60vh] md:h-[70vh] cursor-pointer active:scale-95 transition-transform duration-300">
                       <Image
                         src={selectedProfile.photos[0]}
                         alt={selectedProfile.name}
                         fill
-                        className="object-cover"
+                        className="object-cover animate-fadeIn"
                         data-ai-hint="woman portrait"
                         priority
                       />
@@ -554,7 +553,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </DialogContent>
             </Dialog>
             <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6 pb-28 md:pb-16">
-                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in">
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '100ms' } as React.CSSProperties}>
                     <CardContent className="p-6">
                          <div className="flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">
                             <div className="flex-1">
@@ -603,7 +602,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </Card>
 
                 {/* Specialties */}
-                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '100ms' } as React.CSSProperties}>
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '200ms' } as React.CSSProperties}>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Star className="text-accent" /> Especialidades</CardTitle>
                         <CardDescription>Tipos de encontros e o que eu ofereço.</CardDescription>
@@ -633,7 +632,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             </ul>
                         </CardContent>
                     </Card>
-                     <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '300ms' } as React.CSSProperties}>
+                     <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '400ms' } as React.CSSProperties}>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-destructive"><ThumbsDown /> O que eu não gosto</CardTitle>
                         </CardHeader>
@@ -650,7 +649,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </div>
 
                  {/* Reviews */}
-                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '400ms' } as React.CSSProperties}>
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '500ms' } as React.CSSProperties}>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><MessageSquare className="text-accent" /> Depoimentos</CardTitle>
                         <CardDescription>O que dizem sobre meus encontros.</CardDescription>
@@ -666,7 +665,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 </Card>
 
                  {/* FAQ */}
-                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '500ms' } as React.CSSProperties}>
+                <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '600ms' } as React.CSSProperties}>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><HelpCircle className="text-accent" /> Perguntas Frequentes</CardTitle>
                         <CardDescription>Tire suas últimas dúvidas antes de marcar.</CardDescription>
@@ -687,7 +686,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             </div>
              <div className="fixed bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-background via-background/80 to-transparent p-4 pb-6 md:pb-4">
                 <div className="flex justify-center max-w-md mx-auto">
-                    <Button onClick={handleScheduleClick} size="lg" className="w-full animate-pulse-accent bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6 px-8 rounded-full shadow-lg shadow-accent/20 transform hover:scale-105 transition-transform duration-300">
+                    <Button onClick={handleScheduleClick} size="lg" className="w-full animate-pulse-accent bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6 px-8 rounded-full shadow-lg shadow-accent/20 transition-transform duration-300 active:scale-95">
                         <CalendarIcon className="mr-2 h-5 w-5" />
                         Agendar Encontro com {selectedProfile.name}
                     </Button>
@@ -695,12 +694,14 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             </div>
         </>
       ) : (
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div className="p-4 sm:p-6 lg:p-8 animate-fadeIn">
           {renderContent()}
         </div>
       )}
     </main>
   );
 }
+
+    
 
     

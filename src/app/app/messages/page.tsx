@@ -208,7 +208,7 @@ export default function MessagesPage() {
                         {appointments.map(appt => (
                              <button
                                 key={appt.id}
-                                className={`w-full text-left p-2 rounded-lg flex items-center gap-3 transition-colors ${selectedChat?.id === appt.id ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'}`}
+                                className={`w-full text-left p-2 rounded-lg flex items-center gap-3 transition-colors active:scale-95 ${selectedChat?.id === appt.id ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'}`}
                                 onClick={() => handleSelectChat(appt)}
                             >
                                 <Avatar className="h-12 w-12 border-2 border-primary">
@@ -266,7 +266,7 @@ export default function MessagesPage() {
                                     const showOptions = isLastMessage && msg.senderId !== user?.uid && msg.options && msg.options.length > 0 && !isReplying;
 
                                     return (
-                                        <div key={msg.id} className={`flex flex-col gap-1 w-full ${msg.senderId === user?.uid ? 'items-end' : 'items-start'}`}>
+                                        <div key={msg.id} className={`flex flex-col gap-1 w-full animate-fadeIn ${msg.senderId === user?.uid ? 'items-end' : 'items-start'}`}>
                                             <div className={`flex items-end gap-2 max-w-[85%] ${msg.senderId === user?.uid ? 'flex-row-reverse' : 'flex-row'}`}>
                                                 {msg.senderId !== user?.uid && (
                                                     <Avatar className="h-6 w-6">
@@ -286,7 +286,7 @@ export default function MessagesPage() {
                                                             key={index}
                                                             variant="outline"
                                                             size="sm"
-                                                            className="h-auto text-xs whitespace-normal"
+                                                            className="h-auto text-xs whitespace-normal transition-transform active:scale-95"
                                                             onClick={() => handleUserChoice(opt.text, opt.nextStep)}
                                                         >
                                                             {opt.text}
@@ -300,7 +300,7 @@ export default function MessagesPage() {
 
 
                                 {isReplying && (
-                                     <div className="flex items-end gap-2 justify-start">
+                                     <div className="flex items-end gap-2 justify-start animate-fadeIn">
                                          <Avatar className="h-6 w-6">
                                             <AvatarImage src={selectedChat.profilePhoto} />
                                             <AvatarFallback>{selectedChat.profileName ? selectedChat.profileName[0] : 'P'}</AvatarFallback>
@@ -331,3 +331,5 @@ export default function MessagesPage() {
         </main>
     )
 }
+
+    

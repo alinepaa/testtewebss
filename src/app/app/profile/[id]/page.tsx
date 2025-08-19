@@ -617,26 +617,6 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                     </CardContent>
                 </Card>
                 
-                {/* Availability */}
-                 <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '200ms' } as React.CSSProperties}>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><CalendarIcon className="text-accent" /> Disponibilidade</CardTitle>
-                        <CardDescription>Meus horários mais comuns para encontros.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-                            {allDaysOfWeek.map((day) => (
-                                <div key={day} className="p-3 rounded-md bg-background/50">
-                                    <p className="font-semibold">{day}</p>
-                                    <p className="text-muted-foreground">
-                                        {selectedProfile.availability[day as keyof typeof selectedProfile.availability] || 'Indisponível'}
-                                    </p>
-                                </div>
-                            ))}
-                       </div>
-                    </CardContent>
-                </Card>
-
                  {/* Likes and Dislikes */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <Card className="bg-secondary/80 backdrop-blur-sm border-white/10 animate-card-in" style={{ '--delay': '300ms' } as React.CSSProperties}>

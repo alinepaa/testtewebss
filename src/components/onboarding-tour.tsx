@@ -32,7 +32,7 @@ const steps = [
   {
     icon: ShieldCheck,
     title: 'Um Catálogo de Elite à sua Disposição',
-    description: 'Navegue por perfis 100% verificados de mulheres incríveis que estão realmente disponíveis para um encontro. A escolha está em suas mãos.',
+    description: 'Navegue por perfis de mulheres incríveis que estão realmente disponíveis para um encontro. A escolha está em suas mãos.',
     type: 'info_with_cards',
   },
    {
@@ -281,3 +281,5 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
     </Dialog>
   );
 }
+
+    

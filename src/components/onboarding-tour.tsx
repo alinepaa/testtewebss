@@ -25,14 +25,14 @@ interface OnboardingTourProps {
 const steps = [
   {
     icon: Flame,
-    title: 'Seu Tempo é Precioso.',
-    description: 'Chega de conversas intermináveis em outros apps. Aqui, você vai direto ao ponto: encontros reais com perfis verificados.',
+    title: 'Chega de Incerteza.',
+    description: 'Cansado de dar "match" e a conversa não levar a lugar nenhum? Aqui é diferente. Você escolhe com quem quer sair e o encontro simplesmente acontece.',
     type: 'info',
   },
   {
     icon: ShieldCheck,
-    title: 'Um Catálogo de Perfis Reais',
-    description: 'Navegue por um catálogo exclusivo com perfis 100% verificados. Sem fakes, sem perda de tempo. Apenas mulheres incríveis prontas para um encontro.',
+    title: 'Um Catálogo de Elite à sua Disposição',
+    description: 'Navegue por perfis 100% verificados de mulheres incríveis que estão realmente disponíveis para um encontro. A escolha está em suas mãos.',
     type: 'info_with_cards',
   },
    {
@@ -281,5 +281,3 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
     </Dialog>
   );
 }
-
-    

@@ -7,7 +7,7 @@ import type { Profile } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon, BedDouble, HeartPulse, Sparkles, Wand2, Eye, Wallet } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Clock, Send, ArrowLeft, ShieldCheck, CheckCircle, Star, ThumbsUp, ThumbsDown, HelpCircle, MessageSquare, Flame, Map, PartyPopper, Home, Hotel, GlassWater, Handshake, Moon, BedDouble, HeartPulse, Sparkles, Wand2, Eye, Wallet, Sparkle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -30,7 +30,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
-const availableTimes = ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00', '23:00'];
+const availableTimes = ['09:00', '11:00', '13:00', '15:00', '17:00', '21:00', '23:00'];
 
 export const locationOptions = [
     { id: 'bar', label: 'Barzinho ou Restaurante', icon: Map },
@@ -69,21 +69,25 @@ const getNextAvailableDays = (startDate: Date): Date[] => {
   return days;
 };
 
-const STEPS = ['details', 'calendar', 'timing', 'location', 'intention', 'fantasy', 'pricing'];
+type Step = 'details' | 'introduction' | 'calendar' | 'timing' | 'location' | 'intention' | 'fantasy' | 'pricing';
+const STEPS: Step[] = ['details', 'introduction', 'calendar', 'timing', 'location', 'intention', 'fantasy', 'pricing'];
 
-const getStepIndex = (step: string, hasFantasyStep: boolean) => {
-    if (!hasFantasyStep && step === 'pricing') {
-        return STEPS.indexOf('fantasy'); // Return index of fantasy if it's skipped
-    }
-    return STEPS.indexOf(step);
+const getStepIndex = (step: Step, hasFantasyStep: boolean) => {
+    const relevantSteps = STEPS.filter(s => {
+        if (s === 'details' || s === 'introduction') return false;
+        if (!hasFantasyStep && s === 'fantasy') return false;
+        return true;
+    });
+    return relevantSteps.indexOf(step);
 };
 
 const getTotalSteps = (hasFantasyStep: boolean) => {
-    return hasFantasyStep ? STEPS.length - 1 : STEPS.length - 2;
+    // We subtract 'details' and 'introduction', and potentially 'fantasy'
+    return hasFantasyStep ? STEPS.length - 2 : STEPS.length - 3;
 };
 
-const getStepLabel = (step: string) => {
-    const labels: { [key: string]: string } = {
+const getStepLabel = (step: Step) => {
+    const labels: Record<string, string> = {
         calendar: "Data",
         timing: "Horário",
         location: "Local",
@@ -94,13 +98,16 @@ const getStepLabel = (step: string) => {
     return labels[step];
 }
 
-const ProgressBar = ({ currentStep, hasFantasyStep }: { currentStep: string, hasFantasyStep: boolean }) => {
+const ProgressBar = ({ currentStep, hasFantasyStep }: { currentStep: Step, hasFantasyStep: boolean }) => {
     const totalSteps = getTotalSteps(hasFantasyStep);
     const currentIndex = getStepIndex(currentStep, hasFantasyStep);
-    const progressPercentage = (currentIndex / totalSteps) * 100;
+
+    if (currentIndex < 0) return null; // Don't show progress bar on intro
+
+    const progressPercentage = ((currentIndex + 1) / totalSteps) * 100;
     
     const relevantSteps = STEPS.filter(step => {
-        if (step === 'details') return false;
+        if (step === 'details' || step === 'introduction') return false;
         if (!hasFantasyStep && step === 'fantasy') return false;
         return true;
     });
@@ -111,8 +118,8 @@ const ProgressBar = ({ currentStep, hasFantasyStep }: { currentStep: string, has
                 {relevantSteps.map((step, index) => (
                     <span key={step} className={cn(
                         "transition-colors",
-                        index + 1 < currentIndex ? 'text-primary font-semibold' : '',
-                        index + 1 === currentIndex ? 'text-accent font-bold' : ''
+                        index < currentIndex ? 'text-primary font-semibold' : '',
+                        index === currentIndex ? 'text-accent font-bold' : ''
                     )}>
                         {getStepLabel(step)}
                     </span>
@@ -128,7 +135,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const profileId = use(params).id ? parseInt(use(params).id, 10) : 0;
   const selectedProfile = mockProfiles.find(p => p.id === profileId);
 
-  const [currentStep, setCurrentStep] = useState<'details' | 'calendar' | 'timing' | 'location' | 'intention' | 'fantasy' | 'pricing'>('details');
+  const [currentStep, setCurrentStep] = useState<Step>('details');
   const [animationDirection, setAnimationDirection] = useState<'forward' | 'backward'>('forward');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string | undefined>();
@@ -162,7 +169,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const firstAvailableDate = addDays(new Date(), 5);
   const availableDays = getNextAvailableDays(firstAvailableDate);
 
-  const goToStep = (step: 'details' | 'calendar' | 'timing' | 'location' | 'intention' | 'fantasy' | 'pricing') => {
+  const goToStep = (step: Step) => {
     const currentIndex = STEPS.indexOf(currentStep);
     const nextIndex = STEPS.indexOf(step);
     setAnimationDirection(nextIndex > currentIndex ? 'forward' : 'backward');
@@ -171,7 +178,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
 
 
   const handleScheduleClick = () => {
-    goToStep('calendar');
+    goToStep('introduction');
   };
 
   const handleDateSelect = (date: Date | undefined) => {
@@ -312,6 +319,26 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     const animationClass = animationDirection === 'forward' ? 'animate-slide-in-from-right' : 'animate-slide-in-from-left';
 
     switch (currentStep) {
+        case 'introduction':
+            return (
+                <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
+                     <CardContent className="p-6 flex flex-col items-center text-center">
+                        <div className="p-4 bg-accent/10 rounded-full mb-4 border border-accent/20 animate-icon-in">
+                            <Sparkle className="h-10 w-10 text-accent" />
+                        </div>
+                        <h2 className="text-2xl font-bold mb-2 animate-title-in">Chega de Conversa Furada</h2>
+                        <p className="text-muted-foreground mb-6 animate-desc-in">
+                            Você está a poucos passos de **garantir** seu encontro com {selectedProfile.name}. Sem enrolação, sem "vamos ver", sem perda de tempo. Agende e o encontro **acontece**. Simples assim.
+                        </p>
+                        <div className="flex justify-center gap-4 w-full animate-step-item">
+                             <Button variant="ghost" onClick={() => goToStep('details')}>Voltar ao Perfil</Button>
+                             <Button onClick={() => goToStep('calendar')} variant="accent" className="transition-transform active:scale-95">
+                                Começar Agendamento
+                            </Button>
+                        </div>
+                     </CardContent>
+                 </Card>
+            );
         case 'calendar':
             return (
                  <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
@@ -335,7 +362,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             ))}
                         </div>
                         <div className="flex justify-between mt-6">
-                            <Button variant="ghost" onClick={() => goToStep('details')}>Voltar</Button>
+                            <Button variant="ghost" onClick={() => goToStep('introduction')}>Voltar</Button>
                             <Button onClick={handleDateConfirm} disabled={!selectedDate} variant="accent" className="transition-transform active:scale-95">
                                 Confirmar Data
                             </Button>
@@ -701,7 +728,5 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
-
-    
 
     

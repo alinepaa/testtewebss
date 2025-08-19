@@ -119,8 +119,8 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   };
 
   const handleComplete = () => {
-    router.replace('/app', { scroll: false });
-    onComplete(); 
+    router.replace('/app', { scroll: false }); 
+    onComplete();
   };
 
 
@@ -194,9 +194,9 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
     if (step.type === 'info_with_cards') {
         return (
             <div className="flex flex-col lg:flex-row items-center gap-8 md:gap-12 w-full justify-center">
-                <div className="relative flex-shrink-0 flex items-center justify-center w-64 h-64 md:w-72 md:h-72">
-                    <PreviewCard imageSrc="https://i.imgpost.net/2025/08/18/Cclh4.png" name="Julia" age={24} className="z-10 -rotate-12 animate-card-float-in-left" />
-                    <PreviewCard imageSrc="https://i.imgpost.net/2025/08/18/CclvA.png" name="Sofia" age={22} className="absolute rotate-12 animate-card-float-in-right" />
+                <div className="relative flex-shrink-0 flex items-center justify-center w-64 h-64 md:w-80 md:h-72 -space-x-16">
+                    <PreviewCard imageSrc="https://i.imgpost.net/2025/08/18/CczOt.png" name="Julia" age={24} className="z-10 -rotate-12 animate-card-float-in-left" />
+                    <PreviewCard imageSrc="https://i.imgpost.net/2025/08/18/Cczkk.png" name="Sofia" age={22} className="rotate-12 animate-card-float-in-right" />
                 </div>
                  <p className="max-w-md text-lg md:text-xl text-muted-foreground animate-desc-in text-center lg:text-left">{step.description}</p>
             </div>

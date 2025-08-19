@@ -344,16 +344,17 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                  <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                      <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
-                        <h2 className="text-2xl font-bold text-center mb-2">Escolha uma data</h2>
-                        <p className="text-muted-foreground text-center mb-6">
+                        <h2 className="text-2xl font-bold text-center mb-2 animate-title-in" style={{animationDelay: '100ms'}}>Escolha uma data</h2>
+                        <p className="text-muted-foreground text-center mb-6 animate-desc-in" style={{animationDelay: '200ms'}}>
                             Para garantir a melhor experiência, {selectedProfile.name} está disponível para encontros a partir de <strong>{format(firstAvailableDate, "dd 'de' MMMM", { locale: ptBR })}</strong>.
                         </p>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                            {availableDays.map(day => (
+                            {availableDays.map((day, index) => (
                                 <Button 
                                     key={day.toString()}
                                     variant={selectedDate && format(day, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd') ? 'accent' : 'outline'}
-                                    className="flex flex-col h-auto py-3 transition-transform active:scale-95"
+                                    className="flex flex-col h-auto py-3 transition-transform active:scale-95 animate-step-item"
+                                    style={{'--delay': `${300 + index * 50}ms`} as React.CSSProperties}
                                     onClick={() => handleDateSelect(day)}
                                 >
                                     <span className="font-bold text-lg capitalize">{format(day, 'eee', { locale: ptBR })}</span>
@@ -361,7 +362,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 </Button>
                             ))}
                         </div>
-                        <div className="flex justify-between mt-6">
+                        <div className="flex justify-between mt-6 animate-step-item" style={{'--delay': '700ms'}}>
                             <Button variant="ghost" onClick={() => goToStep('introduction')}>Voltar</Button>
                             <Button onClick={handleDateConfirm} disabled={!selectedDate} variant="accent" className="transition-transform active:scale-95">
                                 Confirmar Data
@@ -375,23 +376,24 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                  <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                      <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
-                        <h2 className="text-2xl font-bold text-center mb-2">Escolha um horário</h2>
-                        <p className="text-muted-foreground text-center mb-6">
+                        <h2 className="text-2xl font-bold text-center mb-2 animate-title-in" style={{animationDelay: '100ms'}}>Escolha um horário</h2>
+                        <p className="text-muted-foreground text-center mb-6 animate-desc-in" style={{animationDelay: '200ms'}}>
                             Para o dia {selectedDate && format(selectedDate, "dd/MM/yyyy", { locale: ptBR })}, qual horário prefere?
                         </p>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                            {availableTimes.map(time => (
+                            {availableTimes.map((time, index) => (
                                 <Button 
                                     key={time}
                                     variant={selectedTime === time ? 'accent' : 'outline'}
-                                    className="flex flex-col h-auto py-3 transition-transform active:scale-95"
+                                    className="flex flex-col h-auto py-3 transition-transform active:scale-95 animate-step-item"
+                                    style={{'--delay': `${300 + index * 50}ms`} as React.CSSProperties}
                                     onClick={() => handleTimeSelect(time)}
                                 >
                                     <span className="font-bold text-lg">{time}</span>
                                 </Button>
                             ))}
                         </div>
-                        <div className="flex justify-between mt-6">
+                        <div className="flex justify-between mt-6 animate-step-item" style={{'--delay': '700ms'}}>
                             <Button variant="ghost" onClick={() => goToStep('calendar')}>Voltar</Button>
                             <Button onClick={handleTimeConfirm} disabled={!selectedTime} variant="accent" className="transition-transform active:scale-95">
                                 Confirmar Horário
@@ -405,14 +407,14 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                     <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
-                        <h2 className="text-2xl font-bold text-center mb-2">Onde será o encontro?</h2>
-                        <p className="text-muted-foreground text-center mb-6">Escolha o local que mais lhe agrada para a ocasião.</p>
+                        <h2 className="text-2xl font-bold text-center mb-2 animate-title-in" style={{animationDelay: '100ms'}}>Onde será o encontro?</h2>
+                        <p className="text-muted-foreground text-center mb-6 animate-desc-in" style={{animationDelay: '200ms'}}>Escolha o local que mais lhe agrada para a ocasião.</p>
                         <RadioGroup value={selectedLocation} onValueChange={setSelectedLocation}>
                             <div className="space-y-4">
-                                {locationOptions.map((option) => {
+                                {locationOptions.map((option, index) => {
                                     const Icon = option.icon;
                                     return (
-                                        <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95">
+                                        <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95 animate-step-item" style={{'--delay': `${300 + index * 100}ms`} as React.CSSProperties}>
                                             <div className="flex items-center gap-3">
                                                 <Icon className="h-5 w-5" />
                                                 <span className="font-bold">{option.label}</span>
@@ -423,7 +425,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 })}
                             </div>
                         </RadioGroup>
-                    <div className="flex justify-between items-center gap-4 mt-6">
+                    <div className="flex justify-between items-center gap-4 mt-6 animate-step-item" style={{'--delay': '700ms'}}>
                         <Button variant="ghost" onClick={() => goToStep('timing')}>Voltar</Button>
                         <Button onClick={handleLocationConfirm} disabled={!selectedLocation} variant="accent" className="transition-transform active:scale-95">
                            Confirmar Local
@@ -437,14 +439,14 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                     <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
-                        <h2 className="text-2xl font-bold text-center mb-2">Qual a sua intenção?</h2>
-                        <p className="text-muted-foreground text-center mb-6">Nos conte o que você busca para que a experiência seja perfeita.</p>
+                        <h2 className="text-2xl font-bold text-center mb-2 animate-title-in" style={{animationDelay: '100ms'}}>Qual a sua intenção?</h2>
+                        <p className="text-muted-foreground text-center mb-6 animate-desc-in" style={{animationDelay: '200ms'}}>Nos conte o que você busca para que a experiência seja perfeita.</p>
                         <RadioGroup value={selectedIntention} onValueChange={setSelectedIntention}>
                             <div className="space-y-4">
-                                {intentionOptions.map((option) => {
+                                {intentionOptions.map((option, index) => {
                                     const Icon = option.icon;
                                     return (
-                                        <Label key={option.id} htmlFor={option.id} className="flex items-center gap-4 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95">
+                                        <Label key={option.id} htmlFor={option.id} className="flex items-center gap-4 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95 animate-step-item" style={{'--delay': `${300 + index * 100}ms`} as React.CSSProperties}>
                                             <Icon className="h-6 w-6 text-accent" />
                                             <div className="flex-1">
                                                 <p className="font-bold">{option.label}</p>
@@ -455,7 +457,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 })}
                             </div>
                         </RadioGroup>
-                    <div className="flex justify-between items-center gap-4 mt-6">
+                    <div className="flex justify-between items-center gap-4 mt-6 animate-step-item" style={{'--delay': '700ms'}}>
                         <Button variant="ghost" onClick={() => goToStep('location')}>Voltar</Button>
                         <Button onClick={handleIntentionConfirm} disabled={!selectedIntention} variant="accent" className="transition-transform active:scale-95">
                            Próximo Passo
@@ -469,14 +471,14 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                     <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
-                        <h2 className="text-2xl font-bold text-center mb-2">O que você tem em mente?</h2>
-                        <p className="text-muted-foreground text-center mb-6">Selecione tudo o que te agrada. Esta noite, suas vontades são ordens.</p>
+                        <h2 className="text-2xl font-bold text-center mb-2 animate-title-in" style={{animationDelay: '100ms'}}>O que você tem em mente?</h2>
+                        <p className="text-muted-foreground text-center mb-6 animate-desc-in" style={{animationDelay: '200ms'}}>Selecione tudo o que te agrada. Esta noite, suas vontades são ordens.</p>
                         <div className="space-y-4">
-                            {fantasyOptions.map((option) => {
+                            {fantasyOptions.map((option, index) => {
                                 const Icon = option.icon;
                                 const isChecked = selectedFantasies.includes(option.id);
                                 return (
-                                    <Label key={option.id} htmlFor={option.id} className={cn("flex items-center gap-4 rounded-md border-2 bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground transition-all active:scale-95", isChecked ? "border-accent bg-accent/10" : "border-muted")}>
+                                    <Label key={option.id} htmlFor={option.id} className={cn("flex items-center gap-4 rounded-md border-2 bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground transition-all active:scale-95 animate-step-item", isChecked ? "border-accent bg-accent/10" : "border-muted")} style={{'--delay': `${300 + index * 100}ms`} as React.CSSProperties}>
                                         <Icon className="h-6 w-6 text-accent" />
                                         <div className="flex-1">
                                             <p className="font-bold">{option.label}</p>
@@ -486,7 +488,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 );
                             })}
                         </div>
-                        <div className="flex justify-between items-center gap-4 mt-6">
+                        <div className="flex justify-between items-center gap-4 mt-6 animate-step-item" style={{'--delay': '700ms'}}>
                             <Button variant="ghost" onClick={() => goToStep('intention')}>Voltar</Button>
                             <Button onClick={handleFantasyConfirm} disabled={selectedFantasies.length === 0} variant="accent" className="transition-transform active:scale-95">
                                 Próximo Passo
@@ -500,15 +502,15 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                 <Card className={cn("w-full max-w-md mx-auto mt-8 border-none bg-secondary/50", animationClass)}>
                     <CardContent className="p-6">
                         <ProgressBar currentStep={currentStep} hasFantasyStep={hasFantasyStep} />
-                        <div className="text-center mb-4 p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                        <div className="text-center mb-4 p-3 bg-green-500/10 border border-green-500/20 rounded-lg animate-title-in" style={{animationDelay: '100ms'}}>
                            <p className="font-bold text-green-400">Parabéns! Você ganhou 50% de desconto no seu primeiro agendamento.</p> 
                         </div>
-                        <h2 className="text-2xl font-bold text-center mb-2">Qual será a duração?</h2>
-                        <p className="text-muted-foreground text-center mb-6">Estamos quase lá! Escolha quanto tempo deseja reservar para esta experiência incrível.</p>
+                        <h2 className="text-2xl font-bold text-center mb-2 animate-desc-in" style={{animationDelay: '200ms'}}>Qual será a duração?</h2>
+                        <p className="text-muted-foreground text-center mb-6 animate-desc-in" style={{animationDelay: '300ms'}}>Estamos quase lá! Escolha quanto tempo deseja reservar para esta experiência incrível.</p>
                         <RadioGroup value={selectedPricingId} onValueChange={setSelectedPricingId}>
                             <div className="space-y-4">
-                                {pricingOptions.map((option) => (
-                                    <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95">
+                                {pricingOptions.map((option, index) => (
+                                    <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95 animate-step-item" style={{'--delay': `${400 + index * 100}ms`} as React.CSSProperties}>
                                         <div className="flex items-center gap-3">
                                             <Clock className="h-5 w-5" />
                                             <span className="font-bold">{option.hours} {option.hours > 1 ? 'horas' : 'hora'}</span>
@@ -522,7 +524,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                                 ))}
                             </div>
                         </RadioGroup>
-                    <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 mt-6">
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 mt-6 animate-step-item" style={{'--delay': '700ms'}}>
                         <Button variant="ghost" onClick={() => goToStep(selectedIntention === 'sexo' ? 'fantasy' : 'intention')} className="w-full sm:w-auto">Voltar</Button>
                         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                             {userBalance > 0 && canUseBalance && (
@@ -728,5 +730,3 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
-
-    

@@ -15,6 +15,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Combobox } from '@/components/ui/combobox';
 import { cities } from '@/lib/cities';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { Card } from '@/components/ui/card';
 
 interface OnboardingTourProps {
   onComplete: () => void;
@@ -31,7 +33,7 @@ const steps = [
     icon: ShieldCheck,
     title: 'Imagine um Catálogo de Elite',
     description: 'Aqui, cada perfil é 100% verificado. Zero fakes, zero perda de tempo. Apenas mulheres reais e interessantes, prontas para um encontro de alto nível.',
-    type: 'info',
+    type: 'info_with_cards',
   },
   {
     icon: CalendarCheck,
@@ -69,6 +71,18 @@ const steps = [
   }
 ];
 
+const PreviewCard = ({ imageSrc, name, age, className }: { imageSrc: string, name: string, age: number, className?: string }) => {
+    return (
+        <Card className={cn("relative w-40 h-52 md:w-48 md:h-64 rounded-xl overflow-hidden shadow-2xl transform-gpu", className)}>
+            <Image src={imageSrc} alt={name} layout="fill" objectFit="cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            <div className="absolute bottom-0 p-3 text-white">
+                <h3 className="font-bold text-lg">{name}, {age}</h3>
+            </div>
+        </Card>
+    )
+}
+
 export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [isOpen, setIsOpen] = useState(true);
@@ -105,10 +119,8 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
   };
 
   const handleComplete = () => {
-    // Call the parent onComplete to hide the component
+    router.replace('/app', { scroll: false });
     onComplete(); 
-    // Then navigate to the discover page
-    router.push('/app');
   };
 
 
@@ -179,6 +191,18 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
             </>
         )
     }
+    if (step.type === 'info_with_cards') {
+        return (
+            <div className="flex flex-col lg:flex-row items-center gap-8 md:gap-12 w-full justify-center">
+                <div className="relative flex-shrink-0 flex items-center justify-center w-64 h-64 md:w-72 md:h-72">
+                    <PreviewCard imageSrc="https://i.imgpost.net/2025/08/18/Cclh4.png" name="Julia" age={24} className="z-10 -rotate-12 animate-card-float-in-left" />
+                    <PreviewCard imageSrc="https://i.imgpost.net/2025/08/18/CclvA.png" name="Sofia" age={22} className="absolute rotate-12 animate-card-float-in-right" />
+                </div>
+                 <p className="max-w-md text-lg md:text-xl text-muted-foreground animate-desc-in text-center lg:text-left">{step.description}</p>
+            </div>
+        )
+    }
+
     return <div className="max-w-xl text-lg md:text-xl text-muted-foreground animate-desc-in">{step.description}</div>;
   };
 
@@ -200,13 +224,13 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
 
         <div className="relative flex-1 flex flex-col items-center justify-center text-center overflow-hidden z-10">
           <div key={animationKey} className={cn(
-              "flex flex-col items-center justify-center",
+              "flex flex-col items-center justify-center w-full",
                animationDirection === 'forward' ? 'animate-slide-in-right' : 'animate-slide-in-left'
           )}>
-            <div className="p-4 rounded-full border-4 border-primary/20 bg-secondary/50 animate-icon-in">
+            <div className={cn("p-4 rounded-full border-4 border-primary/20 bg-secondary/50 animate-icon-in", step.type === 'info_with_cards' && 'hidden')}>
                 <StepIcon className="h-12 w-12 text-primary" />
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold font-headline mt-6 mb-4 animate-title-in">{steps[currentStep].title}</h2>
+            <h2 className={cn("text-4xl md:text-5xl font-bold font-headline mt-6 mb-4 animate-title-in", step.type === 'info_with_cards' && 'lg:hidden')}>{steps[currentStep].title}</h2>
             {renderDescription()}
           </div>
         </div>

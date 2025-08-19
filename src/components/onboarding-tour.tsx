@@ -189,8 +189,9 @@ export function OnboardingTour({ onComplete }: OnboardingTourProps) {
                     items={cities}
                     value={profileData.city}
                     onChange={(value) => handleInputChange('city', value)}
-                    placeholder="Comece a digitar o nome da sua cidade..."
+                    placeholder="Selecione sua cidade"
                     className="mt-6 max-w-sm w-full animate-step-item"
+                    buttonClassName="text-center text-lg h-12 bg-secondary/80 border-white/20 text-foreground placeholder:text-muted-foreground hover:bg-secondary/90 hover:text-foreground"
                     style={{'--delay': '400ms'} as React.CSSProperties}
                     onKeyDown={(e) => {if(e.key === 'Enter') {e.preventDefault(); handleNext();}}}
                  />

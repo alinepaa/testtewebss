@@ -25,8 +25,8 @@ interface OnboardingTourProps {
 const steps = [
   {
     icon: Flame,
-    title: 'Chega de Incerteza.',
-    description: 'Cansado de dar "match" e a conversa não levar a lugar nenhum? Aqui é diferente. Você escolhe com quem quer sair e o encontro simplesmente acontece.',
+    title: 'Quer sair com mulheres incríveis?',
+    description: 'Imagine escolher a companhia ideal na sua região, seja para um jantar, assistir a um filme ou para uma noite especial, com a certeza de que o encontro vai acontecer. Aqui, você tem o poder de escolher.',
     type: 'info',
   },
   {

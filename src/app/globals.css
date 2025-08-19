@@ -127,6 +127,15 @@
     }
   }
 
+  @keyframes pulse-accent {
+      0%, 100% {
+          box-shadow: 0 0 0 0 hsl(var(--accent) / 0.7);
+      }
+      50% {
+          box-shadow: 0 0 0 0.75rem hsl(var(--accent) / 0);
+      }
+  }
+
   @keyframes fadeOutSplash {
     0% {
       opacity: 1;
@@ -221,6 +230,10 @@
     animation: pulseFlame 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
+  .animate-pulse-accent {
+    animation: pulse-accent 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
   .animate-fadeOutSplash {
     animation: fadeOutSplash 2.5s forwards;
   }
@@ -249,5 +262,3 @@
     .animate-desc-in { animation: desc-in 0.5s 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards; opacity: 0; }
     .animate-step-item { animation: step-item 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; opacity: 0; animation-delay: var(--delay, 0.4s); }
 }
-
-    

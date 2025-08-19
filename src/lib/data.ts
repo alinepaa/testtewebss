@@ -37,11 +37,11 @@ export const mockProfiles: Profile[] = [
     isHot: true,
     reviews: [
         { text: 'Intensa e muito envolvente. Jéssica sabe como criar um clima inesquecível. Recomendo!', author: 'Carlos H.'},
-        { text: 'Uma noite de muitas risadas e provocações. Exatamente o que eu procurava.', author: 'André P.'}
+        { text: 'Uma noite de muitas provocações e pegada forte. Exatamente o que eu procurava.', author: 'André P.'}
     ],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
     specialties: ['Jantar Romântico', 'Conversas Picantes', 'Experiência GFE', 'Massagem Sensual', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Homens decididos', 'Vinho tinto', 'Lugares discretos', 'Inteligência e bom humor'],
+    likes: ['Homens decididos', 'Vinho tinto', 'Lugares discretos', 'Pegada forte'],
     dislikes: ['Atrasos', 'Falta de higiene', 'Gente grudenta', 'Conversa fiada'],
     faq: [
         { question: 'Você atende em motel?', answer: 'Sim, podemos nos encontrar em um motel da sua escolha, desde que seja seguro e de boa qualidade.'},
@@ -64,7 +64,7 @@ export const mockProfiles: Profile[] = [
     ],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Acompanhante para Eventos', 'Noite de Fetiches', 'Sessão de Dominação', 'Dança Privada', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Homens com atitude', 'Sapatos de salto', 'Sussurros no ouvido', 'Lugares sofisticados'],
+    likes: ['Homens com atitude', 'Sapatos de salto', 'Sussurros no ouvido', 'Ordens e obediência'],
     dislikes: ['Indecisão', 'Grosseria', 'Ciúmes', 'Pessoas controladoras'],
     faq: [
         { question: 'Você tem algum fetiche específico?', answer: 'Tenho vários! Adoro explorar fetiches com calçados, tecidos e alguns jogos de poder. Se você tiver algo em mente, podemos conversar abertamente sobre.'},
@@ -87,7 +87,7 @@ export const mockProfiles: Profile[] = [
     ],
     availability: { 'Segunda': 'Tarde', 'Terça': 'Tarde/Noite', 'Quarta': 'Tarde', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Dia todo', 'Domingo': 'Dia todo' },
     specialties: ['Aventura ao Ar Livre', 'Shibari (amarração)', 'Jogos de Dominação', 'Encontro com Adrenalina', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Desafios', 'Espontaneidade', 'Natureza', 'Homens que me dominem (ou tentem)'],
+    likes: ['Desafios', 'Espontaneidade', 'Sexo intenso', 'Homens que me dominem (ou tentem)'],
     dislikes: ['Rotina', 'Preguiça', 'Falta de imaginação', 'Gente medrosa'],
     faq: [
         { question: 'O que é Shibari?', answer: 'É uma arte japonesa de amarração com cordas. Podemos explorar desde amarrações simples e sensuais até as mais complexas, sempre com segurança e consentimento.'},
@@ -104,10 +104,10 @@ export const mockProfiles: Profile[] = [
     distance: 1,
     isOnline: false,
     isHot: true,
-    reviews: [{ text: "A Fernanda tem um toque mágico. O jantar foi incrível e a noite, melhor ainda.", author: "João V." }, { text: "Uma experiência para todos os sentidos. Recomendo muito.", author: "Rafael B." }],
+    reviews: [{ text: "A Fernanda tem um toque mágico. A noite foi uma experiência para todos os sentidos.", author: "João V." }, { text: "Uma experiência para todos os sentidos. Recomendo muito.", author: "Rafael B." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Tarde', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Jantar Afrodisíaco', 'Massagem Relaxante', 'Food Play', 'Degustação de Vinhos', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Conversa inteligente', 'Cozinhar a dois', 'Explorar sabores e corpos', 'Música ambiente'],
+    likes: ['Explorar sabores e corpos', 'Beijos molhados', 'Sussurros', 'Toques suaves'],
     dislikes: ['Pressa', 'Fast-food', 'Falta de apetite (para tudo)', 'Ignorância'],
     faq: [{ question: 'O que é Food Play?', answer: 'É a arte de usar alimentos como parte da sedução e do prazer. Chocolate, frutas, chantilly... a imaginação é o limite, sempre com higiene e diversão.' }]
   },
@@ -124,7 +124,7 @@ export const mockProfiles: Profile[] = [
     reviews: [{ text: 'Uau! A Larissa tem uma energia que não acaba. Prepare-se!', author: 'Bruno C.' }, { text: 'Para quem gosta de intensidade, é a mulher perfeita. Mal posso esperar pelo próximo.', author: 'Thiago F.' }],
     availability: { 'Segunda': 'Manhã/Noite', 'Terça': 'Manhã', 'Quarta': 'Manhã/Noite', 'Quinta': 'Manhã', 'Sexta': 'Dia todo', 'Sábado': 'Dia todo', 'Domingo': 'Tarde/Noite' },
     specialties: ['Treino a dois', 'Encontro na Praia', 'Noite Intensa', 'Companhia para Corridas', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Homens ativos', 'Desafios físicos', 'Suor', 'Conversa direta'],
+    likes: ['Homens com fôlego', 'Desafios físicos', 'Suor', 'Sexo selvagem'],
     dislikes: ['Sedentarismo', 'Reclamações', 'Gente mole', 'Desculpas'],
     faq: [{ question: 'Precisamos mesmo treinar?', answer: 'Não é obrigatório, mas se você gosta de se cuidar e tem um bom preparo, com certeza vamos nos dar muito bem em todos os sentidos!' }]
   },
@@ -139,12 +139,12 @@ export const mockProfiles: Profile[] = [
     isOnline: false,
     isHot: true,
     reviews: [
-        { text: 'A Amanda tem uma pegada incrível. Se você curte rock e mulheres com atitude, achou a pessoa certa.', author: 'Lucas R.' },
+        { text: 'A Amanda tem uma pegada incrível. Se você curte mulheres com atitude, achou a pessoa certa.', author: 'Lucas R.' },
         { text: 'Fomos a um show e foi a melhor noite em muito tempo. Ela é demais!', author: 'Daniel A.' }
     ],
     availability: { 'Segunda': 'Tarde', 'Terça': 'Tarde', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Noite' },
     specialties: ['Acompanhante para Shows', 'Noite de Rock', 'Figurino de Couro', 'Bar com Sinuca', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Atitude', 'Cerveja gelada', 'Jaqueta de couro', 'Música alta'],
+    likes: ['Atitude', 'Pegada forte', 'Jaqueta de couro', 'Sexo intenso'],
     dislikes: ['Pagode', 'Gente fresca', 'Conversa chata', 'Falta de personalidade'],
     faq: [
         { question: 'Qual sua banda favorita?', answer: 'Difícil escolher uma! Gosto muito de Guns N\' Roses, Metallica, AC/DC... O bom e velho rock n\' roll. Qual a sua?' }
@@ -162,11 +162,11 @@ export const mockProfiles: Profile[] = [
     isHot: true,
     reviews: [
         { text: 'A Sofia é super criativa e divertida. Entrou na brincadeira e tornou tudo mais excitante.', author: 'Matheus H.' },
-        { text: 'A melhor noite de RPG da minha vida, e nem foi na mesa. ;) Recomendo!', author: 'Guilherme T.' }
+        { text: 'A melhor noite de roleplay da minha vida, e nem foi na mesa. ;) Recomendo!', author: 'Guilherme T.' }
     ],
     availability: { 'Segunda': 'Tarde', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Tarde', 'Sexta': 'Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde/Noite' },
     specialties: ['Role-playing (RPG)', 'Noite de Jogos', 'Fantasias Temáticas', 'Maratona de Séries', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Criatividade', 'Bom humor', 'Jogos de tabuleiro e videogame', 'Homens inteligentes'],
+    likes: ['Criatividade', 'Fantasias ousadas', 'Jogos de sedução', 'Homens que entram na brincadeira'],
     dislikes: ['Monotonia', 'Gente sem imaginação', 'Spoilers', 'Levar o jogo a sério demais'],
     faq: [
         { question: 'Você tem fantasias prontas?', answer: 'Tenho algumas sim! De personagens de jogos a temas clássicos. Mas também adoro criar algo novo se você tiver uma ideia.' }
@@ -188,7 +188,7 @@ export const mockProfiles: Profile[] = [
     ],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Tarde', 'Quinta': 'Noite', 'Sexta': 'Dia todo', 'Sábado': 'Dia todo', 'Domingo': 'Tarde' },
     specialties: ['Aventura em Local Público', 'Companhia para Viagens', 'Encontro Surpresa', 'Exploração Urbana', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Espontaneidade', 'Adrenalina', 'Boas histórias', 'Homens que topam tudo'],
+    likes: ['Espontaneidade', 'Adrenalina', 'Lugares inusitados', 'Homens que topam tudo'],
     dislikes: ['Planejamento excessivo', 'Gente reclamona', 'Ficar em casa', 'Medo de arriscar'],
     faq: [
         { question: 'Você realmente topa encontros em lugares públicos?', answer: 'Com certeza! A emoção do proibido é excitante. Claro, sempre com bom senso e em locais que garantam nossa discrição e segurança.' }
@@ -209,8 +209,8 @@ export const mockProfiles: Profile[] = [
         { text: 'Inteligente, dominadora e elegante. A combinação perfeita.', author: 'Eduardo C.' }
     ],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
-    specialties: ['Sessão de Dominação Leve', 'Conversa Intelectual', 'Degustação de Vinhos', 'Treinamento de Submissos', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Obediência', 'Inteligência', 'Poder', 'Homens que sabem seu lugar'],
+    specialties: ['Sessão de Dominação Leve', 'Conversa com ordens', 'Adoração de Pés', 'Treinamento de Submissos', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Obediência', 'Controle', 'Poder', 'Homens que sabem seu lugar'],
     dislikes: ['Insubordinação', 'Burrice', 'Teimosia', 'Falta de classe'],
     faq: [
         { question: 'Preciso ter experiência com dominação?', answer: 'Não necessariamente. Gosto de ensinar e guiar iniciantes. O mais importante é a vontade de se entregar e seguir minhas instruções.' }
@@ -251,7 +251,7 @@ export const mockProfiles: Profile[] = [
     reviews: [{ text: "Criativa e intensa, a noite com a Carolina foi uma obra de arte.", author: "Sérgio W." }],
     availability: { 'Segunda': 'Tarde/Noite', 'Terça': 'Noite', 'Quarta': 'Tarde', 'Quinta': 'Noite', 'Sexta': 'Tarde/Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
     specialties: ['Pintura Corporal', 'Sessão de Fotos Sensuais', 'Performance Artística', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Criatividade', 'Mentes abertas', 'Museus', 'Corpos como tela'],
+    likes: ['Criatividade', 'Corpos como tela', 'Mentes abertas', 'Explorar sentidos'],
     dislikes: ['Falta de imaginação', 'Conversa superficial', 'Regras rígidas'],
     faq: [{ question: "Preciso entender de arte?", answer: "De forma alguma! A única coisa que você precisa é ter a mente aberta para experimentar e se divertir." }]
   },
@@ -268,7 +268,7 @@ export const mockProfiles: Profile[] = [
     reviews: [{ text: "A Isabela tem o dom das palavras. Ela sabe exatamente o que dizer para levar a noite a outro nível.", author: "Roberto M." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
     specialties: ['Dirty Talk', 'Leitura Erótica', 'Role-play por texto', 'Conversas profundas', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Inteligência', 'Vozes graves', 'Segredos', 'Livros com anotações'],
+    likes: ['Vozes graves', 'Segredos sussurrados', 'Intimidade', 'Imaginação fértil'],
     dislikes: ['Monossílabos', 'Erros de português', 'Gente que não sabe ouvir'],
     faq: [{ question: "Você se sente confortável com qualquer tipo de conversa?", answer: "Sou bem aberta a explorar fantasias e desejos através das palavras. O importante é que haja respeito e consentimento mútuo." }]
   },
@@ -285,7 +285,7 @@ export const mockProfiles: Profile[] = [
     reviews: [{ text: "O melhor jantar da minha vida, e a sobremesa foi ainda melhor. Gabriela é incrível.", author: "Alexandre F." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Noite' },
     specialties: ['Jantar Íntimo', 'Food Play', 'Aula de Culinária Sensual', 'Harmonização de Vinhos', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Sabores exóticos', 'Comer sem pressa', 'Cozinhar a dois', 'Elogios'],
+    likes: ['Sabores exóticos', 'Comer sem pressa', 'Lamber os dedos', 'Elogios'],
     dislikes: ['Gente que não come de tudo', 'Pressa para terminar o jantar', 'Celular na mesa'],
     faq: [{ question: "Preciso saber cozinhar?", answer: "Não! Adoro cozinhar para meus convidados. Se quiser participar, será um prazer, mas você também pode só relaxar e aproveitar." }]
   },
@@ -302,8 +302,8 @@ export const mockProfiles: Profile[] = [
     reviews: [{ text: "Se você quer agito, a Letícia é a pessoa certa. Que noite!", author: "Renato P." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Acompanhante para Baladas', 'Esquenta Divertido', 'Road Trip de Fim de Semana', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Música eletrônica', 'Festivais', 'Nascer do sol', 'Decisões de última hora'],
-    dislikes: ['Ficar em casa no sábado', 'Gente desanimada', 'Reclamar de som alto'],
+    likes: ['Música eletrônica', 'Festivais', 'Nascer do sol', 'Não ter hora pra acabar'],
+    dislikes: ['Ficar parado', 'Música ruim', 'Gente que bebe demais e não se garante', 'Ir embora cedo'],
     faq: [{ question: "Qual seu tipo de balada preferida?", answer: "Gosto de tudo, mas meu forte é música eletrônica! Mas topo desde um barzinho com rock ao vivo até um festival de hip-hop. O importante é a diversão." }]
   },
   {
@@ -318,8 +318,8 @@ export const mockProfiles: Profile[] = [
     isHot: true,
     reviews: [{ text: "A Nicole é uma artista, em todos os sentidos. Uma mulher fascinante.", author: "Diego S." }],
     availability: { 'Segunda': 'Tarde/Noite', 'Terça': 'Tarde/Noite', 'Quarta': 'Tarde', 'Quinta': 'Tarde/Noite', 'Sexta': 'Tarde/Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
-    specialties: ['Visita a Estúdios de Tatuagem', 'Desenho a Quatro Mãos', 'Conversas sobre Arte', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Pessoas tatuadas', 'Histórias por trás das tatuagens', 'Desenhar', 'Café forte'],
+    specialties: ['Visita a Estúdios de Tatuagem', 'Desenho a Quatro Mãos', 'Adoração corporal', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Pessoas tatuadas', 'Histórias por trás das tatuagens', 'Arranhões', 'Café forte'],
     dislikes: ['Preconceito com tatuagem', 'Falta de criatividade', 'Conversa fiada'],
     faq: [{ question: "Você pode me tatuar?", answer: "Minha profissão e meus encontros são coisas separadas. Durante nosso tempo juntos, o foco é a nossa conexão, mas adoraria ver suas tattoos e ouvir sobre elas!" }]
   },
@@ -333,10 +333,10 @@ export const mockProfiles: Profile[] = [
     distance: 1.5,
     isOnline: true,
     isHot: false,
-    reviews: [{ text: "Valentina é uma deusa na cozinha e fora dela. Experiência de alto nível.", author: "Marcelo A." }],
+    reviews: [{ text: "Valentina é uma deusa na cama. Experiência de alto nível.", author: "Marcelo A." }],
     availability: { 'Segunda': 'Tarde', 'Terça': 'Tarde', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
-    specialties: ['Jantar Exclusivo', 'Degustação Guiada', 'Cozinha Sensorial', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Ingredientes frescos', 'Vinhos encorpados', 'Inteligência', 'Apreciar o momento'],
+    specialties: ['Jantar Exclusivo', 'Degustação Guiada', 'Sedução com vinho', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Vinhos encorpados', 'Beijos lentos', 'Inteligência', 'Apreciar o momento'],
     dislikes: ['Gente apressada', 'Falta de paladar', 'Desperdício de comida'],
     faq: [{ question: "Você tem alguma restrição alimentar?", answer: "Sou bem flexível na cozinha! Se você tiver alguma restrição ou preferência, é só me avisar com antecedência que preparo algo especial." }]
   },
@@ -384,10 +384,10 @@ export const mockProfiles: Profile[] = [
     distance: 11,
     isOnline: true,
     isHot: false,
-    reviews: [{ text: "Uma mulher com um olhar único sobre o mundo e sobre as pessoas. O encontro com a Heloísa foi inspirador.", author: "Paulo N." }],
+    reviews: [{ text: "Uma mulher com um olhar único sobre o corpo. O encontro com a Heloísa foi inspirador.", author: "Paulo N." }],
     availability: { 'Segunda': 'Tarde/Noite', 'Terça': 'Tarde', 'Quarta': 'Tarde', 'Quinta': 'Tarde', 'Sexta': 'Tarde', 'Sábado': 'Tarde', 'Domingo': 'Tarde' },
-    specialties: ['Ensaio Fotográfico Sensual', 'Exploração de Locais Abandonados', 'Ver o Pôr do Sol', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Luz natural', 'Lugares com história', 'Conversas filosóficas', 'Olhares sinceros'],
+    specialties: ['Ensaio Fotográfico Sensual', 'Nudez Artística', 'Exploração Corporal', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Luz natural', 'Corpos reais', 'Olhares sinceros', 'Vulnerabilidade'],
     dislikes: ['Poses forçadas', 'Falta de sensibilidade', 'Lugares comuns'],
     faq: [{ question: "As fotos do nosso encontro serão divulgadas?", answer: "De jeito nenhum! As fotos que tiramos juntos são um registro nosso, um segredo. A discrição é total." }]
   },
@@ -395,7 +395,7 @@ export const mockProfiles: Profile[] = [
     id: 20,
     name: 'Manuela',
     age: 31,
-    bio: 'Decidida e sei o que quero. Gosto de homens que me desafiem durante o dia e se rendam aos meus desejos à noite. No nosso jogo, o prêmio é o prazer e eu sempre venço.',
+    bio: 'Decidida e sei o que quero. Gosto de homens que me desafiem e se rendam aos meus desejos à noite. No nosso jogo, o prêmio é o prazer e eu sempre venço.',
     interests: ['Jogos de poder', 'Dominação', 'Inteligência', 'Prazer e negócios'],
     photos: ['https://i.imgpost.net/2025/08/14/CSWNh.png'],
     distance: 9,
@@ -404,7 +404,7 @@ export const mockProfiles: Profile[] = [
     reviews: [{ text: "Manuela é uma mulher poderosa. O encontro foi uma mistura de admiração e desejo. Impressionante.", author: "Ricardo J." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Noite', 'Domingo': 'Tarde' },
     specialties: ['Jantar de Negócios', 'Aconselhamento Estratégico', 'Sessão de Dominação Financeira', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Ambição', 'Inteligência emocional', 'Whisky', 'Conversas sobre o mercado'],
+    likes: ['Ambição', 'Poder', 'Whisky', 'Conversas sobre o mercado'],
     dislikes: ['Incompetência', 'Vitimismo', 'Pessoas acomodadas'],
     faq: [{ question: "O que é Dominação Financeira?", answer: "É um fetiche onde o prazer está no poder e controle sobre os recursos financeiros. É mais uma dinâmica psicológica do que transacional. Podemos conversar sobre limites e como isso funciona se tiver interesse." }]
   },
@@ -421,7 +421,7 @@ export const mockProfiles: Profile[] = [
     reviews: [{ text: "A Laura tem uma paz que contagia e uma energia que surpreende. Uma experiência renovadora.", author: "Fábio P." }],
     availability: { 'Segunda': 'Manhã', 'Terça': 'Manhã/Tarde', 'Quarta': 'Manhã', 'Quinta': 'Tarde', 'Sexta': 'Noite', 'Sábado': 'Tarde', 'Domingo': 'Tarde/Noite' },
     specialties: ['Yoga a dois', 'Massagem Tântrica', 'Meditação Guiada', 'Conexão Espiritual', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Silêncio', 'Natureza', 'Conversas profundas', 'Pessoas conscientes'],
+    likes: ['Silêncio', 'Natureza', 'Toques suaves', 'Pessoas conscientes'],
     dislikes: ['Barulho excessivo', 'Estresse', 'Superficialidade', 'Energia negativa'],
     faq: [{ question: "O que é massagem tântrica?", answer: "É uma massagem terapêutica que utiliza toques suaves por todo o corpo para despertar a energia vital e a sensibilidade, promovendo um estado de relaxamento profundo e conexão." }]
   },
@@ -429,8 +429,8 @@ export const mockProfiles: Profile[] = [
     id: 22,
     name: 'Rafaela',
     age: 23,
-    bio: 'Fascinada pela mente humana. Adoro conversas que me fazem pensar e toques que me fazem sentir. O que se passa na sua cabeça? Me conte suas fantasias mais secretas e talvez eu as realize.',
-    interests: ['Conversas profundas', 'Fantasias secretas', 'Intimidade', 'Conexão mental'],
+    bio: 'Fascinada pela mente e pelo corpo. Adoro conversas que me fazem pensar e toques que me fazem sentir. O que se passa na sua cabeça? Me conte suas fantasias mais secretas e talvez eu as realize.',
+    interests: ['Conversas profundas', 'Fantasias secretas', 'Intimidade', 'Conexão mental e física'],
     photos: ['https://i.imgpost.net/2025/08/14/CSnVP.png'],
     distance: 4,
     isOnline: true,
@@ -486,10 +486,10 @@ export const mockProfiles: Profile[] = [
     distance: 5,
     isOnline: true,
     isHot: false,
-    reviews: [{ text: "Uma noite com a Olívia é uma aula de sabores e sensações. Elegante, inteligente e muito envolvente.", author: "Arthur B." }],
+    reviews: [{ text: "Uma noite com a Olívia é uma aula de sabores e sensações. Elegante e muito envolvente.", author: "Arthur B." }],
     availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Tarde/Noite', 'Domingo': 'Tarde' },
-    specialties: ['Degustação de Vinhos', 'Harmonização com Queijos', 'Jantar Sofisticado', 'Conversa a luz de velas', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
-    likes: ['Vinhos franceses', 'Lugares aconchegantes', 'Inteligência', 'Cavalheirismo'],
+    specialties: ['Degustação de Vinhos', 'Harmonização com Queijos', 'Jantar Sofisticado', 'Sedução', 'Bares', 'Baladas', 'Festas', 'Acompanhante de Luxo', 'Motel', 'Casa'],
+    likes: ['Vinhos franceses', 'Lugares aconchegantes', 'Beijos lentos', 'Cavalheirismo'],
     dislikes: ['Gente que não sabe apreciar um bom vinho', 'Barulho', 'Pressa', 'Conversas vazias'],
     faq: [{ question: "Preciso entender de vinhos?", answer: "De forma alguma! Será um prazer te guiar nesse mundo. O mais importante é estar aberto a novas experiências e sabores." }]
   },
@@ -514,8 +514,8 @@ export const mockProfiles: Profile[] = [
     id: 27,
     name: 'Yasmin',
     age: 25,
-    bio: 'À noite as regras são outras. Adoro um bom debate, uma conversa inteligente e um homem que sabe argumentar. Mas no final, na cama, a minha palavra é a lei.',
-    interests: ['Debates picantes', 'Inteligência', 'Jogos de poder', 'Dominação mental'],
+    bio: 'Provocação é minha arte. Adoro um jogo de palavras que termina com o corpo. Se você for rápido no raciocínio e mais rápido ainda na pegada, nossa noite será um xeque-mate inesquecível.',
+    interests: ['Provocação', 'Sarcasmo', 'Jogos de sedução', 'Dominação mental'],
     photos: ['https://i.imgpost.net/2025/08/16/Cfhgu.png'],
     distance: 3,
     isOnline: true,

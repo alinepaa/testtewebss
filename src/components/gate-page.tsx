@@ -18,7 +18,7 @@ export function GatePage() {
                 className="absolute inset-0 z-0 opacity-60 md:opacity-100"
                 data-ai-hint="woman model"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent z-10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-10" />
 
             <div className="relative z-20 flex flex-col items-center text-center p-4 pb-12 animate-fadeIn" style={{ animationDelay: '0.5s' }}>
                 <h1 className="text-4xl md:text-6xl font-bold font-headline">Isadora, 20 anos</h1>

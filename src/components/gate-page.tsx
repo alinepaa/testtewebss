@@ -29,7 +29,7 @@ export function GatePage() {
                     <Button 
                         size="lg"
                         className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105 h-14 px-10 text-lg"
-                        onClick={() => router.push('/home')}
+                        onClick={() => router.push('/age-gate')}
                     >
                         Iniciar
                     </Button>

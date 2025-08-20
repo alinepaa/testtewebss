@@ -3,14 +3,15 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, ShieldCheck, ArrowRight } from "lucide-react";
+import { CheckCircle, ShieldCheck, ArrowRight, Sparkles, HeartPulse, BedDouble } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 const features = [
-    { text: "Sem enrolação ou conversa fiada.", icon: CheckCircle },
-    { text: "O encontro é 100% garantido e real.", icon: CheckCircle },
-    { text: "Sexo sem tabus, direto ao ponto.", icon: CheckCircle },
+    { text: "Oral completo, do jeito que você gosta.", icon: HeartPulse },
+    { text: "Anal liberado, sem tabus e sem frescura.", icon: Sparkles },
+    { text: "Beijo grego para levar você ao limite.", icon: CheckCircle },
+    { text: "Finalização onde você preferir (boca, corpo...).", icon: BedDouble },
     { text: "Total discrição e segurança para você.", icon: ShieldCheck },
 ];
 

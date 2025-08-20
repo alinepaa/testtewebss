@@ -18,7 +18,7 @@ export function HomePageContent() {
             <header className="flex flex-col items-center gap-4 animate-fadeIn" style={{animationDelay: '0.2s'}}>
                 <div className="relative w-32 h-32 rounded-full border-4 border-primary shadow-lg">
                     <Image 
-                        src="https://i.imgpost.net/2025/08/20/CteWu.png"
+                        src="https://i.imgpost.net/2025/08/20/CtnpT.jpg"
                         alt="Isadora"
                         layout="fill"
                         objectFit="cover"

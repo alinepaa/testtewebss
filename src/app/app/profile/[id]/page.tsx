@@ -25,7 +25,8 @@ import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { pricingOptions } from '@/lib/data';
 import { Progress } from '@/components/ui/progress';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 
 const allDaysOfWeek = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -557,28 +558,61 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
             </div>
              <Dialog>
                 <DialogTrigger asChild>
-                    <div className="relative w-full h-[60vh] md:h-[70vh] cursor-pointer active:scale-95 transition-transform duration-300">
-                      <Image
-                        src={selectedProfile.photos[0]}
-                        alt={selectedProfile.name}
-                        fill
-                        className="object-cover animate-fadeIn"
-                        data-ai-hint="woman portrait"
-                        priority
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent z-10" />
+                    <div className="relative w-full h-[60vh] md:h-[70vh]">
+                        <Carousel className="w-full h-full">
+                            <CarouselContent>
+                                {selectedProfile.photos.map((photo, index) => (
+                                    <CarouselItem key={index}>
+                                        <div className="relative w-full h-[60vh] md:h-[70vh]">
+                                            <Image
+                                                src={photo}
+                                                alt={`${selectedProfile.name} - foto ${index + 1}`}
+                                                fill
+                                                className="object-cover animate-fadeIn"
+                                                data-ai-hint="woman portrait"
+                                                priority={index === 0}
+                                            />
+                                        </div>
+                                    </CarouselItem>
+                                ))}
+                            </CarouselContent>
+                             {selectedProfile.photos.length > 1 && (
+                                <>
+                                    <CarouselPrevious className="left-4" />
+                                    <CarouselNext className="right-4" />
+                                </>
+                             )}
+                        </Carousel>
+                        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent z-10" />
                     </div>
                 </DialogTrigger>
                 <DialogContent className="p-0 border-none bg-transparent shadow-none max-w-4xl h-auto">
-                    <DialogTitle className="sr-only">Foto de {selectedProfile.name}</DialogTitle>
-                    <Image
-                        src={selectedProfile.photos[0]}
-                        alt={selectedProfile.name}
-                        width={800}
-                        height={1200}
-                        className="object-contain rounded-lg w-full h-full"
-                        data-ai-hint="woman portrait"
-                    />
+                    <Carousel className="w-full h-full">
+                         <CarouselContent>
+                            {selectedProfile.photos.map((photo, index) => (
+                                <CarouselItem key={index}>
+                                     <Image
+                                        src={photo}
+                                        alt={`${selectedProfile.name} - foto ${index + 1}`}
+                                        width={800}
+                                        height={1200}
+                                        className="object-contain rounded-lg w-full h-full"
+                                        data-ai-hint="woman portrait"
+                                    />
+                                </CarouselItem>
+                            ))}
+                         </CarouselContent>
+                          {selectedProfile.photos.length > 1 && (
+                            <>
+                                <CarouselPrevious className="left-4 text-white bg-black/50 hover:bg-black/80 hover:text-white" />
+                                <CarouselNext className="right-4 text-white bg-black/50 hover:bg-black/80 hover:text-white" />
+                            </>
+                         )}
+                    </Carousel>
+                     <DialogClose className="absolute right-2 top-2 rounded-full p-2 bg-black/70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary data-[state=open]:text-muted-foreground z-50">
+                        <X className="h-6 w-6 text-white" />
+                        <span className="sr-only">Close</span>
+                    </DialogClose>
                 </DialogContent>
             </Dialog>
             <div className="p-4 sm:p-6 relative -mt-20 sm:-mt-32 z-10 max-w-4xl mx-auto w-full space-y-6 pb-28 md:pb-16">

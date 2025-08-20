@@ -29,7 +29,7 @@ export default function AgreementPage() {
                 <Card className="shadow-2xl shadow-primary/10 border-none bg-secondary/50">
                     <CardHeader className="text-center items-center">
                         <Image
-                            src="https://i.imgpost.net/2025/08/20/CteWu.png"
+                            src="https://i.imgpost.net/2025/08/20/CtnUd.jpg"
                             alt="Isadora"
                             width={120}
                             height={120}

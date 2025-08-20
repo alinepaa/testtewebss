@@ -31,7 +31,11 @@ export const mockProfiles: Profile[] = [
     age: 20,
     bio: 'Sou a garota dos seus sonhos mais selvagens, pronta para tornar qualquer noite inesquecível. Gosto de ir direto ao ponto, com muita intensidade e prazer. Se você está procurando uma experiência real, sem enrolação, me chame. Vamos pular a parte chata e ir direto para a diversão.',
     interests: ['Intensidade', 'Prazer sem limites', 'Noites quentes', 'Conexão real'],
-    photos: ['https://i.imgpost.net/2025/08/20/CteWu.png'],
+    photos: [
+      'https://i.imgpost.net/2025/08/20/CteWu.png',
+      'https://i.imgpost.net/2025/08/20/CtnpT.jpg',
+      'https://i.imgpost.net/2025/08/20/CtnUd.jpg'
+    ],
     distance: 4,
     isOnline: true,
     isHot: true,

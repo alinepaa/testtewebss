@@ -50,7 +50,7 @@ export function HomePageContent() {
             </ul>
           </div>
           <div className="flex flex-col sm:flex-row gap-4 mt-4 animate-fadeIn" style={{animationDelay: '1.1s'}}>
-            <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105 h-14 px-10 text-lg" onClick={() => router.push('/app/profile/34')}>
+            <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105 h-14 px-10 text-lg" onClick={() => router.push('/agreement')}>
                 Agendar com Isadora
             </Button>
           </div>

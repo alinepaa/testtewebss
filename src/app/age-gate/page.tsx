@@ -29,8 +29,8 @@ export default function AgeGatePage() {
       return;
     }
     // In a real scenario, you'd save this to a state or cookie
-    // For now, we just navigate to the onboarding flow
-    router.push('/app?onboarding=true');
+    // For now, we just navigate to the offer page
+    router.push('/home');
   };
 
   return (

@@ -1,13 +1,11 @@
 
 'use client';
-import { useState, useEffect } from 'react';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Flame } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 
 export function LandingPage() {
-  const router = useRouter();
   
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4 overflow-hidden">

@@ -1,6 +1,6 @@
 
-import { LandingPage } from '@/components/landing-page';
+import { HomePageContent } from '@/components/home-page-content';
 
 export default function HomePage() {
-  return <LandingPage />;
+  return <HomePageContent />;
 }

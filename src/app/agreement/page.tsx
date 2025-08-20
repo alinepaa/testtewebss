@@ -3,9 +3,10 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, ShieldCheck, ArrowRight, Sparkles, HeartPulse, BedDouble } from "lucide-react";
+import { CheckCircle, ShieldCheck, ArrowRight, Sparkles, HeartPulse, BedDouble, MapPin } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const features = [
     { text: "Oral completo, do jeito que você gosta.", icon: HeartPulse },
@@ -17,6 +18,23 @@ const features = [
 
 export default function AgreementPage() {
     const router = useRouter();
+    const [userCity, setUserCity] = useState<string | null>(null);
+
+    useEffect(() => {
+        fetch("https://ipapi.co/json/")
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.city) {
+                    setUserCity(data.city);
+                } else {
+                    setUserCity("sua cidade");
+                }
+            })
+            .catch(() => {
+                setUserCity("sua cidade"); // Fallback in case of error
+            });
+    }, []);
+
 
     const handleAgree = () => {
         // Redirects to Isadora's profile to start the scheduling process
@@ -37,8 +55,15 @@ export default function AgreementPage() {
                             data-ai-hint="woman model"
                         />
                         <CardTitle className="text-3xl font-headline mt-4">Tudo pronto para seu encontro com a Isadora</CardTitle>
-                        <CardDescription className="text-lg">
-                            Ela está em <span className="font-bold text-primary">sua cidade</span>, a apenas <span className="font-bold text-primary">4km</span> de você.
+                        <CardDescription className="text-lg flex items-center justify-center gap-2">
+                             <MapPin className="h-5 w-5 text-muted-foreground" />
+                            {userCity ? (
+                                <>
+                                    Ela está em <span className="font-bold text-primary">{userCity}</span>, a apenas <span className="font-bold text-primary">4km</span> de você.
+                                </>
+                            ) : (
+                                <span>Detectando sua localização...</span>
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col items-center">
@@ -62,6 +87,7 @@ export default function AgreementPage() {
                             size="lg"
                             className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105 h-14 px-10 text-lg mt-6 w-full max-w-md"
                             onClick={handleAgree}
+                            disabled={!userCity}
                         >
                             Eu concordo e quero agendar
                             <ArrowRight className="ml-2 h-5 w-5" />

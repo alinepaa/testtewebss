@@ -19,8 +19,8 @@ export default function AgreementPage() {
     const router = useRouter();
 
     const handleAgree = () => {
-        // Redirects to Isadora's profile to start the scheduling process
-        router.push('/app/profile/34');
+        // Redirects to Isadora's profile with a direct flow flag
+        router.push('/app/profile/34?flow=direct');
     };
 
     return (

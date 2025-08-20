@@ -26,6 +26,30 @@ export const pricingOptions = [
 
 export const mockProfiles: Profile[] = [
   {
+    id: 34,
+    name: 'Isadora',
+    age: 20,
+    bio: 'Sou a garota dos seus sonhos mais selvagens, pronta para tornar qualquer noite inesquecível. Gosto de ir direto ao ponto, com muita intensidade e prazer. Se você está procurando uma experiência real, sem enrolação, me chame. Vamos pular a parte chata e ir direto para a diversão.',
+    interests: ['Intensidade', 'Prazer sem limites', 'Noites quentes', 'Conexão real'],
+    photos: ['https://i.imgpost.net/2025/08/20/CteWu.png'],
+    distance: 4,
+    isOnline: true,
+    isHot: true,
+    reviews: [
+        { text: 'A Isadora é incrível! Direta, divertida e sabe exatamente o que fazer para a noite ser perfeita. Recomendo 100%.', author: 'Anônimo'},
+        { text: 'Sem palavras. Foi a melhor experiência que já tive. O encontro foi real, intenso e valeu cada centavo.', author: 'Anônimo'}
+    ],
+    availability: { 'Segunda': 'Noite', 'Terça': 'Noite', 'Quarta': 'Noite', 'Quinta': 'Noite', 'Sexta': 'Noite', 'Sábado': 'Dia todo', 'Domingo': 'Dia todo' },
+    specialties: ['Jantar com final feliz', 'Sexo sem rodeios', 'Beijo grego', 'Massagem sensual completa', 'Fetiches a realizar', 'Noite inteira de prazer'],
+    likes: ['Homens decididos e com pegada', 'Ir direto ao ponto', 'Explorar novas sensações', 'Prazer sem tabus'],
+    dislikes: ['Conversa fiada', 'Indecisão', 'Falta de higiene', 'Gente que enrola'],
+    faq: [
+        { question: 'O encontro é garantido mesmo?', answer: 'Sim! Ao finalizar o agendamento e a confirmação, nosso encontro está 100% garantido. Sem "vamos ver", sem bolo. É real.'},
+        { question: 'Podemos fazer algo que não está na lista?', answer: 'Claro! A lista é apenas um ponto de partida. Estou aberta a realizar suas fantasias. Vamos conversar sobre elas durante o agendamento.'},
+        { question: 'Preciso criar uma conta?', answer: 'Você criará um acesso rápido ao final do agendamento para poder conversar comigo e gerenciar os detalhes do nosso encontro. É simples e rápido.'}
+    ]
+  },
+  {
     id: 1,
     name: 'Jéssica',
     age: 24,

@@ -34,9 +34,6 @@ export function HomePageContent() {
             </h2>
           </div>
           <div className="max-w-2xl text-lg text-muted-foreground animate-fadeIn space-y-4" style={{animationDelay: '0.8s'}}>
-            <p>
-                Chega de conversas intermináveis que não levam a lugar nenhum. Aqui, o encontro é **garantido**. 
-            </p>
              <ul className="space-y-2 text-left w-full max-w-md mx-auto">
                 <li className="flex items-center gap-3">
                     <CheckCircle className="h-6 w-6 text-primary" />

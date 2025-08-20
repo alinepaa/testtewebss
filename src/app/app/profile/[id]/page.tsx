@@ -72,7 +72,7 @@ const getNextAvailableDays = (startDate: Date): Date[] => {
 
 type Step = 'details' | 'introduction' | 'calendar' | 'timing' | 'location' | 'intention' | 'fantasy' | 'pricing';
 const FULL_FLOW_STEPS: Step[] = ['details', 'introduction', 'calendar', 'timing', 'location', 'intention', 'fantasy', 'pricing'];
-const DIRECT_FLOW_STEPS: Step[] = ['location', 'pricing'];
+const DIRECT_FLOW_STEPS: Step[] = ['calendar', 'timing', 'location', 'pricing'];
 
 
 export default function ProfileDetailPage({ params }: { params: { id: string } }) {
@@ -83,12 +83,12 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
   const selectedProfile = mockProfiles.find(p => p.id === profileId);
   const STEPS = isDirectFlow ? DIRECT_FLOW_STEPS : FULL_FLOW_STEPS;
 
-  const [currentStep, setCurrentStep] = useState<Step>(isDirectFlow ? 'location' : 'details');
+  const [currentStep, setCurrentStep] = useState<Step>(isDirectFlow ? 'calendar' : 'details');
   const [animationDirection, setAnimationDirection] = useState<'forward' | 'backward'>('forward');
   
   // Set default values for skipped steps in direct flow
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(isDirectFlow ? new Date() : undefined);
-  const [selectedTime, setSelectedTime] = useState<string | undefined>(isDirectFlow ? '19:00' : undefined);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const [selectedTime, setSelectedTime] = useState<string | undefined>();
   const [selectedIntention, setSelectedIntention] = useState<string | undefined>(isDirectFlow ? 'sexo' : undefined);
   const [selectedFantasies, setSelectedFantasies] = useState<string[]>(isDirectFlow ? ['oral', 'anal', 'completo'] : []);
 
@@ -160,7 +160,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     setViewCount(Math.floor(Math.random() * 50) + 10);
   }, []);
   
-  const firstAvailableDate = addDays(new Date(), 5);
+  const firstAvailableDate = addDays(new Date(), 1);
   const availableDays = getNextAvailableDays(firstAvailableDate);
 
   const goToStep = (step: Step) => {
@@ -425,7 +425,7 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                             </div>
                         </RadioGroup>
                     <div className="flex justify-between items-center gap-4 mt-6 animate-step-item" style={{'--delay': '700ms'}}>
-                        <Button variant="ghost" onClick={handleBack} disabled={isDirectFlow}>Voltar</Button>
+                        <Button variant="ghost" onClick={handleBack}>Voltar</Button>
                         <Button onClick={handleLocationConfirm} disabled={!selectedLocation} variant="accent" className="transition-transform active:scale-95">
                            Confirmar Local
                         </Button>
@@ -762,3 +762,5 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
     </main>
   );
 }
+
+    

@@ -509,14 +509,16 @@ export default function ProfileDetailPage({ params }: { params: { id: string } }
                         <RadioGroup value={selectedPricingId} onValueChange={setSelectedPricingId}>
                             <div className="space-y-4">
                                 {pricingOptions.map((option, index) => (
-                                    <Label key={option.id} htmlFor={option.id} className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95 animate-step-item" style={{'--delay': `${400 + index * 100}ms`} as React.CSSProperties}>
-                                        <div className="flex items-center gap-3">
+                                    <Label key={option.id} htmlFor={option.id} className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent/20 hover:text-accent-foreground [&:has([data-state=checked])]:border-accent [&:has([data-state=checked])]:bg-accent/10 transition-all active:scale-95 animate-step-item" style={{'--delay': `${400 + index * 100}ms`} as React.CSSProperties}>
+                                        <div className="flex items-center gap-3 mb-2 sm:mb-0">
                                             <Clock className="h-5 w-5" />
                                             <span className="font-bold">{option.hours} {option.hours > 1 ? 'horas' : 'hora'}</span>
                                         </div>
-                                        <div className="flex items-center gap-4">
-                                             <span className="font-semibold text-lg text-green-400">R$ {option.price.toFixed(2).replace('.', ',')}</span>
-                                             <span className="text-sm text-muted-foreground line-through">R$ {(option.price * 2).toFixed(2).replace('.', ',')}</span>
+                                        <div className="flex items-center gap-4 ml-auto">
+                                             <div className="text-right sm:text-left">
+                                                <span className="font-semibold text-lg text-green-400">R$ {option.price.toFixed(2).replace('.', ',')}</span>
+                                                <span className="text-sm text-muted-foreground line-through ml-2">R$ {(option.price * 2).toFixed(2).replace('.', ',')}</span>
+                                             </div>
                                             <RadioGroupItem value={option.id} id={option.id} />
                                         </div>
                                     </Label>

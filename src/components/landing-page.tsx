@@ -4,34 +4,11 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Flame } from 'lucide-react';
-
-function SplashScreen() {
-  return (
-    <div className="fixed inset-0 bg-background flex items-center justify-center z-50 animate-fadeOutSplash">
-      <Flame className="text-primary h-48 w-48 animate-pulseFlame" />
-    </div>
-  );
-}
+import { useRouter } from 'next/navigation';
 
 export function LandingPage() {
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    const timer = setTimeout(() => {
-      setLoading(false);
-      document.body.style.overflow = 'auto';
-    }, 2500); 
-    return () => {
-      clearTimeout(timer);
-      document.body.style.overflow = 'auto';
-    };
-  }, []);
-
-  if (loading) {
-    return <SplashScreen />;
-  }
-
+  const router = useRouter();
+  
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4 overflow-hidden">
       <div className="absolute inset-0 z-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at center, hsl(var(--primary)) 0%, transparent 40%)' }}></div>

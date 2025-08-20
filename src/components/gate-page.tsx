@@ -15,7 +15,7 @@ export function GatePage() {
                 alt="Modelo de destaque"
                 layout="fill"
                 objectFit="cover"
-                className="absolute inset-0 z-0 opacity-40 md:opacity-100"
+                className="absolute inset-0 z-0 opacity-60 md:opacity-100"
                 data-ai-hint="woman model"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent z-10" />

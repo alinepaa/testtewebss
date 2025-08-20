@@ -64,7 +64,7 @@ export default function AgreementPage() {
                             className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105 h-14 px-10 text-lg mt-6 w-full max-w-md"
                             onClick={handleAgree}
                         >
-                            Eu concordo e quero agendar
+                            Quero agendar
                             <ArrowRight className="ml-2 h-5 w-5" />
                         </Button>
                     </CardContent>

@@ -38,7 +38,7 @@ export default function AgreementPage() {
                         />
                         <CardTitle className="text-3xl font-headline mt-4">Tudo pronto para seu encontro com a Isadora</CardTitle>
                         <CardDescription className="text-lg">
-                            Ela está em <span className="font-bold text-primary">São Paulo</span>, a apenas <span className="font-bold text-primary">4km</span> de você.
+                            Ela está em <span className="font-bold text-primary">sua cidade</span>, a apenas <span className="font-bold text-primary">4km</span> de você.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col items-center">
